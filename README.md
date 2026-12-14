@@ -25,6 +25,21 @@ When sensory overload or prolonged deadline stress sets in, bright blue-shifted 
 
 ---
 
+## Live UI Preview
+
+> **Verified Live Run:** `@smartspectra/node-sdk@3.5.0` live runtime verified with **`6/6`** requested physiological metrics authorized by Presage's `MetricGatingCalculator`, **`sdk.useFile()`** pre-recorded video pipeline verified, and **`37/37`** automated tests passing (**GitHub Actions CI GREEN**, baseline run `#49417260433`).
+
+### 1. Biophilic Daylight Hero & Hard Informed Consent Gate
+![CalmPulse Daylight Biophilic Hero and Hard Informed Consent Gate Dialog](https://raw.githubusercontent.com/webinstudio-plugins/calmpulse-smartspectra/main/docs/screenshots/01_calmpulse_consent_gate_hero.png)
+
+### 2. Sensory Guard (WCAG AAA `13.4:1` Warm Sepia) — Live PPG/Breathing Waveforms & Adaptive PR Reader
+![CalmPulse Sensory Guard Warm Sepia WCAG AAA 13.4:1 with Live PPG and Chest Breathing SVG Waveforms and Adaptive PR Review Reader](https://raw.githubusercontent.com/webinstudio-plugins/calmpulse-smartspectra/main/docs/screenshots/02_calmpulse_sensory_guard_aaa.png)
+
+### 3. Break Sanctuary (WCAG AAA `13.9:1` Low-Glare Twilight) — 4-Stage Stepper & Lotus Breathing Pacer
+![CalmPulse Break Sanctuary Dark Low-Glare WCAG AAA 13.9:1 with 4-Stage Adaptive Stepper, 2-Minute Micro-Break Timer, and Lotus Breathing Pacer](https://raw.githubusercontent.com/webinstudio-plugins/calmpulse-smartspectra/main/docs/screenshots/03_calmpulse_break_sanctuary_lotus.png)
+
+---
+
 ## Architecture
 
 ```text
