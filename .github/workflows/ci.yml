@@ -1,0 +1,31 @@
+name: CalmPulse CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    strategy:
+      matrix:
+        node-version: [22, 24]
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js ${{ matrix.node-version }}
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node-version }}
+
+      - name: Install dependencies (includes @smartspectra/node-sdk)
+        run: npm ci
+
+      - name: Verify real @smartspectra/node-sdk runtime & exports
+        run: npm run check-sdk
+
+      - name: Run CalmPulse automated test suite (37 tests)
+        run: npm test

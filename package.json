@@ -1,0 +1,41 @@
+{
+  "name": "calmpulse-smartspectra",
+  "version": "1.0.0",
+  "description": "CalmPulse: Privacy-first contactless biometric accessibility and sensory overload guard powered by the Presage SmartSpectra SDK.",
+  "type": "module",
+  "main": "src/cli.mjs",
+  "bin": {
+    "calmpulse": "src/cli.mjs"
+  },
+  "scripts": {
+    "start": "node src/cli.mjs",
+    "demo": "node src/cli.mjs --demo",
+    "check-sdk": "node src/cli.mjs --check-sdk",
+    "desktop": "electron electron/main.mjs",
+    "test": "node --test test/calmpulse.test.mjs"
+  },
+  "keywords": [
+    "presage",
+    "smartspectra",
+    "accessibility",
+    "wellbeing",
+    "wcag-aaa",
+    "biometrics",
+    "privacy-first",
+    "nodejs",
+    "electron"
+  ],
+  "author": "Webin Studio <support@webinstudio.co.kr>",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/webinstudio-plugins/calmpulse-smartspectra.git"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "dependencies": {
+    "@smartspectra/node-sdk": "3.5.0"
+  },
+  "optionalDependencies": {}
+}

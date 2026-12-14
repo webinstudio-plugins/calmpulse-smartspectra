@@ -1,0 +1,822 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+
+import {
+  ConsentLedger,
+  ConsentRequiredError,
+  DEFAULT_RETENTION_SECONDS,
+} from '../src/consent-ledger.mjs';
+import {
+  ADAPTIVE_STATES,
+  ACCESSIBILITY_THEMES,
+  PACER_PATTERNS,
+  AdaptiveEngine,
+  computeContrastRatio,
+  computeGuidedPacer,
+} from '../src/adaptive-engine.mjs';
+import {
+  SmartSpectraSDK,
+  CameraSelection,
+  SmartSpectraLogLevel,
+  ProcessingStatus,
+  PixelFormat,
+  ValidationCode,
+  SmartSpectraErrorCode,
+  FrameTransform,
+  MetricType,
+  breathingMetrics,
+  cardioMetrics,
+  faceMetrics,
+  decodeMetrics,
+  setMetricsClass,
+  Metrics,
+  CALMPULSE_REQUESTED_METRICS,
+  extractSampleFromMetricsBuffer,
+  encodeSyntheticMetricsPacket,
+  getSdkInfo,
+  SmartSpectraBridge,
+} from '../src/smartspectra-bridge.mjs';
+import { createCalmPulseServer } from '../src/server.mjs';
+
+/* ============================================================================
+ * 1. Real @smartspectra/node-sdk Module & Protobuf Verification (5 tests)
+ * ========================================================================== */
+
+test('SDK 1: real @smartspectra/node-sdk loads and reports version 3.5.0', () => {
+  assert.equal(typeof SmartSpectraSDK, 'function');
+  assert.equal(SmartSpectraSDK.version, '3.5.0');
+  assert.equal(typeof SmartSpectraSDK.availableCameras, 'function');
+});
+
+test('SDK 2: all required @smartspectra/node-sdk exports and enums exist', () => {
+  assert.ok(CameraSelection && typeof CameraSelection.byId === 'function');
+  assert.equal(CameraSelection.default.kind, 'default');
+  assert.equal(ProcessingStatus.kRunning, 3);
+  assert.equal(SmartSpectraLogLevel.kWarning, 2);
+  assert.equal(PixelFormat.kRGB, 0);
+  assert.equal(ValidationCode.kOk, 0);
+  assert.equal(ValidationCode.kTooDark, 5);
+  assert.equal(SmartSpectraErrorCode.kAuthenticationFailed, 2);
+  assert.equal(FrameTransform.kNone, 0);
+  assert.equal(MetricType.PULSE_RATE, 15);
+  assert.equal(MetricType.BREATHING_RATE, 2);
+  assert.equal(MetricType.HRV, 17);
+  assert.equal(typeof decodeMetrics, 'function');
+  assert.equal(typeof setMetricsClass, 'function');
+  assert.ok(Array.isArray(faceMetrics) && faceMetrics.includes(MetricType.BLINKING));
+});
+
+test('SDK 3: requested metrics bundle uses valid breathingMetrics + cardioMetrics only', () => {
+  assert.deepEqual(CALMPULSE_REQUESTED_METRICS, [...breathingMetrics, ...cardioMetrics]);
+  assert.deepEqual(CALMPULSE_REQUESTED_METRICS, [0, 1, 2, 15, 16, 17]);
+  // Ensure unavailable metrics that cause kConfigurationFailed are NOT requested
+  assert.ok(!CALMPULSE_REQUESTED_METRICS.includes(MetricType.APNEA));
+  assert.ok(!CALMPULSE_REQUESTED_METRICS.includes(MetricType.BREATHING_AMPLITUDE));
+});
+
+test('SDK 4: getSdkInfo inspects installed SDK runtime safely without active capture', () => {
+  const info = getSdkInfo('');
+  assert.equal(info.packageName, '@smartspectra/node-sdk');
+  assert.equal(info.version, '3.5.0');
+  assert.equal(info.apiKeyConfigured, false);
+  assert.ok(Array.isArray(info.cameras));
+  assert.ok(info.verifiedExports.includes('SmartSpectraSDK'));
+  assert.ok(info.verifiedExports.includes('decodeMetrics'));
+});
+
+test('SDK 5: real Metrics protobuf encode -> decodeMetrics() round-trip extracts all vitals', () => {
+  const tsUs = 1_765_700_000_000_000;
+  const buf = encodeSyntheticMetricsPacket({
+    timestampUs: tsUs,
+    pulseBpm: 74.5,
+    pulseConfidence: 91.2,
+    breathingBpm: 14.3,
+    breathingConfidence: 86.4,
+    hrvRmssdMs: 52.1,
+    hrvBaevsky: 88.5,
+    pulseTraceValue: 0.42,
+    breathingTraceValue: -0.31,
+  });
+
+  assert.ok(Buffer.isBuffer(buf) && buf.length > 0);
+  const decodedRaw = decodeMetrics(buf);
+  assert.ok(decodedRaw instanceof Metrics || typeof decodedRaw === 'object');
+
+  const sample = extractSampleFromMetricsBuffer(buf, tsUs, 'test-proto');
+  assert.equal(sample.source, 'test-proto');
+  assert.ok(Math.abs(sample.pulseBpm - 74.5) < 0.01);
+  assert.ok(Math.abs(sample.pulseConfidence - 91.2) < 0.01);
+  assert.equal(sample.pulseStable, true);
+  assert.ok(Math.abs(sample.breathingBpm - 14.3) < 0.01);
+  assert.ok(Math.abs(sample.breathingConfidence - 86.4) < 0.01);
+  assert.equal(sample.breathingStable, true);
+  assert.ok(Math.abs(sample.hrvRmssdMs - 52.1) < 0.01);
+  assert.ok(Math.abs(sample.hrvBaevsky - 88.5) < 0.01);
+  assert.ok(Math.abs(sample.pulseTrace - 0.42) < 0.01);
+  assert.ok(Math.abs(sample.breathingTrace - (-0.31)) < 0.01);
+});
+
+/* ============================================================================
+ * 2. Hard Consent Gate & RAM-Only Ring Buffer (ConsentLedger, 9 tests)
+ * ========================================================================== */
+
+test('Consent 1: assertGranted throws ConsentRequiredError before explicit opt-in', () => {
+  const ledger = new ConsentLedger();
+  assert.equal(ledger.isGranted(), false);
+  assert.throws(() => ledger.assertGranted('start camera'), ConsentRequiredError);
+});
+
+test('Consent 2: recordSample refuses data retention before consent is granted', () => {
+  const ledger = new ConsentLedger();
+  assert.throws(
+    () => ledger.recordSample({ pulseBpm: 70, breathingBpm: 13 }),
+    ConsentRequiredError,
+  );
+  assert.equal(ledger.getBufferSize(), 0);
+});
+
+test('Consent 3: partial informed consent is rejected with ConsentRequiredError', () => {
+  const ledger = new ConsentLedger();
+  assert.throws(
+    () => ledger.grant({
+      cameraAccess: true,
+      presageCloudInference: true,
+      adaptiveUiChanges: true,
+      nonMedicalAcknowledged: false,
+    }),
+    ConsentRequiredError,
+  );
+  assert.equal(ledger.isGranted(), false);
+});
+
+test('Consent 4: full informed consent succeeds with SDK telemetry OFF by default', () => {
+  const ledger = new ConsentLedger();
+  const status = ledger.grant({
+    cameraAccess: true,
+    presageCloudInference: true,
+    adaptiveUiChanges: true,
+    nonMedicalAcknowledged: true,
+  });
+
+  assert.equal(status.granted, true);
+  assert.equal(status.sdkTelemetryOptIn, false);
+  assert.equal(ledger.isSdkTelemetryEnabled(), false);
+  assert.equal(status.retentionPolicy.diskPersistence, false);
+  assert.equal(status.retentionPolicy.videoFramesStored, 0);
+  assert.equal(status.retentionPolicy.maxRetentionSeconds, DEFAULT_RETENTION_SECONDS);
+  assert.equal(status.receipts.length, 1);
+  assert.equal(status.receipts[0].type, 'CONSENT_GRANTED');
+});
+
+test('Consent 5: explicit SDK telemetry opt-in is respected only when requested', () => {
+  const ledger = new ConsentLedger();
+  ledger.grant({ acceptAll: true, sdkTelemetryOptIn: true });
+  assert.equal(ledger.isSdkTelemetryEnabled(), true);
+  assert.equal(ledger.getStatus().sdkDisclosure.sdkTelemetryConfigured, true);
+});
+
+test('Consent 6: recordSample strips raw frame buffers and stores numeric fields only', () => {
+  const ledger = new ConsentLedger();
+  ledger.grant({ acceptAll: true });
+  const stored = ledger.recordSample({
+    timestampMs: 100_000,
+    pulseBpm: 72,
+    pulseConfidence: 90,
+    breathingBpm: 14,
+    breathingConfidence: 88,
+    rawVideoFrame: Buffer.from([1, 2, 3, 4]),
+    faceImageBase64: 'SHOULD_NEVER_BE_STORED',
+  });
+
+  assert.equal('rawVideoFrame' in stored, false);
+  assert.equal('faceImageBase64' in stored, false);
+  assert.equal(stored.pulseBpm, 72);
+  assert.equal(ledger.getBufferedSamples().length, 1);
+});
+
+test('Consent 7: ephemeral ring buffer prunes samples older than 180 seconds', () => {
+  let clockMs = 1_000_000;
+  const ledger = new ConsentLedger({ retentionSeconds: 180, nowFn: () => clockMs });
+  ledger.grant({ acceptAll: true });
+
+  ledger.recordSample({ timestampMs: clockMs, pulseBpm: 70 });
+  clockMs += 100_000;
+  ledger.recordSample({ timestampMs: clockMs, pulseBpm: 72 });
+  assert.equal(ledger.getBufferSize(), 2);
+
+  clockMs += 90_000; // First sample is now 190s old -> must be evicted
+  ledger.recordSample({ timestampMs: clockMs, pulseBpm: 74 });
+  const samples = ledger.getBufferedSamples();
+  assert.equal(samples.length, 2);
+  assert.equal(samples[0].pulseBpm, 72);
+  assert.equal(samples[1].pulseBpm, 74);
+});
+
+test('Consent 8: ring buffer enforces hard maxSamples memory cap', () => {
+  let clockMs = 5_000_000;
+  const ledger = new ConsentLedger({ maxSamples: 5, nowFn: () => clockMs });
+  ledger.grant({ acceptAll: true });
+
+  for (let i = 0; i < 12; i += 1) {
+    clockMs += 1000;
+    ledger.recordSample({ timestampMs: clockMs, pulseBpm: 60 + i });
+  }
+  const samples = ledger.getBufferedSamples();
+  assert.equal(samples.length, 5);
+  assert.equal(samples[0].pulseBpm, 67);
+  assert.equal(samples[4].pulseBpm, 71);
+});
+
+test('Consent 9: revokeAndWipe clears all RAM samples, revokes gate, and logs receipt', () => {
+  const ledger = new ConsentLedger();
+  ledger.grant({ acceptAll: true });
+  for (let i = 0; i < 5; i += 1) {
+    ledger.recordSample({ timestampMs: Date.now() + i * 1000, pulseBpm: 75 });
+  }
+  assert.equal(ledger.getBufferSize(), 5);
+
+  const receipt = ledger.revokeAndWipe('unit_test_wipe');
+  assert.equal(receipt.type, 'CONSENT_REVOKED_AND_WIPED');
+  assert.equal(receipt.samplesPurged, 5);
+  assert.equal(receipt.remainingSamplesInRam, 0);
+  assert.equal(receipt.diskFilesCreated, 0);
+  assert.equal(ledger.getBufferSize(), 0);
+  assert.equal(ledger.isGranted(), false);
+  assert.throws(() => ledger.assertGranted('after wipe'), ConsentRequiredError);
+});
+
+/* ============================================================================
+ * 3. Physiology -> Accessibility Adaptive Engine & WCAG AAA (10 tests)
+ * ========================================================================== */
+
+test('Engine 1: computeContrastRatio verifies exact WCAG 2.1 luminance ratios', () => {
+  assert.equal(computeContrastRatio('#FFFFFF', '#000000'), 21);
+  assert.equal(computeContrastRatio('#1E1810', '#1E1810'), 1);
+  assert.throws(() => computeContrastRatio('not-a-hex', '#FFFFFF'), RangeError);
+});
+
+test('Engine 2: ALL accessibility theme palettes strictly meet WCAG AAA (>= 7.0:1)', () => {
+  for (const [stateName, theme] of Object.entries(ACCESSIBILITY_THEMES)) {
+    const p = theme.palette;
+    const textContrast = computeContrastRatio(p.text, p.surface);
+    const bgContrast = computeContrastRatio(p.text, p.bg);
+    const mutedContrast = computeContrastRatio(p.muted, p.surface);
+    const accentContrast = computeContrastRatio(p.accentText, p.accent);
+
+    assert.ok(textContrast >= 7.0, `${stateName} text/surface ${textContrast} < 7.0`);
+    assert.ok(bgContrast >= 7.0, `${stateName} text/bg ${bgContrast} < 7.0`);
+    assert.ok(mutedContrast >= 7.0, `${stateName} muted/surface ${mutedContrast} < 7.0`);
+    assert.ok(accentContrast >= 7.0, `${stateName} accent ${accentContrast} < 7.0`);
+
+    if (theme.darkVariantPalette) {
+      const d = theme.darkVariantPalette;
+      assert.ok(computeContrastRatio(d.text, d.surface) >= 7.0, `${stateName} dark text/surface < 7.0`);
+      assert.ok(computeContrastRatio(d.muted, d.surface) >= 7.0, `${stateName} dark muted/surface < 7.0`);
+      assert.ok(computeContrastRatio(d.accentText, d.accent) >= 7.0, `${stateName} dark accent < 7.0`);
+    }
+  }
+});
+
+test('Engine 3: resting baseline readings calibrate and remain in CALM_FLOW', () => {
+  const engine = new AdaptiveEngine({ baselineWindowSize: 6, rollingWindowSize: 4 });
+  let snap;
+  for (let i = 0; i < 6; i += 1) {
+    snap = engine.ingest({
+      timestampMs: 1_000_000 + i * 1000,
+      pulseBpm: 68 + (i % 2),
+      pulseConfidence: 90,
+      breathingBpm: 13.0,
+      breathingConfidence: 88,
+      hrvRmssdMs: 55,
+      hrvBaevsky: 75,
+    });
+  }
+  assert.equal(snap.state, ADAPTIVE_STATES.CALM_FLOW);
+  assert.equal(snap.baseline.calibrated, true);
+  assert.equal(snap.theme.typography.fontScale, 1.0);
+  assert.equal(snap.theme.motion.reducedMotion, false);
+  assert.equal(snap.theme.contrastMetrics.meetsWcagAAA, true);
+});
+
+test('Engine 4: low-confidence readings do not falsely trigger sensory overload', () => {
+  const engine = new AdaptiveEngine();
+  engine.ingest({
+    timestampMs: 1000,
+    pulseBpm: 68,
+    pulseConfidence: 90,
+    breathingBpm: 13,
+    breathingConfidence: 85,
+  });
+  const noisy = engine.ingest({
+    timestampMs: 2000,
+    pulseBpm: 130,
+    pulseConfidence: 15, // Below minimum confidence 40
+    breathingBpm: 28,
+    breathingConfidence: 20, // Below minimum confidence 45
+  });
+  assert.equal(noisy.state, ADAPTIVE_STATES.CALM_FLOW);
+  assert.equal(noisy.metrics.pulseReliable, false);
+  assert.equal(noisy.metrics.breathingReliable, false);
+});
+
+test('Engine 5: moderate autonomic drift transitions to ELEVATED_LOAD and dims chatter', () => {
+  const engine = new AdaptiveEngine({ baselineWindowSize: 4, rollingWindowSize: 3 });
+  for (let i = 0; i < 4; i += 1) {
+    engine.ingest({
+      timestampMs: i * 1000,
+      pulseBpm: 68,
+      pulseConfidence: 90,
+      breathingBpm: 13,
+      breathingConfidence: 85,
+    });
+  }
+  let snap;
+  for (let i = 4; i < 8; i += 1) {
+    snap = engine.ingest({
+      timestampMs: i * 1000,
+      pulseBpm: 84,
+      pulseConfidence: 88,
+      breathingBpm: 17.5,
+      breathingConfidence: 84,
+    });
+  }
+  assert.equal(snap.state, ADAPTIVE_STATES.ELEVATED_LOAD);
+  assert.equal(snap.theme.motion.notificationChatterDimmed, true);
+  assert.equal(snap.theme.pacerOpen, false);
+});
+
+test('Engine 6: high pulse + rapid breathing activates SENSORY_OVERLOAD_GUARD (WCAG AAA +15% + reducedMotion)', () => {
+  const engine = new AdaptiveEngine({ baselineWindowSize: 4, rollingWindowSize: 3 });
+  for (let i = 0; i < 4; i += 1) {
+    engine.ingest({
+      timestampMs: i * 1000,
+      pulseBpm: 68,
+      pulseConfidence: 90,
+      breathingBpm: 13,
+      breathingConfidence: 85,
+    });
+  }
+  let snap;
+  for (let i = 4; i < 8; i += 1) {
+    snap = engine.ingest({
+      timestampMs: i * 1000,
+      pulseBpm: 102,
+      pulseConfidence: 90,
+      breathingBpm: 23.0,
+      breathingConfidence: 86,
+      hrvBaevsky: 245,
+    });
+  }
+  assert.equal(snap.state, ADAPTIVE_STATES.SENSORY_OVERLOAD_GUARD);
+  assert.equal(snap.theme.id, 'sensory-overload-guard-sepia');
+  assert.equal(snap.theme.typography.fontScale, 1.15);
+  assert.equal(snap.theme.typography.lineHeight, 1.75);
+  assert.equal(snap.theme.motion.reducedMotion, true);
+  assert.equal(snap.theme.pacerOpen, true);
+  assert.ok(snap.theme.contrastMetrics.textOnSurface >= 7.0);
+});
+
+test('Engine 7: darkSensoryGuard preference switches guard to low-glare dark AAA palette', () => {
+  const engine = new AdaptiveEngine({ baselineWindowSize: 2, rollingWindowSize: 2 });
+  engine.ingest({ timestampMs: 0, pulseBpm: 66, pulseConfidence: 90, breathingBpm: 12.5, breathingConfidence: 88 });
+  engine.ingest({ timestampMs: 1000, pulseBpm: 67, pulseConfidence: 90, breathingBpm: 12.6, breathingConfidence: 88 });
+  engine.ingest({ timestampMs: 2000, pulseBpm: 104, pulseConfidence: 90, breathingBpm: 24, breathingConfidence: 88 });
+  const guard = engine.ingest({ timestampMs: 3000, pulseBpm: 105, pulseConfidence: 90, breathingBpm: 24, breathingConfidence: 88 });
+  assert.equal(guard.state, ADAPTIVE_STATES.SENSORY_OVERLOAD_GUARD);
+
+  const darkSnap = engine.setPreferences({ darkSensoryGuard: true });
+  assert.equal(darkSnap.theme.id, 'sensory-overload-guard-dark');
+  assert.equal(darkSnap.theme.palette.bg, '#121413');
+  assert.equal(darkSnap.theme.contrastMetrics.meetsWcagAAA, true);
+});
+
+test('Engine 8: sustained overload exceeding 5 minutes triggers BREAK_INTERVENTION', () => {
+  const engine = new AdaptiveEngine({
+    baselineWindowSize: 2,
+    rollingWindowSize: 2,
+    breakThresholdMs: 300_000,
+  });
+  engine.ingest({ timestampMs: 0, pulseBpm: 68, pulseConfidence: 90, breathingBpm: 13, breathingConfidence: 86 });
+  engine.ingest({ timestampMs: 1_000, pulseBpm: 68, pulseConfidence: 90, breathingBpm: 13, breathingConfidence: 86 });
+  engine.ingest({ timestampMs: 2_000, pulseBpm: 103, pulseConfidence: 90, breathingBpm: 23.5, breathingConfidence: 86 });
+  const atStart = engine.ingest({ timestampMs: 3_000, pulseBpm: 104, pulseConfidence: 90, breathingBpm: 24.0, breathingConfidence: 86 });
+  assert.equal(atStart.state, ADAPTIVE_STATES.SENSORY_OVERLOAD_GUARD);
+
+  // 310 seconds later — sustained overload crosses 300s break threshold
+  const atBreak = engine.ingest({ timestampMs: 313_000, pulseBpm: 105, pulseConfidence: 90, breathingBpm: 24.2, breathingConfidence: 86 });
+  assert.equal(atBreak.state, ADAPTIVE_STATES.BREAK_INTERVENTION);
+  assert.equal(atBreak.theme.breakBanner, true);
+  assert.equal(atBreak.theme.motion.reducedMotion, true);
+  assert.ok(atBreak.sustainedOverloadSeconds >= 300);
+});
+
+test('Engine 9: paced-breathing recovery returns state back to CALM_FLOW and clears overload timer', () => {
+  const engine = new AdaptiveEngine({ baselineWindowSize: 2, rollingWindowSize: 2, breakThresholdMs: 60_000 });
+  engine.ingest({ timestampMs: 0, pulseBpm: 68, pulseConfidence: 90, breathingBpm: 13, breathingConfidence: 86 });
+  engine.ingest({ timestampMs: 1_000, pulseBpm: 68, pulseConfidence: 90, breathingBpm: 13, breathingConfidence: 86 });
+  engine.ingest({ timestampMs: 2_000, pulseBpm: 102, pulseConfidence: 90, breathingBpm: 23, breathingConfidence: 86 });
+  engine.ingest({ timestampMs: 3_000, pulseBpm: 103, pulseConfidence: 90, breathingBpm: 23.5, breathingConfidence: 86 });
+  assert.equal(engine.getSnapshot().state, ADAPTIVE_STATES.SENSORY_OVERLOAD_GUARD);
+
+  engine.ingest({ timestampMs: 70_000, pulseBpm: 103, pulseConfidence: 90, breathingBpm: 23.5, breathingConfidence: 86 });
+  assert.equal(engine.getSnapshot().state, ADAPTIVE_STATES.BREAK_INTERVENTION);
+
+  engine.ingest({ timestampMs: 75_000, pulseBpm: 70, pulseConfidence: 90, breathingBpm: 12.5, breathingConfidence: 88 });
+  const recovered = engine.ingest({ timestampMs: 76_000, pulseBpm: 69, pulseConfidence: 90, breathingBpm: 12.0, breathingConfidence: 88 });
+  assert.equal(recovered.state, ADAPTIVE_STATES.CALM_FLOW);
+  assert.equal(recovered.sustainedOverloadSeconds, 0);
+});
+
+test('Engine 10: computeGuidedPacer tunes rhythm smoothly to measured breathing BPM across all patterns', () => {
+  const fastRelax = computeGuidedPacer(24, 'RELAX_4_7_8');
+  assert.equal(fastRelax.patternId, 'RELAX_4_7_8');
+  assert.ok(fastRelax.targetBreathingBpm < 24 && fastRelax.targetBreathingBpm >= 5.0);
+  assert.ok(fastRelax.phasesSec.exhale > fastRelax.phasesSec.inhale);
+
+  const box = computeGuidedPacer(16, 'BOX_4_4_4_4');
+  assert.equal(box.phasesSec.inhale, box.phasesSec.exhale);
+  assert.equal(box.phasesSec.holdIn, box.phasesSec.holdOut);
+
+  const resonance = computeGuidedPacer(14, 'RESONANCE_5_5');
+  assert.equal(resonance.phasesSec.holdIn, 0);
+  assert.equal(resonance.phasesSec.holdOut, 0);
+  assert.ok(PACER_PATTERNS.RESONANCE_5_5.id === resonance.patternId);
+});
+
+/* ============================================================================
+ * 4. SmartSpectra Bridge Lifecycle & Integration (7 tests)
+ * ========================================================================== */
+
+function createFakeSdkHarness() {
+  const calls = [];
+  const listeners = new Map();
+  const fakeSdk = {
+    on(ev, cb) {
+      listeners.set(ev, cb);
+      return this;
+    },
+    useCamera(selection, opts) {
+      calls.push({ method: 'useCamera', selection, opts });
+      return this;
+    },
+    useFile(videoPath, opts) {
+      calls.push({ method: 'useFile', videoPath, opts });
+      return this;
+    },
+    start() {
+      calls.push({ method: 'start' });
+    },
+    async stopAsync() {
+      calls.push({ method: 'stopAsync' });
+    },
+    async destroy() {
+      calls.push({ method: 'destroy' });
+    },
+    async checkDeviceReadiness() {
+      calls.push({ method: 'checkDeviceReadiness' });
+      return { verdict: 'ready', reason: 'Simulated device ready.' };
+    },
+    emitFake(ev, ...args) {
+      const cb = listeners.get(ev);
+      if (cb) cb(...args);
+    },
+  };
+  return { fakeSdk, calls, listeners };
+}
+
+test('Bridge 1: start() throws ConsentRequiredError in both demo and live modes before consent', async () => {
+  const bridge = new SmartSpectraBridge({
+    consentLedger: new ConsentLedger(),
+    adaptiveEngine: new AdaptiveEngine(),
+    apiKey: 'dummy-key',
+  });
+  await assert.rejects(() => bridge.start({ mode: 'demo' }), ConsentRequiredError);
+  await assert.rejects(() => bridge.start({ mode: 'live' }), ConsentRequiredError);
+});
+
+test('Bridge 2: live mode without SMARTSPECTRA_API_KEY throws actionable MISSING_API_KEY error', async () => {
+  const ledger = new ConsentLedger();
+  ledger.grant({ acceptAll: true });
+  const bridge = new SmartSpectraBridge({
+    consentLedger: ledger,
+    adaptiveEngine: new AdaptiveEngine(),
+    apiKey: '',
+  });
+  await assert.rejects(() => bridge.start({ mode: 'live' }), (err) => err.code === 'MISSING_API_KEY');
+});
+
+test('Bridge 3: useFile validates empty or missing video paths before invoking SDK', async () => {
+  const ledger = new ConsentLedger();
+  ledger.grant({ acceptAll: true });
+  const bridge = new SmartSpectraBridge({
+    consentLedger: ledger,
+    adaptiveEngine: new AdaptiveEngine(),
+    apiKey: 'test-key-only',
+  });
+  await assert.rejects(() => bridge.start({ mode: 'file', videoPath: '' }), (err) => err.code === 'INVALID_VIDEO_PATH');
+  await assert.rejects(
+    () => bridge.start({ mode: 'file', videoPath: path.join(os.tmpdir(), 'definitely_missing_video_12345.mp4') }),
+    (err) => err.code === 'VIDEO_FILE_NOT_FOUND',
+  );
+});
+
+test('Bridge 4: live camera session passes enableTelemetry: false by default and decodes real protobuf packets', async () => {
+  const ledger = new ConsentLedger();
+  ledger.grant({ acceptAll: true }); // sdkTelemetryOptIn defaults to false
+  const engine = new AdaptiveEngine({ baselineWindowSize: 2, rollingWindowSize: 2 });
+  const { fakeSdk, calls } = createFakeSdkHarness();
+  let capturedOpts = null;
+
+  const bridge = new SmartSpectraBridge({
+    consentLedger: ledger,
+    adaptiveEngine: engine,
+    apiKey: 'test-key-only',
+    sdkFactory: (opts) => {
+      capturedOpts = opts;
+      return fakeSdk;
+    },
+  });
+
+  await bridge.start({ mode: 'live' });
+  assert.equal(capturedOpts.enableTelemetry, false);
+  assert.deepEqual(capturedOpts.requestedMetrics, CALMPULSE_REQUESTED_METRICS);
+  assert.equal(calls[0].method, 'useCamera');
+  assert.equal(calls[0].selection.kind, 'default');
+  assert.equal(calls[1].method, 'start');
+
+  // Emit validation status + real binary protobuf Metrics buffer
+  fakeSdk.emitFake('validationStatus', ValidationCode.kTooDark, 1000, 'dark');
+  assert.equal(bridge.getStatus().lastValidation.codeName, 'kTooDark');
+
+  const protoBuf = encodeSyntheticMetricsPacket({
+    timestampUs: 1_765_700_000_000_000,
+    pulseBpm: 71.2,
+    pulseConfidence: 92,
+    breathingBpm: 13.5,
+    breathingConfidence: 87,
+    pulseTraceValue: 0.55,
+    breathingTraceValue: 0.25,
+  });
+  fakeSdk.emitFake('metrics', protoBuf, 1_765_700_000_000_000);
+
+  assert.equal(bridge.getStatus().packetsDecoded, 1);
+  assert.equal(ledger.getBufferSize(), 1);
+  assert.ok(Math.abs(engine.getSnapshot().metrics.pulseBpm - 71.2) < 0.05);
+
+  await bridge.stop();
+  assert.ok(calls.some((c) => c.method === 'stopAsync'));
+  assert.ok(calls.some((c) => c.method === 'destroy'));
+});
+
+test('Bridge 5: headless useFile mode resolves video path and starts SmartSpectra file playback', async () => {
+  const tmpFile = path.join(os.tmpdir(), `calmpulse_test_${Date.now()}.mp4`);
+  fs.writeFileSync(tmpFile, Buffer.from('fake-mp4-header'));
+  try {
+    const ledger = new ConsentLedger();
+    ledger.grant({ acceptAll: true });
+    const { fakeSdk, calls } = createFakeSdkHarness();
+    const bridge = new SmartSpectraBridge({
+      consentLedger: ledger,
+      adaptiveEngine: new AdaptiveEngine(),
+      apiKey: 'test-key-only',
+      sdkFactory: () => fakeSdk,
+    });
+
+    await bridge.start({ mode: 'file', videoPath: tmpFile });
+    assert.equal(calls[0].method, 'useFile');
+    assert.equal(calls[0].videoPath, path.resolve(tmpFile));
+    assert.equal(bridge.getStatus().mode, 'file');
+    await bridge.stop();
+  } finally {
+    fs.rmSync(tmpFile, { force: true });
+  }
+});
+
+test('Bridge 6: demo protobuf replay traverses CALM_FLOW -> ELEVATED_LOAD -> SENSORY_OVERLOAD_GUARD -> BREAK_INTERVENTION', async () => {
+  const ledger = new ConsentLedger();
+  ledger.grant({ acceptAll: true });
+  const engine = new AdaptiveEngine({ baselineWindowSize: 4, rollingWindowSize: 3, breakThresholdMs: 120_000 });
+  const bridge = new SmartSpectraBridge({
+    consentLedger: ledger,
+    adaptiveEngine: engine,
+    apiKey: '',
+  });
+
+  await bridge.start({ mode: 'demo', scenario: 'full_journey', autoTick: false });
+  const seen = new Set([engine.getSnapshot().state]);
+
+  for (let i = 0; i < 32; i += 1) {
+    const res = bridge.emitNextDemoTick();
+    seen.add(res.evaluation.state);
+  }
+
+  assert.ok(seen.has(ADAPTIVE_STATES.CALM_FLOW), 'Missing CALM_FLOW');
+  assert.ok(seen.has(ADAPTIVE_STATES.ELEVATED_LOAD), 'Missing ELEVATED_LOAD');
+  assert.ok(seen.has(ADAPTIVE_STATES.SENSORY_OVERLOAD_GUARD), 'Missing SENSORY_OVERLOAD_GUARD');
+  assert.ok(seen.has(ADAPTIVE_STATES.BREAK_INTERVENTION), 'Missing BREAK_INTERVENTION');
+  assert.equal(bridge.getStatus().packetsDecoded, 33);
+  await bridge.stop();
+});
+
+test('Bridge 7: revokeConsentAndWipe halts sensing, purges RAM buffer & waveforms, and resets engine', async () => {
+  const ledger = new ConsentLedger();
+  ledger.grant({ acceptAll: true });
+  const engine = new AdaptiveEngine();
+  const bridge = new SmartSpectraBridge({ consentLedger: ledger, adaptiveEngine: engine, apiKey: '' });
+
+  await bridge.start({ mode: 'demo', scenario: 'sensory_overload', autoTick: false });
+  bridge.emitNextDemoTick();
+  bridge.emitNextDemoTick();
+  assert.ok(ledger.getBufferSize() >= 3);
+  assert.ok(bridge.getStatus().waveforms.pulse.length >= 3);
+
+  const receipt = await bridge.revokeConsentAndWipe('emergency_wipe');
+  assert.equal(receipt.remainingSamplesInRam, 0);
+  assert.equal(ledger.isGranted(), false);
+  assert.equal(bridge.getStatus().running, false);
+  assert.equal(bridge.getStatus().waveforms.pulse.length, 0);
+  assert.equal(engine.getSnapshot().state, ADAPTIVE_STATES.CALM_FLOW);
+});
+
+/* ============================================================================
+ * 5. Local HTTP + SSE Server End-to-End API (6 tests)
+ * ========================================================================== */
+
+test('Server 1: GET /api/health and GET / serve healthy dashboard with strict security headers', async () => {
+  const app = createCalmPulseServer({ apiKey: '' });
+  const { url } = await app.listen(0, '127.0.0.1');
+  try {
+    const healthRes = await fetch(`${url}/api/health`);
+    assert.equal(healthRes.status, 200);
+    assert.equal(healthRes.headers.get('x-content-type-options'), 'nosniff');
+    assert.equal(healthRes.headers.get('x-frame-options'), 'DENY');
+    const health = await healthRes.json();
+    assert.equal(health.ok, true);
+    assert.equal(health.sdkVersion, '3.5.0');
+    assert.equal(health.consentGranted, false);
+
+    const htmlRes = await fetch(`${url}/`);
+    assert.equal(htmlRes.status, 200);
+    const html = await htmlRes.text();
+    assert.ok(html.includes('CalmPulse'));
+    assert.ok(html.includes('Informed Consent'));
+  } finally {
+    await app.close();
+  }
+});
+
+test('Server 2: POST /api/session/start before consent returns 403 CONSENT_REQUIRED', async () => {
+  const app = createCalmPulseServer({ apiKey: '' });
+  const { url } = await app.listen(0, '127.0.0.1');
+  try {
+    const res = await fetch(`${url}/api/session/start`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ mode: 'demo', scenario: 'calm_flow' }),
+    });
+    assert.equal(res.status, 403);
+    const body = await res.json();
+    assert.equal(body.code, 'CONSENT_REQUIRED');
+  } finally {
+    await app.close();
+  }
+});
+
+test('Server 3: POST /api/consent/grant enforces full scope and unlocks sensing', async () => {
+  const app = createCalmPulseServer({ apiKey: '' });
+  const { url } = await app.listen(0, '127.0.0.1');
+  try {
+    const badRes = await fetch(`${url}/api/consent/grant`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ cameraAccess: true }),
+    });
+    assert.equal(badRes.status, 403);
+
+    const okRes = await fetch(`${url}/api/consent/grant`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        cameraAccess: true,
+        presageCloudInference: true,
+        adaptiveUiChanges: true,
+        nonMedicalAcknowledged: true,
+      }),
+    });
+    assert.equal(okRes.status, 200);
+    const body = await okRes.json();
+    assert.equal(body.consent.granted, true);
+    assert.equal(body.consent.sdkTelemetryOptIn, false);
+  } finally {
+    await app.close();
+  }
+});
+
+test('Server 4: granted demo session decodes protobuf metrics and exposes WCAG AAA state via /api/state', async () => {
+  const app = createCalmPulseServer({ apiKey: '' });
+  const { url } = await app.listen(0, '127.0.0.1');
+  try {
+    await fetch(`${url}/api/consent/grant`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ acceptAll: true }),
+    });
+
+    const startRes = await fetch(`${url}/api/session/start`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ mode: 'demo', scenario: 'sensory_overload', intervalMs: 5000 }),
+    });
+    assert.equal(startRes.status, 200);
+
+    const stateRes = await fetch(`${url}/api/state`);
+    const snap = await stateRes.json();
+    assert.equal(snap.session.mode, 'demo');
+    assert.ok(snap.session.packetsDecoded >= 1);
+    assert.equal(snap.evaluation.theme.contrastMetrics.meetsWcagAAA, true);
+    assert.ok(snap.consent.retentionPolicy.bufferedSamplesCount >= 1);
+  } finally {
+    await app.close();
+  }
+});
+
+test('Server 5: POST /api/preferences and POST /api/demo/scenario update live state', async () => {
+  const app = createCalmPulseServer({ apiKey: '' });
+  const { url } = await app.listen(0, '127.0.0.1');
+  try {
+    await fetch(`${url}/api/consent/grant`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ acceptAll: true }),
+    });
+    await fetch(`${url}/api/session/start`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ mode: 'demo', scenario: 'sensory_overload', intervalMs: 5000 }),
+    });
+
+    const prefRes = await fetch(`${url}/api/preferences`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ darkSensoryGuard: true, pacerPatternId: 'BOX_4_4_4_4' }),
+    });
+    const prefBody = await prefRes.json();
+    assert.equal(prefBody.evaluation.preferences.darkSensoryGuard, true);
+    assert.equal(prefBody.evaluation.pacer.patternId, 'BOX_4_4_4_4');
+
+    const scenRes = await fetch(`${url}/api/demo/scenario`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ scenario: 'calm_flow' }),
+    });
+    const scenBody = await scenRes.json();
+    assert.equal(scenBody.session.scenario, 'calm_flow');
+  } finally {
+    await app.close();
+  }
+});
+
+test('Server 6: POST /api/consent/revoke wipes RAM and GET /api/events streams SSE', async () => {
+  const app = createCalmPulseServer({ apiKey: '' });
+  const { url } = await app.listen(0, '127.0.0.1');
+  try {
+    // Verify SSE initial state frame
+    const controller = new AbortController();
+    const sseRes = await fetch(`${url}/api/events`, { signal: controller.signal });
+    assert.equal(sseRes.status, 200);
+    assert.ok(sseRes.headers.get('content-type').includes('text/event-stream'));
+    const reader = sseRes.body.getReader();
+    const { value } = await reader.read();
+    const chunk = new TextDecoder().decode(value);
+    assert.ok(chunk.includes('event: state'));
+    controller.abort();
+
+    // Grant, record, then revoke & wipe
+    await fetch(`${url}/api/consent/grant`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ acceptAll: true }),
+    });
+    await fetch(`${url}/api/session/start`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ mode: 'demo', scenario: 'calm_flow', intervalMs: 5000 }),
+    });
+
+    const wipeRes = await fetch(`${url}/api/consent/revoke`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ reason: 'test_end_to_end_wipe' }),
+    });
+    assert.equal(wipeRes.status, 200);
+    const wipeBody = await wipeRes.json();
+    assert.equal(wipeBody.receipt.remainingSamplesInRam, 0);
+    assert.equal(wipeBody.snapshot.consent.granted, false);
+    assert.equal(wipeBody.snapshot.session.running, false);
+  } finally {
+    await app.close();
+  }
+});
