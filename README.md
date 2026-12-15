@@ -7,6 +7,7 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-0B5D4A.svg)](LICENSE)
 
 > **Try It Instantly in Your Browser (Zero Setup):** [**Launch Live Interactive CalmPulse Web Sandbox**](https://webinstudio-plugins.github.io/calmpulse-smartspectra/)
+> **Watch 1080p Full HD Walkthrough (`67.9s`, `1920×1080`, `30fps` H.264 MP4):** [**Watch / Download `calmpulse-smartspectra-demo.mp4` (`v1.1.0` Release)**](https://github.com/webinstudio-plugins/calmpulse-smartspectra/releases/download/v1.1.0/calmpulse-smartspectra-demo.mp4)
 > Complete the real 4-item **Informed Consent Gate**, click **Experience live sensory-overload recovery**, watch the WCAG 2.1 AAA adaptive workspace & notification parking unfold in real time, inspect live decoded **`@smartspectra/node-sdk@3.5.0`** protobuf packets (`presage.smartspectra.Metrics`), audit all 5 AAA palettes, and verify 1-click **Revoke & Wipe Memory** (`0 / 360` samples). *(Replays verified `@smartspectra/node-sdk@3.5.0` protobuf sessions in-browser; run locally via `npm start` for live webcam or video-file capture.)*
 
 **CalmPulse** is a contactless biometric accessibility and sensory-overload guard built on the **Presage SmartSpectra Node.js SDK (`@smartspectra/node-sdk@3.5.0`)** for neurodivergent (ADHD, autistic), migraine-prone, photophobic, and screen-fatigued developers and knowledge workers.
@@ -34,6 +35,7 @@ When sensory overload or prolonged deadline stress sets in, bright blue-shifted 
 
 > **Verified Live & Automated Quality:**
 > - **Hosted Interactive Demo:** [https://webinstudio-plugins.github.io/calmpulse-smartspectra/](https://webinstudio-plugins.github.io/calmpulse-smartspectra/)
+> - **1080p Full HD Walkthrough Video (`67.9s`, H.264 MP4):** [Watch / Download `calmpulse-smartspectra-demo.mp4` (`v1.1.0`)](https://github.com/webinstudio-plugins/calmpulse-smartspectra/releases/download/v1.1.0/calmpulse-smartspectra-demo.mp4)
 > - **Presage Runtime:** `@smartspectra/node-sdk@3.5.0` verified with **`6/6`** metrics authorized by Presage's `MetricGatingCalculator` + real `presage.smartspectra.Metrics` protobuf encode/decode round-trips + `sdk.useFile()` & `sdk.useCamera()` paths.
 > - **Automated CI & Visual QA:** **`43/43`** unit & integration tests passing on Node 22 & 24 (**GitHub Actions CI GREEN**), plus headless Playwright verification at `1440×900` desktop and `390×844` mobile (**`0px` overflow**, **`0` console errors**, **`0` failed requests**, minimum measured contrast **`>= 7.12:1` WCAG AAA**).
 
