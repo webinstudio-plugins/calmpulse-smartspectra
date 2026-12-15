@@ -11,6 +11,7 @@
     "start": "node src/cli.mjs",
     "demo": "node src/cli.mjs --demo",
     "check-sdk": "node src/cli.mjs --check-sdk",
+    "build:pages": "node scripts/build-web-demo.mjs",
     "desktop": "electron electron/main.mjs",
     "test": "node --test test/calmpulse.test.mjs"
   },

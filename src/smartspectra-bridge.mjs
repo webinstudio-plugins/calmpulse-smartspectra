@@ -207,6 +207,7 @@ export function extractSampleFromMetricsBuffer(buf, timestampUs = null, source =
   const cardio = decoded?.cardio || null;
   const breathing = decoded?.breathing || null;
   const face = decoded?.face || null;
+  const eda = decoded?.eda || null;
 
   const latestPulse = latestEntry(cardio?.pulseRate);
   const latestPulseTrace = latestEntry(cardio?.arterialPressureTrace);
@@ -215,6 +216,8 @@ export function extractSampleFromMetricsBuffer(buf, timestampUs = null, source =
   const latestUpperBreath = latestEntry(breathing?.upperTrace);
   const latestLowerBreath = latestEntry(breathing?.lowerTrace);
   const latestBlink = latestEntry(face?.blinking);
+  const latestTalk = latestEntry(face?.talking);
+  const latestEda = latestEntry(eda?.trace);
 
   const rawTsUs =
     toFiniteNumber(timestampUs) ??
@@ -249,7 +252,10 @@ export function extractSampleFromMetricsBuffer(buf, timestampUs = null, source =
     breathingTrace: toFiniteNumber(latestUpperBreath?.value) ?? toFiniteNumber(latestLowerBreath?.value),
     pulseTraceSeries,
     breathingTraceSeries,
+    edaPhasic: toFiniteNumber(latestEda?.value),
     blinkingDetected: latestBlink ? Boolean(latestBlink.detected) : null,
+    talkingDetected: latestTalk ? Boolean(latestTalk.detected) : null,
+    protobufByteLength: buf?.byteLength ?? buf?.length ?? 0,
   };
 }
 
@@ -268,9 +274,12 @@ export function encodeSyntheticMetricsPacket({
   hrvBaevsky = 92,
   pulseTraceValue = 0,
   breathingTraceValue = 0,
+  blinkingDetected,
+  talkingDetected,
+  edaPhasic,
 }) {
   const ts = Math.round(timestampUs ?? Date.now() * 1000);
-  const message = Metrics.create({
+  const payload = {
     cardio: {
       pulseRate: [
         {
@@ -317,7 +326,25 @@ export function encodeSyntheticMetricsPacket({
         },
       ],
     },
-  });
+  };
+
+  if (typeof blinkingDetected === 'boolean' || typeof talkingDetected === 'boolean') {
+    payload.face = {};
+    if (typeof blinkingDetected === 'boolean') {
+      payload.face.blinking = [{ detected: blinkingDetected, stable: true, timestamp: ts }];
+    }
+    if (typeof talkingDetected === 'boolean') {
+      payload.face.talking = [{ detected: talkingDetected, stable: true, timestamp: ts }];
+    }
+  }
+
+  if (Number.isFinite(edaPhasic)) {
+    payload.eda = {
+      trace: [{ value: edaPhasic, stable: true, timestamp: ts }],
+    };
+  }
+
+  const message = Metrics.create(payload);
   return Buffer.from(Metrics.encode(message).finish());
 }
 
@@ -426,13 +453,18 @@ function computeDemoPoint(scenario, tickIndex, baseTimestampMs) {
     }
   }
 
-  // Synthesize realistic arterial pressure PPG wave + chest breathing sinusoid
+  // Synthesize realistic arterial pressure PPG wave, chest breathing sinusoid,
+  // electrodermal phasic arousal, and blink/speech flags.
   const pulseTraceValue = Number(
     (Math.sin(t * 2.1) * 0.72 + Math.sin(t * 4.2 + 0.6) * 0.28).toFixed(3),
   );
   const breathingTraceValue = Number(
     (Math.sin((t * breathingBpm * Math.PI) / 30)).toFixed(3),
   );
+  const normalizedArousal = Math.max(0, Math.min(1, (pulseBpm - 66) / 42));
+  const edaPhasic = Number((0.18 + normalizedArousal * 1.48 + Math.sin(t * 0.9) * 0.06).toFixed(2));
+  const blinkingDetected = pulseBpm >= 96 ? t % 5 === 0 : t % 3 === 0;
+  const talkingDetected = scenario === 'full_journey' && (t % 36 === 9 || t % 36 === 10);
 
   return {
     timestampUs: simulatedTimestampMs * 1000,
@@ -444,6 +476,9 @@ function computeDemoPoint(scenario, tickIndex, baseTimestampMs) {
     hrvBaevsky: Number(hrvBaevsky.toFixed(1)),
     pulseTraceValue,
     breathingTraceValue,
+    edaPhasic,
+    blinkingDetected,
+    talkingDetected,
   };
 }
 
@@ -474,6 +509,7 @@ export class SmartSpectraBridge extends EventEmitter {
     this._pulseWave = [];
     this._breathingWave = [];
     this._packetsDecoded = 0;
+    this._lastPacketPreview = null;
     this._demoTick = 0;
     this._demoBaseMs = Date.now();
   }
@@ -698,6 +734,29 @@ export class SmartSpectraBridge extends EventEmitter {
 
     const sample = extractSampleFromMetricsBuffer(buf, timestampUs, source);
     this._packetsDecoded += 1;
+    this._lastPacketPreview = {
+      schema: 'presage.smartspectra.Metrics',
+      sdkVersion: SmartSpectraSDK.version,
+      source,
+      byteLength: sample.protobufByteLength,
+      timestampMs: sample.timestampMs,
+      cardio: {
+        pulseRate: { value: sample.pulseBpm, confidence: sample.pulseConfidence, stable: sample.pulseStable },
+        arterialPressureTrace: { value: sample.pulseTrace },
+        hrv: { rmssd: sample.hrvRmssdMs, sdnn: sample.hrvSdnnMs, baevsky: sample.hrvBaevsky },
+      },
+      breathing: {
+        rate: { value: sample.breathingBpm, confidence: sample.breathingConfidence, stable: sample.breathingStable },
+        upperTrace: { value: sample.breathingTrace },
+      },
+      face: {
+        blinking: { detected: sample.blinkingDetected },
+        talking: { detected: sample.talkingDetected },
+      },
+      eda: {
+        phasicTrace: { value: sample.edaPhasic },
+      },
+    };
 
     this.consentLedger.recordSample(sample);
     const evaluation = this.adaptiveEngine.ingest(sample);
@@ -789,6 +848,7 @@ export class SmartSpectraBridge extends EventEmitter {
     this._pulseWave.length = 0;
     this._breathingWave.length = 0;
     this._packetsDecoded = 0;
+    this._lastPacketPreview = null;
     this.adaptiveEngine.reset();
     const receipt = this.consentLedger.revokeAndWipe(reason);
     this.emit('consentWiped', receipt);
@@ -804,6 +864,7 @@ export class SmartSpectraBridge extends EventEmitter {
       processingStatus: this._processingStatus,
       processingStatusName: PROCESSING_STATUS_NAMES[this._processingStatus] || 'kUninitialized',
       packetsDecoded: this._packetsDecoded,
+      lastPacketPreview: this._lastPacketPreview,
       lastValidation: this._lastValidation,
       lastError: this._lastError,
       waveforms: {

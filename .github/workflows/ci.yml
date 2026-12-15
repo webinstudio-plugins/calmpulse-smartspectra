@@ -27,5 +27,8 @@ jobs:
       - name: Verify real @smartspectra/node-sdk runtime & exports
         run: npm run check-sdk
 
-      - name: Run CalmPulse automated test suite (37 tests)
+      - name: Build hosted protobuf session sandbox bundle
+        run: npm run build:pages
+
+      - name: Run CalmPulse automated test suite (43 tests)
         run: npm test

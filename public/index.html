@@ -1,10 +1,11 @@
 <!doctype html>
-<html lang="en" data-state="CALM_FLOW" data-reduced-motion="false">
+<html lang="en" data-state="CALM_FLOW" data-reduced-motion="false" data-legible="false" data-runtime="local">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>CalmPulse — Contactless accessibility guard · Webin Studio</title>
-    <link rel="stylesheet" href="/styles.css" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='10' fill='%230b5d4a'/%3E%3Cpath d='M4 17h6l3-8 5 15 3-9 2 2h5' fill='none' stroke='%23edf3f0' stroke-width='2'/%3E%3C/svg%3E"/>
+    <link rel="stylesheet" href="./styles.css" />
   </head>
   <body>
     <a class="skip-link" href="#main-content">Skip to dashboard</a>
@@ -32,6 +33,9 @@
         <symbol id="bell" viewBox="0 0 24 24">
           <path d="M5 9a7 7 0 0 1 14 0c0 4 1 6 2 8H3c1-2 2-4 2-8M10 21h4"/>
         </symbol>
+        <symbol id="check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></symbol>
+        <symbol id="comment" viewBox="0 0 24 24"><path d="M4 4h16v13H9l-5 4zM8 9h8m-8 4h5"/></symbol>
+        <symbol id="pipeline" viewBox="0 0 24 24"><path d="m12 2 10 5-10 5L2 7zM2 12l10 5 10-5M2 17l10 5 10-5"/></symbol>
         <symbol id="lotus" viewBox="0 0 48 36">
           <path d="M24 32C13 23 14 13 24 3c10 10 11 20 0 29ZM15 15 6 10c0 14 7 22 18 22s18-8 18-22l-9 5M7 21l-6-1c3 10 11 15 23 12 12 3 20-2 23-12l-6 1"/>
         </symbol>
@@ -45,14 +49,15 @@
             <path d="M7 24h7l4-10 7 17 4-10 2 3h6M24 16q1-7 10-7-1 8-10 7" />
           </svg>
           <h1>CalmPulse</h1>
-          <span class="brand-sub">Webin Studio</span>
+          <span class="brand-sub" id="local-label">Local runtime</span>
         </div>
+        <p id="sandbox-label" hidden><strong>Interactive Web Sandbox</strong> · Replaying verified <code>@smartspectra/node-sdk@3.5.0</code> protobuf sessions</p>
         <div class="topbar-actions">
           <span class="consent-status">
             <svg class="icon" aria-hidden="true"><use href="#shield"/></svg>
             <span id="consent-pill" role="status" aria-live="polite">Consent locked</span>
           </span>
-          <button id="open-consent-btn" class="btn btn-primary" type="button" aria-haspopup="dialog">Review consent</button>
+          <button id="open-consent-btn" class="btn" type="button" aria-haspopup="dialog">Review consent</button>
           <button id="wipe-btn" class="btn btn-danger" type="button" disabled hidden>Revoke &amp; wipe memory</button>
         </div>
       </div>
@@ -91,7 +96,12 @@
             </defs>
             <path fill="url(#sky)" d="M0 0h800v260H0z"/>
             <circle cx="498" cy="89" r="122" fill="url(#sunlight)" opacity=".45"/>
-            <circle cx="498" cy="89" r="44" fill="var(--sun)"/>
+            <circle class="day-sun" cx="498" cy="89" r="44" fill="var(--sun)"/>
+            <g class="night-sky" fill="var(--sun)">
+              <path d="M517 52a39 39 0 1 0 21 51 34 34 0 0 1-21-51Z"/>
+              <path d="m406 31 1 5 5 1-5 1-1 5-1-5-5-1 5-1zm176 24 1 6 5 1-5 1-1 5-1-5-5-1 5-1zm59-38 1 4 4 1-4 1-1 4-1-4-4-1 4-1z"/>
+              <circle cx="445" cy="76" r="1.7"/><circle cx="551" cy="29" r="1.4"/><circle cx="612" cy="44" r="1.5"/><circle cx="705" cy="27" r="1.7"/>
+            </g>
             <g fill="var(--mist)" opacity=".64">
               <path d="M266 66q80-3 112-9t57 2l45 3zm211 32 87-8q35-10 80-1l78 4z"/>
               <path d="M332 104q30-1 93-9l35 3 60 2z"/>
@@ -121,16 +131,20 @@
               <use href="#grove" transform="translate(692 142) scale(.72 1.02)"/>
               <path d="M571 260q148-31 229-35v35z"/>
             </g>
-            <path d="M356 54q8-2 13 5 2-7 11-9m-50 23q6 0 9 4 2-5 8-6m38-37q5-2 9 3 1-5 7-6" fill="none" stroke="var(--near)" stroke-width="2" stroke-linecap="round"/>
+            <path class="day-sun" d="M356 54q8-2 13 5 2-7 11-9m-50 23q6 0 9 4 2-5 8-6m38-37q5-2 9 3 1-5 7-6" fill="none" stroke="var(--near)" stroke-width="2" stroke-linecap="round"/>
             <path fill="url(#fade)" d="M0 0h323v260H0z"/>
           </svg>
           <div class="hero-copy">
             <div class="eyebrow"><svg class="icon" aria-hidden="true"><use href="#leaf"/></svg> Adaptive state</div>
             <h2 id="adaptive-state-heading" aria-live="polite" aria-atomic="true">Calm Flow</h2>
             <p id="state-reason" aria-live="polite">
-              <span id="state-description">Sensing is off. Review consent when you’re ready to begin.</span>
+              <span id="state-description">Follow a replay from a busy meeting to a quieter workspace. Your camera stays off.</span>
               <a href="#controls-heading" id="session-link" hidden>Session controls</a>
             </p>
+            <button id="experience-recovery-btn" class="btn btn-primary" type="button" aria-haspopup="dialog">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path fill="currentColor" stroke="none" d="M10 7.5v9l7-4.5z"/></svg>
+              <span id="experience-label">Experience live sensory-overload recovery</span>
+            </button>
             <div class="hero-tools">
               <span id="wcag-badge">WCAG AAA</span>
               <label class="toggle">
@@ -183,6 +197,12 @@
               <p><span id="hrv-val">—</span> <small>ms</small></p>
             </div>
           </div>
+          <dl class="telemetry">
+            <div><dt>Phasic stress (EDA)</dt><dd id="eda-val">—</dd></div>
+            <div><dt>Blinking</dt><dd id="blink-val">—</dd></div>
+            <div id="speech-cell"><dt>Speech Guard</dt><dd id="talk-val">—</dd></div>
+            <div><dt>Signal confidence<span class="sr-only">, pulse and breathing</span></dt><dd id="conf-val">—</dd></div>
+          </dl>
           <div class="waveform-stack">
             <figure class="wave-box pulse">
               <figcaption>Arterial pressure trace (PPG)</figcaption>
@@ -312,7 +332,7 @@
             <span>Type <strong id="tok-scale">100%</strong></span>
             <span>Spacing <strong id="tok-lh">1.55</strong></span>
             <span>Contrast <strong id="tok-contrast">—</strong></span>
-            <span>Alerts <strong id="tok-chatter">Normal</strong></span>
+            <span>Alerts: <strong id="tok-chatter">Normal</strong></span>
           </div>
           <article class="reading-sample" aria-label="Sample pull request review">
             <div class="review-head"><strong>Review #42</strong><code>ui/reader.css</code></div>
@@ -323,14 +343,19 @@
   scroll-margin-top: <em>5rem</em>;
   line-height: <em>1.75</em>;
 }</code></pre>
-              <div class="chatter-toast" id="chatter-toast" aria-live="off">
-                <svg class="icon" aria-hidden="true"><use href="#bell"/></svg>
-                <span id="chatter-text">Build passed · 3 new comments</span>
+              <div id="notification-storm">
+                <ul aria-label="Notifications">
+                  <li><svg class="icon" aria-hidden="true"><use href="#check"/></svg>CI build passed</li>
+                  <li><svg class="icon" aria-hidden="true"><use href="#comment"/></svg>3 new PR review comments</li>
+                  <li><svg class="icon" aria-hidden="true"><use href="#bell"/></svg>#eng-alerts · Standup in 5 min</li>
+                </ul>
+                <p><svg class="icon" aria-hidden="true"><use href="#bell"/></svg>3 notifications quietly parked until you’re ready</p>
               </div>
             </div>
           </article>
-          <label class="toggle"><input id="dark-guard-toggle" type="checkbox" role="switch"/>Use dark mode during Sensory Guard and breaks</label>
-          <p class="subtle">Guard mode enlarges text by 15%, increases line spacing to 1.75 and quiets alerts and motion.</p>
+          <label class="toggle"><input id="dark-guard-toggle" type="checkbox" role="switch"/>Use dark low-glare mode during Sensory Guard and breaks</label>
+          <label class="toggle"><input id="legible-font-toggle" type="checkbox" role="switch"/>High-legibility / dyslexia-safe calm typography</label>
+          <p class="subtle">Guard enlarges text by 15% and parks alerts. Breaks always use moonlit dark mode.</p>
           <p id="preference-status" role="status"></p>
         </section>
 
@@ -353,19 +378,77 @@
           <div class="control-group">
             <h3>Contactless sensing</h3>
             <p id="api-key-status">Checking device setup…</p>
+            <p id="local-help" hidden>Camera and file capture are local only. Set <code>SMARTSPECTRA_API_KEY</code> and run <code>npm start</code> to use <code>sdk.useCamera()</code> or <code>sdk.useFile()</code>.</p>
             <div class="button-row">
-              <button id="start-live-btn" class="btn btn-primary" type="button">Start camera</button>
+              <button id="start-live-btn" class="btn btn-primary" type="button" aria-describedby="api-key-status local-help" disabled>Start camera</button>
               <button id="check-readiness-btn" class="btn" type="button">Check readiness</button>
             </div>
             <div class="file-row">
               <label for="video-path-input" class="sr-only">Local video file path</label>
-              <input id="video-path-input" type="text" placeholder="Local video file path" autocomplete="off" spellcheck="false"/>
-              <button id="start-file-btn" class="btn" type="button">Analyze file</button>
+              <input id="video-path-input" type="text" placeholder="Local video file path" autocomplete="off" spellcheck="false" disabled/>
+              <button id="start-file-btn" class="btn" type="button" aria-describedby="api-key-status local-help" disabled>Analyze file</button>
             </div>
           </div>
           <p id="readiness-output" role="status" aria-live="polite"></p>
         </section>
       </div>
+
+      <section class="card inspector-card" aria-labelledby="inspector-heading">
+        <div class="card-head">
+          <h2 id="inspector-heading"><svg class="icon" aria-hidden="true"><use href="#pipeline"/></svg>SDK Pipeline &amp; Accessibility Audit</h2>
+        </div>
+        <div class="tabs" role="tablist" aria-labelledby="inspector-heading">
+          <button type="button" id="packet-tab" role="tab" aria-selected="true" aria-controls="packet-panel">Decoded Protobuf</button>
+          <button type="button" id="audit-tab" role="tab" aria-selected="false" aria-controls="audit-panel" tabindex="-1">WCAG AAA Audit</button>
+          <button type="button" id="architecture-tab" role="tab" aria-selected="false" aria-controls="architecture-panel" tabindex="-1">Architecture &amp; Win32 Fix</button>
+        </div>
+        <div id="packet-panel" role="tabpanel" aria-labelledby="packet-tab" tabindex="0">
+          <div class="packet-meta">
+            <code class="pill" id="sdk-package">@smartspectra/node-sdk@3.5.0</code>
+            <code class="pill">presage.smartspectra.Metrics</code>
+            <span class="pill">Wire payload <strong id="proto-bytes">—</strong></span>
+            <span class="pill"><svg class="icon" aria-hidden="true"><use href="#shield"/></svg>0 raw video bytes stored</span>
+          </div>
+          <p class="subtle" id="packet-caption">Schema preview · Start a session to inspect the latest decoded packet.</p>
+          <pre tabindex="0" aria-labelledby="packet-caption"><code id="protobuf-json">{
+  "cardio": "Pulse rate, confidence, arterial pressure trace and HRV",
+  "breathing": "Breathing rate, confidence and chest trace",
+  "face": "Blink and speech detection flags",
+  "eda": "Phasic electrodermal activity"
+}</code></pre>
+        </div>
+        <div id="audit-panel" role="tabpanel" aria-labelledby="audit-tab" tabindex="0" hidden>
+          <table>
+            <caption>WCAG 2.1 AAA · Each text and background pair needs at least 7.0:1 contrast. Forced colors follow your system palette.</caption>
+            <thead><tr>
+              <th scope="col">Palette</th><th scope="col">Text / Surface</th><th scope="col">Muted / Surface</th><th scope="col">Accent Button</th><th scope="col">Result</th>
+            </tr></thead>
+            <tbody id="wcag-audit-body"></tbody>
+          </table>
+        </div>
+        <div id="architecture-panel" role="tabpanel" aria-labelledby="architecture-tab" tabindex="0" hidden>
+          <div class="proof-grid">
+            <article>
+              <h3>6/6 Authorized Presage Metrics</h3>
+              <p><code>CHEST_BREATHING</code>, <code>ABDOMEN_BREATHING</code>, <code>BREATHING_RATE</code>, <code>PULSE_RATE</code>, <code>ARTERIAL_PRESSURE_TRACE</code> and <code>HRV</code>.</p>
+              <p>The protobuf decoder also reads <code>BLINKING</code>, <code>TALKING</code> and <code>EDA_TRACE</code>.</p>
+            </article>
+            <article>
+              <h3>Windows Unicode/CJK MediaPipe Fix</h3>
+              <p>On <code>win32</code>, <code>ensureAsciiSafeWindowsRuntime()</code> in <code>src/smartspectra-bridge.mjs</code> mirrors <code>@smartspectra/node-sdk-win32-x64</code> into an ASCII-safe temporary cache. This prevents non-ASCII folder names from causing <code>kProcessingFailed (code 8)</code>.</p>
+            </article>
+            <article>
+              <h3>Meeting-Aware Talking Guard</h3>
+              <p>When <code>face.talking</code> detects speech, CalmPulse holds abrupt changes mid-sentence. Full protection resumes when you pause. Severe overload can still trigger Guard while you speak.</p>
+            </article>
+            <article>
+              <h3>Local Native &amp; Electron Runtime</h3>
+              <p>Run <code>npm run demo</code> for local evaluation or <code>SMARTSPECTRA_API_KEY=... npm start</code> for webcam and video-file capture.</p>
+              <p>Use <code>npm run desktop</code> to open the sandboxed Electron window with IPC.</p>
+            </article>
+          </div>
+        </div>
+      </section>
 
       <section class="card privacy-card" aria-labelledby="privacy-heading">
         <div class="card-head">
@@ -376,12 +459,15 @@
           <div>
             <h3>Temporary storage</h3>
             <p>Numeric samples · <strong id="ram-samples">0 / 360</strong></p>
-            <p>CalmPulse keeps up to 180 seconds in memory and never saves video frames to disk.</p>
+            <p>RAM only · Up to 180 seconds</p>
+            <p>0 disk files · 0 raw video frames stored</p>
+            <p>Revoke consent to stop sensing and clear all buffered samples.</p>
           </div>
           <div>
             <h3>Signal processing</h3>
             <p>Live camera and file modes use <strong>Presage SmartSpectra</strong> (<code>@smartspectra/node-sdk</code>) over a TLS-pinned connection to <code>physiology.presagetech.com</code>.</p>
             <p>SmartSpectra SDK <span id="disclosure-sdk-ver">—</span> · Telemetry <strong id="disclosure-telemetry">off</strong></p>
+            <p>Default · <code>enableTelemetry: false</code></p>
             <p>Consent ID · <code id="disclosure-consent-id">none</code></p>
           </div>
           <div>
@@ -397,22 +483,22 @@
     </footer>
 
     <dialog id="consent-modal" aria-labelledby="consent-modal-title" aria-describedby="consent-intro">
-      <form id="consent-form">
+      <form id="consent-form" autocomplete="off">
         <div class="card-head">
           <h2 id="consent-modal-title"><svg class="icon" aria-hidden="true"><use href="#shield"/></svg>Informed Consent</h2>
           <button id="close-modal-btn" class="btn" type="button" aria-label="Close consent dialog">
             <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 5 14 14M5 19 19 5"/></svg>
           </button>
         </div>
-        <p id="consent-intro">Review all four permissions before starting a session. Granting consent alone never starts the camera. Revoke consent at any time to clear the sample buffer.</p>
+        <p id="consent-intro">Review all four permissions. Revoke consent at any time to clear the sample buffer.</p>
         <div class="consent-checklist">
           <label>
             <input type="checkbox" id="chk-camera" required autofocus/>
-            <span><strong>Input access.</strong> I allow sensing when I choose a source and start it. CalmPulse stores only numeric samples in memory for up to 180 seconds and never saves video.</span>
+            <span><strong>Input access.</strong> I allow my chosen source to run. CalmPulse keeps numeric samples in RAM for up to 180 seconds and never saves video.</span>
           </label>
           <label>
             <input type="checkbox" id="chk-processing" required/>
-            <span><strong>Presage SmartSpectra processing.</strong> I understand that live camera and file analysis use the Presage SmartSpectra SDK (<code>physiology.presagetech.com</code>) for authentication and physiological inference over a TLS-pinned connection. Demo replay uses local protobuf packets.</span>
+            <span><strong>Presage SmartSpectra processing.</strong> Camera and file analysis use <code>physiology.presagetech.com</code> for authentication and inference over pinned TLS. Replay uses local protobuf packets.</span>
           </label>
           <label>
             <input type="checkbox" id="chk-ui" required/>
@@ -424,7 +510,7 @@
           </label>
           <label>
             <input type="checkbox" id="chk-telemetry"/>
-            <span><strong>Optional Presage SDK telemetry.</strong> Enable <code>enableTelemetry: true</code> to share aggregate session summaries with Presage (raw frames and vital signs are never sent). Off by default (<code>enableTelemetry: false</code>).</span>
+            <span><strong>Optional SDK telemetry.</strong> Share aggregate session summaries with Presage during native capture. Off by default (<code>enableTelemetry: false</code>).</span>
           </label>
         </div>
         <p id="consent-error" role="alert"></p>
@@ -434,6 +520,6 @@
         </div>
       </form>
     </dialog>
-    <script type="module" src="/app.js"></script>
+    <script type="module" src="./app.js"></script>
   </body>
 </html>

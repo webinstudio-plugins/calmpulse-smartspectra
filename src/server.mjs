@@ -3,7 +3,7 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { ConsentLedger, ConsentRequiredError } from './consent-ledger.mjs';
-import { AdaptiveEngine, PACER_PATTERNS } from './adaptive-engine.mjs';
+import { AdaptiveEngine, PACER_PATTERNS, getAllWcagContrastAudits } from './adaptive-engine.mjs';
 import { SmartSpectraBridge, getSdkInfo } from './smartspectra-bridge.mjs';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -83,6 +83,7 @@ export function createCalmPulseServer(options = {}) {
       consent: consentLedger.getStatus(),
       evaluation: adaptiveEngine.getSnapshot(),
       pacerPatterns: Object.values(PACER_PATTERNS),
+      wcagAudit: getAllWcagContrastAudits(),
     };
   }
 
@@ -225,6 +226,7 @@ export function createCalmPulseServer(options = {}) {
         const body = await readJsonBody(req);
         const evaluation = adaptiveEngine.setPreferences({
           darkSensoryGuard: body.darkSensoryGuard,
+          highLegibilityFont: body.highLegibilityFont,
           pacerPatternId: body.pacerPatternId,
         });
         broadcast('state', buildFullSnapshot());

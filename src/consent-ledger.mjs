@@ -164,6 +164,9 @@ export class ConsentLedger {
       hrvBaevsky: Number.isFinite(sample.hrvBaevsky) ? sample.hrvBaevsky : null,
       pulseTrace: Number.isFinite(sample.pulseTrace) ? sample.pulseTrace : null,
       breathingTrace: Number.isFinite(sample.breathingTrace) ? sample.breathingTrace : null,
+      edaPhasic: Number.isFinite(sample.edaPhasic) ? sample.edaPhasic : null,
+      blinkingDetected: typeof sample.blinkingDetected === 'boolean' ? sample.blinkingDetected : null,
+      talkingDetected: typeof sample.talkingDetected === 'boolean' ? sample.talkingDetected : null,
       source: typeof sample.source === 'string' ? sample.source : 'unknown',
     };
 

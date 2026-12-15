@@ -211,6 +211,49 @@ export const ACCESSIBILITY_THEMES = Object.freeze({
 });
 
 /**
+ * Returns a complete WCAG 2.1 AAA (>= 7.0:1) contrast audit across every
+ * CalmPulse palette so the UI inspector and CI suite share one source of truth.
+ */
+export function getAllWcagContrastAudits() {
+  const rows = [];
+  for (const [stateName, theme] of Object.entries(ACCESSIBILITY_THEMES)) {
+    const pushAudit = (id, label, palette) => {
+      const textOnSurface = computeContrastRatio(palette.text, palette.surface);
+      const textOnBg = computeContrastRatio(palette.text, palette.bg);
+      const mutedOnSurface = computeContrastRatio(palette.muted, palette.surface);
+      const accentButton = computeContrastRatio(palette.accentText, palette.accent);
+      rows.push({
+        id,
+        state: stateName,
+        label,
+        bg: palette.bg,
+        surface: palette.surface,
+        text: palette.text,
+        accent: palette.accent,
+        textOnSurface,
+        textOnBg,
+        mutedOnSurface,
+        accentButton,
+        meetsWcagAAA:
+          textOnSurface >= 7.0 &&
+          textOnBg >= 7.0 &&
+          mutedOnSurface >= 7.0 &&
+          accentButton >= 7.0,
+      });
+    };
+    pushAudit(theme.id, theme.label, theme.palette);
+    if (theme.darkVariantPalette) {
+      pushAudit(
+        'sensory-overload-guard-dark',
+        'Sensory Overload Guard (WCAG AAA Low-Glare Dark)',
+        theme.darkVariantPalette,
+      );
+    }
+  }
+  return rows;
+}
+
+/**
  * Computes a synchronized guided breathing pacer schedule gently stepped down
  * from the user's current measured breathing rate so the transition feels
  * attainable rather than abrupt.
@@ -281,6 +324,7 @@ export class AdaptiveEngine {
     this.minPulseConfidence = options.minPulseConfidence ?? 40;
     this.minBreathingConfidence = options.minBreathingConfidence ?? 45;
     this.darkSensoryGuard = Boolean(options.darkSensoryGuard);
+    this.highLegibilityFont = Boolean(options.highLegibilityFont);
     this.pacerPatternId = options.pacerPatternId || 'RELAX_4_7_8';
 
     this.reset();
@@ -299,6 +343,9 @@ export class AdaptiveEngine {
   setPreferences(prefs = {}) {
     if (typeof prefs.darkSensoryGuard === 'boolean') {
       this.darkSensoryGuard = prefs.darkSensoryGuard;
+    }
+    if (typeof prefs.highLegibilityFont === 'boolean') {
+      this.highLegibilityFont = prefs.highLegibilityFont;
     }
     if (typeof prefs.pacerPatternId === 'string' && PACER_PATTERNS[prefs.pacerPatternId]) {
       this.pacerPatternId = prefs.pacerPatternId;
@@ -322,6 +369,9 @@ export class AdaptiveEngine {
       : 0;
     const hrvRmssdMs = Number.isFinite(sample?.hrvRmssdMs) ? sample.hrvRmssdMs : null;
     const hrvBaevsky = Number.isFinite(sample?.hrvBaevsky) ? sample.hrvBaevsky : null;
+    const edaPhasic = Number.isFinite(sample?.edaPhasic) ? sample.edaPhasic : null;
+    const blinkingDetected = typeof sample?.blinkingDetected === 'boolean' ? sample.blinkingDetected : null;
+    const talkingDetected = typeof sample?.talkingDetected === 'boolean' ? sample.talkingDetected : null;
 
     const pulseReliable = pulseBpm !== null && pulseConfidence >= this.minPulseConfidence;
     const breathingReliable = breathingBpm !== null && breathingConfidence >= this.minBreathingConfidence;
@@ -412,11 +462,22 @@ export class AdaptiveEngine {
     let nextState = ADAPTIVE_STATES.CALM_FLOW;
     let reason = 'Baseline pulse and breathing rhythm are steady.';
     let sustainedOverloadMs = 0;
+    let talkingGuardActive = false;
 
     if (!pulseReliable && !breathingReliable) {
       // Never escalate UI aggressively on low-confidence frames; keep current state gently.
       nextState = this._state;
       reason = 'Waiting for stable SmartSpectra signal confidence (>= 40% pulse / >= 45% breathing).';
+    } else if (
+      talkingDetected === true &&
+      this._state !== ADAPTIVE_STATES.SENSORY_OVERLOAD_GUARD &&
+      this._state !== ADAPTIVE_STATES.BREAK_INTERVENTION &&
+      strainScore < 85
+    ) {
+      // Meeting-aware ergonomics: speech naturally alters breathing cadence; avoid jarring mid-sentence UI jumps.
+      talkingGuardActive = true;
+      nextState = this._state;
+      reason = 'Active speech detected (face.talking) — holding abrupt UI transitions until you pause speaking.';
     } else if (isHighAutonomicLoad) {
       if (this._overloadStartedAtMs === null) {
         this._overloadStartedAtMs = timestampMs;
@@ -458,6 +519,7 @@ export class AdaptiveEngine {
       state: this._state,
       reason,
       strainScore,
+      talkingGuardActive,
       sustainedOverloadSeconds: Math.round(sustainedOverloadMs / 1000),
       breakThresholdSeconds: Math.round(this.breakThresholdMs / 1000),
       metrics: {
@@ -469,6 +531,9 @@ export class AdaptiveEngine {
         breathingReliable,
         hrvRmssdMs: hrvRmssdMs !== null ? Number(hrvRmssdMs.toFixed(1)) : null,
         hrvBaevsky: hrvBaevsky !== null ? Number(hrvBaevsky.toFixed(1)) : null,
+        edaPhasic: edaPhasic !== null ? Number(edaPhasic.toFixed(2)) : null,
+        blinkingDetected,
+        talkingDetected,
         pulseToBreathingRatio,
       },
       baseline: {
@@ -508,7 +573,19 @@ export class AdaptiveEngine {
           : baseTheme.label,
         wcagLevel: baseTheme.wcagLevel,
         palette,
-        typography: baseTheme.typography,
+        typography: this.highLegibilityFont
+          ? {
+              ...baseTheme.typography,
+              letterSpacingEm: Math.max(baseTheme.typography.letterSpacingEm, 0.045),
+              wordSpacingEm: 0.16,
+              lineHeight: Math.max(baseTheme.typography.lineHeight, 1.8),
+              dyslexiaSafe: true,
+            }
+          : {
+              ...baseTheme.typography,
+              wordSpacingEm: 0,
+              dyslexiaSafe: false,
+            },
         motion: baseTheme.motion,
         pacerOpen: baseTheme.pacerOpen,
         breakBanner: baseTheme.breakBanner,
@@ -525,6 +602,7 @@ export class AdaptiveEngine {
       pacer: computeGuidedPacer(evaluation.metrics.breathingBpm, this.pacerPatternId),
       preferences: {
         darkSensoryGuard: this.darkSensoryGuard,
+        highLegibilityFont: this.highLegibilityFont,
         pacerPatternId: this.pacerPatternId,
       },
     };
@@ -537,6 +615,7 @@ export class AdaptiveEngine {
       state: ADAPTIVE_STATES.CALM_FLOW,
       reason: 'Awaiting explicit consent and initial SmartSpectra frames.',
       strainScore: 0,
+      talkingGuardActive: false,
       sustainedOverloadSeconds: 0,
       breakThresholdSeconds: Math.round(this.breakThresholdMs / 1000),
       metrics: {
@@ -548,6 +627,9 @@ export class AdaptiveEngine {
         breathingReliable: false,
         hrvRmssdMs: null,
         hrvBaevsky: null,
+        edaPhasic: null,
+        blinkingDetected: null,
+        talkingDetected: null,
         pulseToBreathingRatio: null,
       },
       baseline: {

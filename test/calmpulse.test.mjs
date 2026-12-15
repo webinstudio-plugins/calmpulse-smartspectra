@@ -16,6 +16,7 @@ import {
   AdaptiveEngine,
   computeContrastRatio,
   computeGuidedPacer,
+  getAllWcagContrastAudits,
 } from '../src/adaptive-engine.mjs';
 import {
   SmartSpectraSDK,
@@ -819,4 +820,133 @@ test('Server 6: POST /api/consent/revoke wipes RAM and GET /api/events streams S
   } finally {
     await app.close();
   }
+});
+
+/* ============================================================================
+ * 6. Multi-Modal Signals, Accessibility Preferences & Hosted Demo Build (6 tests)
+ * ========================================================================== */
+
+test('Extended 1: real protobuf round-trip preserves blinking, talking, and phasic EDA signals', () => {
+  const tsUs = 1_765_900_000_000_000;
+  const buf = encodeSyntheticMetricsPacket({
+    timestampUs: tsUs,
+    pulseBpm: 98.4,
+    pulseConfidence: 91,
+    breathingBpm: 21.8,
+    breathingConfidence: 87,
+    hrvRmssdMs: 24.5,
+    hrvBaevsky: 230,
+    pulseTraceValue: 0.64,
+    breathingTraceValue: -0.41,
+    blinkingDetected: true,
+    talkingDetected: true,
+    edaPhasic: 1.38,
+  });
+
+  const sample = extractSampleFromMetricsBuffer(buf, tsUs, 'multimodal-proto');
+  assert.equal(sample.blinkingDetected, true);
+  assert.equal(sample.talkingDetected, true);
+  assert.ok(Math.abs(sample.edaPhasic - 1.38) < 0.02);
+  assert.ok(sample.protobufByteLength > 20);
+});
+
+test('Extended 2: Meeting-Aware Talking Guard holds abrupt UI escalation while actively speaking', () => {
+  const engine = new AdaptiveEngine({ baselineWindowSize: 2, rollingWindowSize: 2 });
+  engine.ingest({ timestampMs: 0, pulseBpm: 68, pulseConfidence: 90, breathingBpm: 13.0, breathingConfidence: 86 });
+  engine.ingest({ timestampMs: 1000, pulseBpm: 68, pulseConfidence: 90, breathingBpm: 13.0, breathingConfidence: 86 });
+
+  const whileSpeaking = engine.ingest({
+    timestampMs: 2000,
+    pulseBpm: 83,
+    pulseConfidence: 90,
+    breathingBpm: 17.6,
+    breathingConfidence: 86,
+    talkingDetected: true,
+  });
+  assert.equal(whileSpeaking.state, ADAPTIVE_STATES.CALM_FLOW);
+  assert.equal(whileSpeaking.talkingGuardActive, true);
+  assert.equal(whileSpeaking.metrics.talkingDetected, true);
+
+  const afterSpeaking = engine.ingest({
+    timestampMs: 3000,
+    pulseBpm: 83,
+    pulseConfidence: 90,
+    breathingBpm: 17.6,
+    breathingConfidence: 86,
+    talkingDetected: false,
+  });
+  assert.equal(afterSpeaking.state, ADAPTIVE_STATES.ELEVATED_LOAD);
+  assert.equal(afterSpeaking.talkingGuardActive, false);
+});
+
+test('Extended 3: highLegibilityFont preference enables dyslexia-safe spacing and propagates over HTTP API', async () => {
+  const app = createCalmPulseServer({ apiKey: '' });
+  const { url } = await app.listen(0, '127.0.0.1');
+  try {
+    const res = await fetch(`${url}/api/preferences`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ highLegibilityFont: true }),
+    });
+    assert.equal(res.status, 200);
+    const body = await res.json();
+    assert.equal(body.evaluation.preferences.highLegibilityFont, true);
+    assert.equal(body.evaluation.theme.typography.dyslexiaSafe, true);
+    assert.ok(body.evaluation.theme.typography.letterSpacingEm >= 0.04);
+    assert.ok(body.evaluation.theme.typography.wordSpacingEm >= 0.15);
+  } finally {
+    await app.close();
+  }
+});
+
+test('Extended 4: getAllWcagContrastAudits certifies all 5 CalmPulse palettes >= 7.0:1 AAA', () => {
+  const audits = getAllWcagContrastAudits();
+  assert.equal(audits.length, 5);
+  for (const row of audits) {
+    assert.equal(row.meetsWcagAAA, true, `Palette ${row.id} failed WCAG AAA`);
+    assert.ok(row.textOnSurface >= 7.0);
+    assert.ok(row.mutedOnSurface >= 7.0);
+    assert.ok(row.accentButton >= 7.0);
+  }
+});
+
+test('Extended 5: SmartSpectraBridge exposes decoded packet preview and wipes it on revoke', async () => {
+  const ledger = new ConsentLedger();
+  ledger.grant({ acceptAll: true });
+  const bridge = new SmartSpectraBridge({
+    consentLedger: ledger,
+    adaptiveEngine: new AdaptiveEngine(),
+    apiKey: '',
+  });
+  await bridge.start({ mode: 'demo', scenario: 'sensory_overload', autoTick: false });
+  const preview = bridge.getStatus().lastPacketPreview;
+  assert.ok(preview && preview.schema === 'presage.smartspectra.Metrics');
+  assert.equal(preview.sdkVersion, '3.5.0');
+  assert.ok(preview.byteLength > 20);
+  assert.equal(typeof preview.eda.phasicTrace.value, 'number');
+
+  await bridge.revokeConsentAndWipe('test_wipe_preview');
+  assert.equal(bridge.getStatus().lastPacketPreview, null);
+});
+
+test('Extended 6: hosted GitHub Pages bundle exists with verified protobuf sessions and zero root-absolute assets', () => {
+  const docsIndex = path.resolve(process.cwd(), 'docs', 'index.html');
+  const docsBundle = path.resolve(process.cwd(), 'docs', 'data', 'smartspectra-sessions.json');
+  const nojekyll = path.resolve(process.cwd(), 'docs', '.nojekyll');
+
+  assert.ok(fs.existsSync(docsIndex), 'docs/index.html missing — run npm run build:pages');
+  assert.ok(fs.existsSync(docsBundle), 'docs/data/smartspectra-sessions.json missing');
+  assert.ok(fs.existsSync(nojekyll), 'docs/.nojekyll missing');
+
+  const html = fs.readFileSync(docsIndex, 'utf8');
+  assert.ok(html.includes('data-runtime="hosted"'), 'docs/index.html must stamp hosted runtime');
+  assert.ok(!html.includes('href="/styles.css"'), 'docs/index.html must use relative ./styles.css');
+  assert.ok(!html.includes('src="/app.js"'), 'docs/index.html must use relative ./app.js');
+
+  const bundle = JSON.parse(fs.readFileSync(docsBundle, 'utf8'));
+  assert.equal(bundle.sdk.version, '3.5.0');
+  assert.equal(Object.keys(bundle.scenarios).length, 5);
+  assert.ok(bundle.scenarios.full_journey.frames.length >= 30);
+  assert.ok(bundle.scenarios.full_journey.frames[0].protobufBase64.length > 20);
+  assert.equal(bundle.wcagAudit.length, 5);
 });

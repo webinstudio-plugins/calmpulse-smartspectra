@@ -1,5 +1,13 @@
 const $ = (id) => document.getElementById(id);
 const root = document.documentElement;
+const isHosted = root.dataset.runtime === 'hosted' || location.protocol === 'file:' || location.hostname.endsWith('github.io');
+let sandbox;
+let pendingStart = null;
+const replayIntro = $('state-description').textContent;
+const schemaPreview = $('protobuf-json').textContent;
+const schemaCaption = $('packet-caption').textContent;
+const forcedColors = window.matchMedia('(forced-colors: active)');
+const scenarios = [...document.querySelectorAll('.scenario-btn')];
 const systemMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 const steps = [...document.querySelectorAll('[data-step]')];
 const stages = {
@@ -32,6 +40,7 @@ function guidance(message, fallback) {
 }
 
 async function request(url, options) {
+  if (isHosted) throw new Error('Local server unavailable in sandbox');
   const response = await fetch(url, options);
   if (!response.ok) {
     const error = new Error('Request failed');
@@ -41,13 +50,25 @@ async function request(url, options) {
   return response.status === 204 ? {} : response.json();
 }
 
-function apiPost(url, body = {}) {
-  return request(url, {
+function apiPost(route, body = {}) {
+  return request('./api/' + route, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(body),
   });
 }
+
+// The browser ledger emits complete snapshots. Local POST responses can be partial.
+const localClient = {
+  grantConsent: (body) => apiPost('consent/grant', body),
+  revokeConsent: (reason) => apiPost('consent/revoke', { reason }),
+  startSession: (body) => apiPost('session/start', body),
+  setScenario: (scenario) => apiPost('demo/scenario', { scenario }),
+  stopSession: () => apiPost('session/stop'),
+  updatePreferences: (body) => apiPost('preferences', body),
+  checkReadiness: () => apiPost('session/readiness'),
+};
+const client = () => isHosted ? sandbox : localClient;
 
 function playGentleChime(freq) {
   if (!$('pacer-audio-toggle').checked) return;
@@ -101,24 +122,9 @@ function renderTrace(id, values) {
   svg.setAttribute('aria-label', title + ', ' + samples.length + ' samples. Latest value ' + samples.at(-1).toFixed(2));
 }
 
-// Read the colors actually used by the review, independent of the server palette.
-function surfaceContrast(styles) {
-  const luminance = (property) => {
-    const hex = styles.getPropertyValue(property).trim().slice(1);
-    return hex.match(/../g).reduce((total, pair, i) => {
-      const c = parseInt(pair, 16) / 255;
-      const linear = c <= .04045 ? c / 12.92 : ((c + .055) / 1.055) ** 2.4;
-      return total + linear * [.2126, .7152, .0722][i];
-    }, 0);
-  };
-  const ink = luminance('--ink');
-  const surface = luminance('--surface');
-  return ((Math.max(ink, surface) + .05) / (Math.min(ink, surface) + .05)).toFixed(1);
-}
-
 function applyMotion() {
   const evaluation = state.snapshot?.evaluation;
-  const required = systemMotion.matches || (evaluation?.theme?.motion?.reducedMotion ?? isGuard(root.dataset.state));
+  const required = systemMotion.matches || forcedColors.matches || (evaluation?.theme?.motion?.reducedMotion ?? isGuard(root.dataset.state));
   const reduced = required || state.reduceMotion;
   $('motion-toggle').disabled = required;
   $('motion-toggle').checked = reduced;
@@ -126,6 +132,7 @@ function applyMotion() {
   if (root.dataset.reducedMotion !== String(reduced)) {
     root.dataset.reducedMotion = String(reduced);
     if (state.pacer) paintPacer();
+    else drawProgress(0, 1);
   }
 }
 
@@ -141,40 +148,44 @@ function isGuard(stage) {
 
 function applyTheme(evaluation, granted, running) {
   const stage = granted && Object.hasOwn(stages, evaluation?.state) ? evaluation.state : 'CALM_FLOW';
-  const guard = isGuard(stage);
   const theme = evaluation?.theme;
-  const dark = Boolean(evaluation?.preferences?.darkSensoryGuard);
-  const palette = guard ? (dark ? 'dark' : 'sepia') : stage === 'ELEVATED_LOAD' ? 'warm' : 'daylight';
+  const { darkSensoryGuard, highLegibilityFont, pacerPatternId } = evaluation.preferences;
+  const palette = stage === 'BREAK_INTERVENTION' || (isGuard(stage) && darkSensoryGuard)
+    ? 'dark' : isGuard(stage) ? 'sepia' : stage === 'ELEVATED_LOAD' ? 'warm' : 'daylight';
   const [label, description] = stages[stage];
-
+  root.dataset.legible = String(Boolean(highLegibilityFont));
+  $('legible-font-toggle').checked = highLegibilityFont;
+  $('dark-guard-toggle').checked = darkSensoryGuard;
+  const pattern = $('pacer-pattern-select');
+  if (pattern.value !== pacerPatternId) pattern.value = pacerPatternId;
   if (root.dataset.state !== stage || root.dataset.palette !== palette) {
     root.dataset.state = stage;
     root.dataset.palette = palette;
+    // Use the same foreground, surface and button pairs as the engine's audit.
+    const colors = theme.palette;
+    for (const [key, value] of Object.entries({
+      bg: colors.bg, surface: colors.surface, ink: colors.text, muted: colors.muted,
+      accent: colors.accent, 'on-accent': colors.accentText,
+    })) root.style.setProperty('--' + key, value);
     for (const step of steps) {
       if (step.dataset.step === stage) step.setAttribute('aria-current', 'step');
       else step.removeAttribute('aria-current');
     }
-    const styles = getComputedStyle(root);
-    const ratio = surfaceContrast(styles);
     write('adaptive-state-heading', label);
-    write('palette-label', { dark: 'Dark low glare', sepia: 'Warm sepia', warm: 'Soft light', daylight: 'Daylight' }[palette]);
-    write('wcag-badge', 'WCAG AAA · ' + ratio + ':1');
-    write('tok-contrast', ratio + ':1');
-    write('tok-scale', Math.round(Number(styles.getPropertyValue('--scale')) * 100) + '%');
-    write('tok-lh', styles.getPropertyValue('--leading').trim());
+    write('palette-label', { dark: 'Low-glare dark', sepia: 'Warm sepia', warm: 'Warm dusk', daylight: 'Daylight' }[palette]);
+    write('tok-scale', isGuard(stage) ? '115%' : palette === 'warm' ? '106%' : '100%');
+    write('tok-chatter', isGuard(stage) ? 'Parked' : palette === 'warm' ? 'Softened' : 'Normal');
   }
-  write('state-description', !granted ? 'Sensing is off. Review consent when you’re ready to begin.'
-    : !running ? 'Select a demo, camera or video file in' : description);
+  const ratio = theme.contrastMetrics.textOnSurface.toFixed(2) + ':1';
+  write('wcag-badge', forcedColors.matches ? 'System colors' : 'WCAG AAA · ' + ratio);
+  write('tok-contrast', forcedColors.matches ? 'System' : ratio);
+  write('tok-lh', String(highLegibilityFont ? 1.8 : isGuard(stage) ? 1.75 : theme.typography.lineHeight));
+  write('state-description', !granted ? replayIntro : !running ? 'Replay the journey or choose a source in'
+    : evaluation.talkingGuardActive ? 'Speech detected. Your workspace stays steady while you speak.' : description);
   $('session-link').hidden = !granted || !!running;
   write('evaluation-reason', granted && running ? guidance(evaluation?.reason, description) : '');
   applyMotion();
-  $('dark-guard-toggle').checked = dark;
-  const dim = guard || !!theme?.motion?.notificationChatterDimmed;
-  $('chatter-toast').classList.toggle('dimmed', dim);
-  write('tok-chatter', dim ? 'Dimmed' : 'Normal');
-  write('chatter-text', dim ? '3 comments saved for later' : 'Build passed · 3 new comments');
-
-  const showBreak = granted && (stage === 'BREAK_INTERVENTION' || !!theme?.breakBanner);
+  const showBreak = granted && running && theme.breakBanner;
   if (!showBreak && !$('break-sanctuary').hidden) resetBreak();
   $('break-sanctuary').hidden = !showBreak;
 
@@ -201,11 +212,18 @@ function renderEvaluation(evaluation, waveforms) {
   write('prq-val', m.pulseToBreathingRatio ?? '—');
   write('hrv-val', m.hrvRmssdMs ?? '—');
   write('hrv-meta', 'Stress index · ' + (m.hrvBaevsky ?? '—'));
+  write('eda-val', Number.isFinite(m.edaPhasic) ? m.edaPhasic.toFixed(2) + ' µS' : '—');
+  write('blink-val', m.blinkingDetected == null ? '—' : m.blinkingDetected ? 'Blink detected' : 'Normal');
+  const held = evaluation?.talkingGuardActive === true;
+  $('speech-cell').classList.toggle('held', held);
+  write('talk-val', held ? 'Speaking · Held' : m.talkingDetected == null ? '—' : m.talkingDetected ? 'Speaking' : 'Quiet');
+  const confidence = (value) => Number.isFinite(value) ? value + '%' : '—';
+  write('conf-val', evaluation && state.snapshot.session.lastPacketPreview
+    ? confidence(m.pulseConfidence) + ' / ' + confidence(m.breathingConfidence) : '—');
   renderTrace('pulse', waveforms?.pulse);
   renderTrace('breathing', waveforms?.breathing);
   const pacer = evaluation?.pacer;
-  if (pacer?.patternId) $('pacer-pattern-select').value = pacer.patternId;
-  const measured = pacer?.measuredBreathingBpm ?? m.breathingBpm;
+  const measured = m.breathingBpm;
   write('pacer-measured', (measured ?? '—') + ' br/min');
   write('pacer-target', (pacer?.targetBreathingBpm ?? '—') + ' br/min');
   write('pacer-sync-pill', measured && state.snapshot.session?.running ? 'Auto-synced' : 'Manual');
@@ -221,15 +239,19 @@ function renderConsent(consent) {
   write('ram-samples', count + ' / ' + (retention?.maxBufferedSamples ?? 360));
   write('disclosure-telemetry', consent?.sdkTelemetryOptIn ? 'on' : 'off');
   write('disclosure-consent-id', consent?.consentId || 'none');
-  const receipts = (consent?.receipts || []).slice(-5).reverse();
+  $('experience-recovery-btn').setAttribute('aria-haspopup', granted ? 'false' : 'dialog');
+  const receipts = (consent?.receipts || []).slice().reverse();
   const list = $('receipt-list');
+  const latest = receipts[0]?.receiptId ?? '';
+  if (list.dataset.latest === latest) return;
+  list.dataset.latest = latest;
   list.replaceChildren();
   for (const receipt of receipts) {
     const li = document.createElement('li');
     const time = receipt.timestamp ? receipt.timestamp.slice(11, 19) + ' UTC · ' : '';
     li.textContent = time + (receipt.type === 'CONSENT_REVOKED_AND_WIPED'
-      ? `Revoked · ${receipt.samplesPurged} samples cleared`
-      : 'Granted · Diagnostics ' + (receipt.sdkTelemetryEnabled ? 'on' : 'off'));
+      ? `Revoke & wipe · ${receipt.samplesPurged} samples purged`
+      : 'Granted · Telemetry ' + (receipt.sdkTelemetryEnabled ? 'on' : 'off'));
     list.appendChild(li);
   }
   if (!receipts.length) {
@@ -242,18 +264,35 @@ function renderConsent(consent) {
 function renderSession(session, sdk) {
   if (sdk) {
     write('disclosure-sdk-ver', 'v' + sdk.version);
-    write('api-key-status', sdk.apiKeyConfigured
+    write('sdk-package', sdk.packageName + '@' + sdk.version);
+    const captureEnabled = !isHosted && sdk.apiKeyConfigured;
+    for (const id of ['start-live-btn', 'start-file-btn', 'video-path-input']) $(id).disabled = !captureEnabled;
+    $('local-help').hidden = captureEnabled;
+    write('api-key-status', isHosted ? 'Sandbox replay runs in this browser without camera or file access.' : sdk.apiKeyConfigured
       ? `Live processing configured · Cameras found on this device: ${sdk.cameras?.length ?? 0}`
       : 'Live processing needs server configuration. Demo replay is available.');
   }
   const running = !!session?.running;
   write('source-badge', running ? ({ live: 'Live camera', file: 'Video file', demo: 'Demo replay' }[session.mode] || 'Active') : 'Standby');
   $('source-badge').classList.toggle('running', running);
-  write('packets-pill', (session?.packetsDecoded ?? 0) + ' packets');
+  write('packets-pill', session.packetsDecoded === 1 ? '1 packet' : session.packetsDecoded + ' packets');
   $('stop-session-btn').disabled = !running;
-  write('validation-banner', running
-    ? guidance(session.lastValidation?.message, 'Listening for signal updates…')
-    : 'Sensing is off. Start a session to see live traces.');
+  const replay = running && session.mode === 'demo';
+  write('experience-label', replay && session.scenario === 'full_journey'
+    ? 'Restart full recovery' : 'Experience live sensory-overload recovery');
+  for (const button of scenarios) {
+    button.setAttribute('aria-pressed', String(replay && button.dataset.scenario === session.scenario));
+  }
+  const { evaluation, consent } = state.snapshot;
+  const cue = evaluation.talkingGuardActive ? 'Meeting speech detected — holding workspace changes.'
+    : !evaluation.baseline.calibrated && evaluation.state === 'CALM_FLOW'
+      ? 'Calibrating personal resting baseline' : stages[evaluation.state][1];
+  write('validation-banner', !running ? (session.packetsDecoded ? 'Stopped. Showing the last sample.' : 'Start a session to see live traces.')
+    : replay ? session.lastStageNote || cue : guidance(session.lastValidation?.message, 'Listening for signal updates…'));
+  const packet = consent.granted && session.lastPacketPreview;
+  write('proto-bytes', packet ? packet.byteLength + ' B' : '—');
+  write('packet-caption', packet ? (running ? 'Latest decoded packet' : 'Last decoded packet · Session stopped') : schemaCaption);
+  write('protobuf-json', packet ? JSON.stringify(packet, null, 2) : schemaPreview);
 }
 
 function renderSnapshot(snap) {
@@ -265,11 +304,13 @@ function renderSnapshot(snap) {
     $('consent-form').reset();
     write('readiness-output', '');
   }
+  // Palette definitions are fixed for the lifetime of this engine.
+  if (snap.wcagAudit && !$('wcag-audit-body').rows.length) renderAudit(snap.wcagAudit);
   state.snapshot = snap;
   renderSession(snap.session, snap.sdk);
   renderConsent(snap.consent);
-  renderEvaluation(granted ? snap.evaluation : null, granted ? snap.session?.waveforms : null);
   applyTheme(snap.evaluation, granted, snap.session?.running);
+  renderEvaluation(granted ? snap.evaluation : null, granted ? snap.session?.waveforms : null);
 }
 
 
@@ -404,29 +445,85 @@ $('start-break-timer-btn').addEventListener('click', () => {
 });
 $('dismiss-break-btn').addEventListener('click', resetBreak);
 
-// Consent is required for every sensing action, including replay and readiness.
+// The table reports the engine's palette pairs, even when system colors override them.
+function renderAudit(rows) {
+  const body = $('wcag-audit-body');
+  const names = {
+    'calm-flow': 'Calm Flow · Daylight',
+    'elevated-load': 'Elevated Load · Warm',
+    'sensory-overload-guard-sepia': 'Sensory Guard · Sepia',
+    'sensory-overload-guard-dark': 'Sensory Guard · Dark',
+    'break-intervention': 'Break Sanctuary · Twilight',
+  };
+  const headers = [...body.closest('table').querySelectorAll('thead th')];
+  body.replaceChildren();
+  for (const row of rows) {
+    const tr = body.insertRow();
+    const name = document.createElement('th');
+    name.scope = 'row';
+    const chips = document.createElement('span');
+    chips.className = 'chips';
+    chips.setAttribute('aria-hidden', 'true');
+    for (const color of [row.surface, row.accent, row.text]) {
+      const dot = document.createElement('i');
+      dot.style.backgroundColor = color;
+      chips.append(dot);
+    }
+    name.append(chips, names[row.id] ?? row.label);
+    tr.append(name);
+    const ratios = [row.textOnSurface, row.mutedOnSurface, row.accentButton];
+    for (const ratio of ratios) {
+      const cell = tr.insertCell();
+      cell.dataset.label = headers[cell.cellIndex].textContent;
+      cell.textContent = ratio.toFixed(2) + ':1';
+    }
+    const result = document.createElement('span');
+    result.className = 'pill';
+    result.textContent = row.meetsWcagAAA && ratios.every(value => value >= 7)
+      ? 'PASS ≥ 7.0:1' : 'Below 7.0:1';
+    tr.insertCell().append(result);
+  }
+}
+
+const tabs = [...document.querySelectorAll('[role="tab"]')];
+function activateTab(next) {
+  for (const tab of tabs) {
+    const selected = tab === next;
+    tab.setAttribute('aria-selected', String(selected));
+    tab.tabIndex = selected ? 0 : -1;
+    $(tab.getAttribute('aria-controls')).hidden = !selected;
+  }
+  next.focus();
+}
+tabs.forEach((tab, index) => {
+  tab.addEventListener('click', () => activateTab(tab));
+  tab.addEventListener('keydown', (event) => {
+    const keys = { ArrowLeft: index - 1, ArrowRight: index + 1, Home: 0, End: tabs.length - 1 };
+    if (!Object.hasOwn(keys, event.key)) return;
+    event.preventDefault();
+    activateTab(tabs[(keys[event.key] + tabs.length) % tabs.length]);
+  });
+});
+
 const modal = $('consent-modal');
-function openConsentModal(trigger) {
+function openConsentModal(trigger, scenario = null) {
+  pendingStart = scenario;
   state.returnFocus = trigger;
   $('consent-form').reset();
-  $('chk-telemetry').checked = Boolean(state.snapshot?.consent?.sdkTelemetryOptIn);
+  write('consent-intro', scenario
+    ? 'Granting consent starts the simulated replay immediately. Your camera stays off. Revoke anytime to wipe the samples.'
+    : 'Review all four permissions. Granting consent alone leaves the camera off. Revoke anytime to wipe the samples.');
   write('consent-error', '');
   modal.showModal();
   modal.scrollTop = 0;
   $('chk-camera').focus({ preventScroll: true });
 }
 
-function ensureConsentOrPrompt(trigger) {
-  if (state.snapshot?.consent?.granted) return true;
-  openConsentModal(trigger);
-  return false;
-}
-
 $('open-consent-btn').addEventListener('click', (event) => openConsentModal(event.currentTarget));
 $('close-modal-btn').addEventListener('click', () => modal.close());
 $('cancel-consent-btn').addEventListener('click', () => modal.close());
-// Native Escape dispatches cancel followed by close, just like the buttons above.
 modal.addEventListener('close', () => {
+  pendingStart = null;
   const trigger = state.returnFocus;
   state.returnFocus = null;
   (trigger?.isConnected && !trigger.disabled ? trigger : $('open-consent-btn')).focus();
@@ -434,14 +531,15 @@ modal.addEventListener('close', () => {
 
 async function syncSnapshot(result) {
   if (result?.snapshot) renderSnapshot(result.snapshot);
-  else renderSnapshot(await request('/api/state'));
+  else if (!isHosted) renderSnapshot(await request('./api/state'));
 }
 
 $('consent-form').addEventListener('submit', async (event) => {
   event.preventDefault();
+  if ($('grant-consent-btn').disabled) return;
   $('grant-consent-btn').disabled = true;
   try {
-    const result = await apiPost('/api/consent/grant', {
+    const result = await client().grantConsent({
       cameraAccess: $('chk-camera').checked,
       presageCloudInference: $('chk-processing').checked,
       adaptiveUiChanges: $('chk-ui').checked,
@@ -449,7 +547,11 @@ $('consent-form').addEventListener('submit', async (event) => {
       sdkTelemetryOptIn: $('chk-telemetry').checked,
     });
     await syncSnapshot(result);
+    const scenario = pendingStart;
+    pendingStart = null;
+    if (!modal.open) return;
     modal.close();
+    if (scenario) await startSession({ mode: 'demo', scenario });
   } catch {
     write('consent-error', 'Could not confirm consent. Check the connection and try again.');
   } finally {
@@ -461,57 +563,64 @@ $('wipe-btn').addEventListener('click', async () => {
   stopPacerLoop();
   resetBreak();
   try {
-    const result = await apiPost('/api/consent/revoke', { reason: 'user_clicked_wipe_button' });
-    await syncSnapshot(result);
+    await syncSnapshot(await client().revokeConsent('user_clicked_wipe_button'));
     $('open-consent-btn').focus();
   } catch {
     write('connection-status', 'Could not verify the memory wipe. Check the connection and try again.');
   }
 });
 
-async function startSession(button, body) {
-  if (!ensureConsentOrPrompt(button)) return;
+async function startSession(body) {
   write('readiness-output', '');
-  const session = state.snapshot.session;
+  write('connection-status', '');
+  const { session } = state.snapshot;
   try {
-    if (body.mode === 'demo' && session?.running && session.mode === 'demo') {
-      try {
-        await apiPost('/api/demo/scenario', { scenario: body.scenario });
-        return;
-      } catch (error) {
-        if (![404, 405, 409].includes(error.status)) throw error;
-      }
+    if (session.mode === 'demo' && body.mode === 'demo') {
+      await client().setScenario(body.scenario);
+    } else {
+      await client().startSession(body);
     }
-    await apiPost('/api/session/start', body);
   } catch {
-    write('readiness-output', body.mode === 'demo' ? 'Could not start replay. Check the session and try again.'
-      : 'Could not start sensing. Check device readiness and the selected input.');
+    const error = body.mode === 'demo' ? 'Could not start replay. Check the session and try again.'
+      : 'Could not start sensing. Check device readiness and the selected input.';
+    write('readiness-output', error);
+    write('connection-status', error);
   }
 }
 
-$('start-live-btn').addEventListener('click', (event) => startSession(event.currentTarget, { mode: 'live' }));
+function playScenario(button, scenario) {
+  if (!state.snapshot?.consent.granted) return openConsentModal(button, scenario);
+  return startSession({ mode: 'demo', scenario });
+}
+$('experience-recovery-btn').addEventListener('click', (event) => playScenario(event.currentTarget, 'full_journey'));
+for (const button of scenarios) {
+  button.addEventListener('click', () => playScenario(button, button.dataset.scenario));
+}
+
+// Hardware access always requires a separate, explicit action after consent.
+$('start-live-btn').addEventListener('click', (event) => {
+  if (!state.snapshot?.consent.granted) return openConsentModal(event.currentTarget);
+  startSession({ mode: 'live' });
+});
 $('start-file-btn').addEventListener('click', (event) => {
+  if (!state.snapshot?.consent.granted) return openConsentModal(event.currentTarget);
   const videoPath = $('video-path-input').value.trim();
   if (!videoPath) {
     write('readiness-output', 'Enter the path to a local video file.');
     $('video-path-input').focus();
     return;
   }
-  startSession(event.currentTarget, { mode: 'file', videoPath });
-});
-document.querySelectorAll('.scenario-btn').forEach((button) => {
-  button.addEventListener('click', () => startSession(button, {
-    mode: 'demo', scenario: button.dataset.scenario, intervalMs: 1000,
-  }));
+  startSession({ mode: 'file', videoPath });
 });
 
 $('check-readiness-btn').addEventListener('click', async (event) => {
-  if (!ensureConsentOrPrompt(event.currentTarget)) return;
+  if (!state.snapshot?.consent.granted) return openConsentModal(event.currentTarget);
   write('readiness-output', 'Checking device readiness…');
   try {
-    const { readiness } = await apiPost('/api/session/readiness');
+    const { readiness } = await client().checkReadiness();
     const verdict = guidance(readiness.verdict, 'Check complete').toUpperCase();
-    write('readiness-output', verdict + ' · ' + guidance(readiness.reason, 'Review the camera and server setup.'));
+    const reason = isHosted ? readiness.reason : guidance(readiness.reason, $('api-key-status').textContent);
+    write('readiness-output', verdict + ' · ' + reason);
   } catch {
     write('readiness-output', 'Device check unavailable. Check your connection and camera permissions.');
   }
@@ -519,7 +628,7 @@ $('check-readiness-btn').addEventListener('click', async (event) => {
 
 $('stop-session-btn').addEventListener('click', async () => {
   try {
-    await apiPost('/api/session/stop');
+    await client().stopSession();
     stopPacerLoop();
     write('readiness-output', 'Session stopped.');
   } catch {
@@ -530,8 +639,7 @@ $('stop-session-btn').addEventListener('click', async () => {
 async function updatePreference(body, outputId) {
   write(outputId, '');
   try {
-    const result = await apiPost('/api/preferences', body);
-    await syncSnapshot(result);
+    await syncSnapshot(await client().updatePreferences(body));
   } catch {
     if (state.snapshot) renderSnapshot(state.snapshot);
     write(outputId, 'Could not update the preference. Please try again.');
@@ -540,15 +648,21 @@ async function updatePreference(body, outputId) {
 $('dark-guard-toggle').addEventListener('change', (event) => {
   updatePreference({ darkSensoryGuard: event.target.checked }, 'preference-status');
 });
+$('legible-font-toggle').addEventListener('change', (event) => {
+  updatePreference({ highLegibilityFont: event.target.checked }, 'preference-status');
+});
 $('pacer-pattern-select').addEventListener('change', async (event) => {
   const active = state.pacer && state.pacer.pausedAt == null;
   stopPacerLoop();
   await updatePreference({ pacerPatternId: event.target.value }, 'pacer-status');
   if (active && !state.pacer) startPacerLoop();
 });
+forcedColors.addEventListener('change', () => {
+  if (state.snapshot) renderSnapshot(state.snapshot);
+});
 
 function connectEvents() {
-  const events = new EventSource('/api/events');
+  const events = new EventSource('./api/events');
   events.addEventListener('state', (event) => {
     renderSnapshot(JSON.parse(event.data));
     write('connection-status', '');
@@ -564,7 +678,7 @@ function connectEvents() {
     });
   });
   events.addEventListener('validation', (event) => {
-    if (state.snapshot?.session?.running) {
+    if (state.snapshot?.session?.running && state.snapshot.session.mode !== 'demo') {
       write('validation-banner', guidance(JSON.parse(event.data).message, 'Checking signal quality…'));
     }
   });
@@ -577,7 +691,7 @@ function connectEvents() {
   events.addEventListener('error', async () => {
     write('connection-status', 'Signal updates interrupted. Reconnecting…');
     try {
-      await request('/api/health');
+      await request('./api/health');
     } catch {
       if (events.readyState !== EventSource.OPEN) {
         write('connection-status', 'Server unavailable. Displayed readings may be out of date. Reconnecting…');
@@ -589,6 +703,24 @@ function connectEvents() {
 
 (async function init() {
   applyMotion();
+  if (isHosted) {
+    root.dataset.runtime = 'hosted';
+    $('sandbox-label').hidden = false;
+    $('local-label').hidden = true;
+    $('local-help').hidden = false;
+    write('api-key-status', 'Sandbox replay runs entirely in your browser.');
+    $('grant-consent-btn').disabled = true;
+    try {
+      // The Pages export supplies the sandbox's adaptive-engine module and session bundle.
+      const { HostedSandboxClient } = await import('./sandbox-client.mjs');
+      sandbox = new HostedSandboxClient((snap) => renderSnapshot(snap));
+      renderSnapshot(await sandbox.init());
+      $('grant-consent-btn').disabled = false;
+    } catch {
+      write('connection-status', 'Replay unavailable. Serve the complete Pages export over HTTP and reload.');
+    }
+    return;
+  }
   try {
     await syncSnapshot();
   } catch {

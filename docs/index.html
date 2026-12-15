@@ -1,0 +1,525 @@
+<!doctype html>
+<html lang="en" data-state="CALM_FLOW" data-reduced-motion="false" data-legible="false" data-runtime="hosted">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>CalmPulse — Contactless accessibility guard · Webin Studio</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='10' fill='%230b5d4a'/%3E%3Cpath d='M4 17h6l3-8 5 15 3-9 2 2h5' fill='none' stroke='%23edf3f0' stroke-width='2'/%3E%3C/svg%3E"/>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main-content">Skip to dashboard</a>
+    <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <defs>
+        <symbol id="leaf" viewBox="0 0 24 24">
+          <path d="M5 18C1 6 13 7 20 3c1 14-5 19-13 16M3 22l12-12"/>
+        </symbol>
+        <symbol id="shield" viewBox="0 0 24 24">
+          <path d="M12 2 3.5 5.5v6c0 5 4.5 8.5 8.5 10.5 4-2 8.5-5.5 8.5-10.5v-6Z M8.5 12l2.3 2.3 4.8-5"/>
+        </symbol>
+        <symbol id="pulse" viewBox="0 0 24 24"><path d="M1 12h5l3-9 5.5 18 3.2-12 1.8 3H23"/></symbol>
+        <symbol id="wind" viewBox="0 0 24 24">
+          <path d="M2 8h9a3 3 0 1 0-3-3M2 12h16a3.5 3.5 0 1 0-3.5-3.5M4 16h10a3 3 0 1 1-3 3"/>
+        </symbol>
+        <symbol id="heart" viewBox="0 0 24 24">
+          <path d="M12 21 3.8 13C-2 6.8 6.2.2 12 6.2 17.8.2 26 6.8 20.2 13Z"/>
+        </symbol>
+        <symbol id="screen" viewBox="0 0 24 24">
+          <rect x="2" y="3" width="20" height="14" rx="2"/><path d="M12 17v4M8 21h8M9 8l-2 2 2 2m6-4 2 2-2 2"/>
+        </symbol>
+        <symbol id="sliders" viewBox="0 0 24 24">
+          <path d="M3 7h4m5 0h9M3 17h9m5 0h4"/><circle cx="9.5" cy="7" r="2.5"/><circle cx="14.5" cy="17" r="2.5"/>
+        </symbol>
+        <symbol id="bell" viewBox="0 0 24 24">
+          <path d="M5 9a7 7 0 0 1 14 0c0 4 1 6 2 8H3c1-2 2-4 2-8M10 21h4"/>
+        </symbol>
+        <symbol id="check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></symbol>
+        <symbol id="comment" viewBox="0 0 24 24"><path d="M4 4h16v13H9l-5 4zM8 9h8m-8 4h5"/></symbol>
+        <symbol id="pipeline" viewBox="0 0 24 24"><path d="m12 2 10 5-10 5L2 7zM2 12l10 5 10-5M2 17l10 5 10-5"/></symbol>
+        <symbol id="lotus" viewBox="0 0 48 36">
+          <path d="M24 32C13 23 14 13 24 3c10 10 11 20 0 29ZM15 15 6 10c0 14 7 22 18 22s18-8 18-22l-9 5M7 21l-6-1c3 10 11 15 23 12 12 3 20-2 23-12l-6 1"/>
+        </symbol>
+      </defs>
+    </svg>
+    <header class="topbar">
+      <div class="container topbar-inner">
+        <div class="brand">
+          <svg viewBox="0 0 44 44" class="brand-mark" aria-hidden="true">
+            <rect width="44" height="44" rx="14"/>
+            <path d="M7 24h7l4-10 7 17 4-10 2 3h6M24 16q1-7 10-7-1 8-10 7" />
+          </svg>
+          <h1>CalmPulse</h1>
+          <span class="brand-sub" id="local-label">Local runtime</span>
+        </div>
+        <p id="sandbox-label" hidden><strong>Interactive Web Sandbox</strong> · Replaying verified <code>@smartspectra/node-sdk@3.5.0</code> protobuf sessions</p>
+        <div class="topbar-actions">
+          <span class="consent-status">
+            <svg class="icon" aria-hidden="true"><use href="#shield"/></svg>
+            <span id="consent-pill" role="status" aria-live="polite">Consent locked</span>
+          </span>
+          <button id="open-consent-btn" class="btn" type="button" aria-haspopup="dialog">Review consent</button>
+          <button id="wipe-btn" class="btn btn-danger" type="button" disabled hidden>Revoke &amp; wipe memory</button>
+        </div>
+      </div>
+    </header>
+    <main id="main-content" class="container" tabindex="-1">
+      <section class="hero-card" aria-labelledby="adaptive-state-heading">
+        <div class="hero-main">
+          <!-- Layered lake, peaks and evergreen silhouettes share the active palette. -->
+          <svg class="landscape" viewBox="0 0 800 260" preserveAspectRatio="xMaxYMid slice" aria-hidden="true">
+            <defs>
+              <linearGradient id="sky" x2="0" y2="1">
+                <stop stop-color="var(--sky)"/><stop offset=".68" stop-color="var(--mist)"/>
+              </linearGradient>
+              <linearGradient id="water" x2=".15" y2="1">
+                <stop stop-color="var(--mist)"/><stop offset="1" stop-color="var(--ridge)"/>
+              </linearGradient>
+              <radialGradient id="sunlight">
+                <stop stop-color="var(--sun)"/><stop offset="1" stop-color="var(--sun)" stop-opacity="0"/>
+              </radialGradient>
+              <linearGradient id="fade">
+                <stop stop-color="var(--hero)"/><stop offset="1" stop-color="var(--hero)" stop-opacity="0"/>
+              </linearGradient>
+              <path id="pine" d="M0 0l-4 17 2-1-6 11 4-1-7 12 6-2-9 13 7-2-9 12 7-1-10 13 9-2-12 14 9-2-11 13 21-4 1 10h4l1-10 20 4-10-13 8 2-12-14 9 2-10-13 8 1-9-12 7 2-9-13 6 2-7-12 4 1-6-11 2 1Z"/>
+              <g id="grove">
+                <use href="#pine" transform="translate(0 42) scale(.58)"/>
+                <use href="#pine" transform="translate(18 12) scale(.88)"/>
+                <use href="#pine" transform="translate(34 34) scale(.66)"/>
+                <use href="#pine" transform="translate(47 0)"/>
+                <use href="#pine" transform="translate(66 29) scale(.71)"/>
+                <use href="#pine" transform="translate(85 20) scale(.8)"/>
+              </g>
+              <g id="forest">
+                <use href="#grove"/><use href="#grove" x="94" y="5"/>
+                <use href="#grove" x="184" y="-6"/><use href="#grove" x="270" y="2"/>
+              </g>
+            </defs>
+            <path fill="url(#sky)" d="M0 0h800v260H0z"/>
+            <circle cx="498" cy="89" r="122" fill="url(#sunlight)" opacity=".45"/>
+            <circle class="day-sun" cx="498" cy="89" r="44" fill="var(--sun)"/>
+            <g class="night-sky" fill="var(--sun)">
+              <path d="M517 52a39 39 0 1 0 21 51 34 34 0 0 1-21-51Z"/>
+              <path d="m406 31 1 5 5 1-5 1-1 5-1-5-5-1 5-1zm176 24 1 6 5 1-5 1-1 5-1-5-5-1 5-1zm59-38 1 4 4 1-4 1-1 4-1-4-4-1 4-1z"/>
+              <circle cx="445" cy="76" r="1.7"/><circle cx="551" cy="29" r="1.4"/><circle cx="612" cy="44" r="1.5"/><circle cx="705" cy="27" r="1.7"/>
+            </g>
+            <g fill="var(--mist)" opacity=".64">
+              <path d="M266 66q80-3 112-9t57 2l45 3zm211 32 87-8q35-10 80-1l78 4z"/>
+              <path d="M332 104q30-1 93-9l35 3 60 2z"/>
+            </g>
+            <path fill="var(--ridge)" opacity=".57" d="M0 88 132 51l66 29 30-3 96 39 57-13 40 10 36-6 72 18 53-30 20-3 80-42 53 20 65-61v186H0Z"/>
+            <path fill="var(--ridge)" d="m0 97 117-55 103 46 21 2 85 38 58 5 79 24 80-29 51-7 42-21 20-1 75-38 69-8v147H0Z"/>
+            <path fill="var(--hill)" d="M0 94q114-33 208 9t124 42l122 32H0Zm468 79q103-33 141-35t103-33l88-31v118Z"/>
+            <path fill="url(#water)" d="M0 172h800v88H0z"/>
+            <g fill="var(--woods)">
+              <use href="#forest" transform="translate(565 145) scale(.28 .21) skewY(-5)"/>
+              <use href="#forest" transform="translate(642 134) scale(.41 .32) skewY(-10)"/>
+              <path d="m473 179 56-7 62-10 59-5 150-41v74l-218-7-127-1z"/>
+              <use href="#forest" transform="translate(220 124) scale(.38 .3) skewY(10)"/>
+              <path d="M0 113q196 10 295 47t145 29l-122 9H0Z"/>
+            </g>
+            <path fill="var(--sun)" opacity=".8" d="m458 176 76 1-38 2zm-10 9 106 2-60 2zm22 8 64 2-87 2zm-26 11 107-1-62 4zm23 14 67-2-30 4zm-23 14 110 1-63 3z"/>
+            <path stroke="var(--mist)" stroke-width="1.4" opacity=".72" d="M205 205h177m-41 12h89m-44-17h43m135-4h97m-113 16h74m-274 26h119m-45 10h127"/>
+            <g fill="var(--near)">
+              <use href="#grove" transform="translate(625 151) scale(.59 .53)"/>
+              <use href="#forest" transform="translate(672 110) scale(.63 .85) skewY(-9)"/>
+              <path d="M535 207q96-8 131-16t134-20v89H614l-49-6 110-11 37-9-68-6 35-10-123-7z"/>
+              <path d="M0 169q236-5 355 53l-77 5 167 33H0z"/>
+              <use href="#forest" transform="translate(135 148) scale(.53 .63) skewY(5)"/>
+            </g>
+            <g fill="var(--front)">
+              <use href="#grove" transform="translate(735 60) scale(1.06 1.92)"/>
+              <use href="#grove" transform="translate(692 142) scale(.72 1.02)"/>
+              <path d="M571 260q148-31 229-35v35z"/>
+            </g>
+            <path class="day-sun" d="M356 54q8-2 13 5 2-7 11-9m-50 23q6 0 9 4 2-5 8-6m38-37q5-2 9 3 1-5 7-6" fill="none" stroke="var(--near)" stroke-width="2" stroke-linecap="round"/>
+            <path fill="url(#fade)" d="M0 0h323v260H0z"/>
+          </svg>
+          <div class="hero-copy">
+            <div class="eyebrow"><svg class="icon" aria-hidden="true"><use href="#leaf"/></svg> Adaptive state</div>
+            <h2 id="adaptive-state-heading" aria-live="polite" aria-atomic="true">Calm Flow</h2>
+            <p id="state-reason" aria-live="polite">
+              <span id="state-description">Follow a replay from a busy meeting to a quieter workspace. Your camera stays off.</span>
+              <a href="#controls-heading" id="session-link" hidden>Session controls</a>
+            </p>
+            <button id="experience-recovery-btn" class="btn btn-primary" type="button" aria-haspopup="dialog">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path fill="currentColor" stroke="none" d="M10 7.5v9l7-4.5z"/></svg>
+              <span id="experience-label">Experience live sensory-overload recovery</span>
+            </button>
+            <div class="hero-tools">
+              <span id="wcag-badge">WCAG AAA</span>
+              <label class="toggle">
+                <input type="checkbox" id="motion-toggle" role="switch" />
+                <span id="motion-badge">Reduce motion</span>
+              </label>
+            </div>
+          </div>
+        </div>
+        <ol class="steps" aria-label="Adaptive states">
+          <li data-step="CALM_FLOW" aria-current="step"><span>01</span>Calm Flow</li>
+          <li data-step="ELEVATED_LOAD"><span>02</span>Elevated Load</li>
+          <li data-step="SENSORY_OVERLOAD_GUARD"><span>03</span>Sensory Guard</li>
+          <li data-step="BREAK_INTERVENTION"><span>04</span>Break Sanctuary</li>
+        </ol>
+      </section>
+      <p id="connection-status" role="status"></p>
+      <section id="break-sanctuary" class="card break-sanctuary" aria-live="polite" aria-labelledby="break-heading" hidden>
+        <div>
+          <h2 id="break-heading">Take a moment away</h2>
+          <p>Rest your eyes, let your shoulders drop, or follow the breathing pacer at your own pace.</p>
+        </div>
+        <div class="button-row">
+          <span class="break-clock" id="break-clock" role="timer">02:00</span>
+          <button id="start-break-timer-btn" class="btn btn-primary" type="button">Start 2-minute rest</button>
+          <button id="dismiss-break-btn" class="btn" type="button">Reset</button>
+        </div>
+      </section>
+      <div class="grid-2">
+        <section class="card signals" aria-labelledby="vitals-heading">
+          <div class="card-head">
+            <h2 id="vitals-heading"><svg class="icon" aria-hidden="true"><use href="#pulse"/></svg>Live signals</h2>
+            <span id="source-badge" class="pill">Standby</span>
+          </div>
+          <div class="vitals-grid">
+            <div>
+              <div class="metric-label"><svg class="icon" aria-hidden="true"><use href="#heart"/></svg>Pulse</div>
+              <p><span id="pulse-val">—</span> <small>bpm</small></p>
+            </div>
+            <div>
+              <div class="metric-label"><svg class="icon" aria-hidden="true"><use href="#wind"/></svg>Breathing</div>
+              <p><span id="breathing-val">—</span> <small>br/min</small></p>
+            </div>
+            <div>
+              <div class="metric-label">Pulse / breath</div>
+              <p id="prq-val">—</p>
+            </div>
+            <div>
+              <div class="metric-label">HRV · RMSSD</div>
+              <p><span id="hrv-val">—</span> <small>ms</small></p>
+            </div>
+          </div>
+          <dl class="telemetry">
+            <div><dt>Phasic stress (EDA)</dt><dd id="eda-val">—</dd></div>
+            <div><dt>Blinking</dt><dd id="blink-val">—</dd></div>
+            <div id="speech-cell"><dt>Speech Guard</dt><dd id="talk-val">—</dd></div>
+            <div><dt>Signal confidence<span class="sr-only">, pulse and breathing</span></dt><dd id="conf-val">—</dd></div>
+          </dl>
+          <div class="waveform-stack">
+            <figure class="wave-box pulse">
+              <figcaption>Arterial pressure trace (PPG)</figcaption>
+              <svg id="pulse-svg" viewBox="0 0 600 84" preserveAspectRatio="none" role="img" aria-label="Arterial pressure trace (PPG), awaiting samples">
+                <defs>
+                  <pattern id="pulse-grid" width="50" height="21" patternUnits="userSpaceOnUse">
+                    <path d="M0 21V0H50" fill="none" stroke="currentColor" stroke-opacity=".19"/>
+                  </pattern>
+                  <linearGradient id="pulse-wash" x2="0" y2="1">
+                    <stop stop-color="currentColor" stop-opacity=".23"/>
+                    <stop offset="1" stop-color="currentColor" stop-opacity=".01"/>
+                  </linearGradient>
+                </defs>
+                <rect width="600" height="84" fill="url(#pulse-grid)"/>
+                <path id="pulse-area" fill="url(#pulse-wash)"/>
+                <polyline id="pulse-line" fill="none" stroke="currentColor" stroke-width="2" vector-effect="non-scaling-stroke" points="0,42 592,42"/>
+                <circle id="pulse-dot" cx="592" cy="42" r="5" fill="currentColor" stroke="var(--surface)" stroke-width="2" visibility="hidden"/>
+              </svg>
+            </figure>
+            <figure class="wave-box breathing">
+              <figcaption>Chest breathing trace</figcaption>
+              <svg id="breathing-svg" viewBox="0 0 600 84" preserveAspectRatio="none" role="img" aria-label="Chest breathing trace, awaiting samples">
+                <defs>
+                  <pattern id="breathing-grid" width="50" height="21" patternUnits="userSpaceOnUse">
+                    <path d="M0 21V0H50" fill="none" stroke="currentColor" stroke-opacity=".19"/>
+                  </pattern>
+                  <linearGradient id="breathing-wash" x2="0" y2="1">
+                    <stop stop-color="currentColor" stop-opacity=".23"/>
+                    <stop offset="1" stop-color="currentColor" stop-opacity=".01"/>
+                  </linearGradient>
+                </defs>
+                <rect width="600" height="84" fill="url(#breathing-grid)"/>
+                <path id="breathing-area" fill="url(#breathing-wash)"/>
+                <polyline id="breathing-line" fill="none" stroke="currentColor" stroke-width="2" vector-effect="non-scaling-stroke" points="0,42 592,42"/>
+                <circle id="breathing-dot" cx="592" cy="42" r="5" fill="currentColor" stroke="var(--surface)" stroke-width="2" visibility="hidden"/>
+              </svg>
+            </figure>
+          </div>
+          <div class="strain">
+            <div class="strain-row">
+              <strong>Autonomic load</strong>
+              <span><strong id="strain-score">0</strong> / 100</span>
+            </div>
+            <progress id="strain-bar" aria-label="Autonomic Load Index" max="100" value="0"></progress>
+            <div class="strain-row">
+              <span>Baseline · <span id="baseline-status">Waiting</span></span>
+              <span>Overload · <span id="overload-timer">0s</span></span>
+            </div>
+          </div>
+          <p id="validation-banner" role="status" aria-live="polite">No signal yet. Start a session to see your traces.</p>
+          <details>
+            <summary>Signal details <span id="packets-pill">0 packets</span></summary>
+            <p id="evaluation-reason"></p>
+            <p id="pulse-meta">Pulse confidence —</p>
+            <p id="breathing-meta">Breathing confidence —</p>
+            <p id="hrv-meta">Stress index —</p>
+          </details>
+        </section>
+
+        <section class="card pacer-card" aria-labelledby="pacer-heading">
+          <div class="card-head">
+            <h2 id="pacer-heading"><svg class="icon" aria-hidden="true"><use href="#wind"/></svg>Breathing pacer</h2>
+            <span id="pacer-sync-pill" class="pill">Manual</span>
+          </div>
+          <div class="pacer-stage">
+            <div class="pacer-visual">
+              <svg class="dial" viewBox="0 0 300 300" aria-hidden="true">
+                <defs>
+                  <radialGradient id="bloom">
+                    <stop stop-color="var(--surface)"/>
+                    <stop offset=".6" stop-color="var(--tint)"/>
+                    <stop offset=".86" stop-color="var(--glow)" stop-opacity=".5"/>
+                    <stop offset="1" stop-color="var(--glow)" stop-opacity="0"/>
+                  </radialGradient>
+                </defs>
+                <circle cx="150" cy="150" r="149" fill="url(#bloom)"/>
+                <g fill="none" stroke="currentColor">
+                  <circle cx="150" cy="150" r="144" stroke-opacity=".21" stroke-dasharray="1 5.28" stroke-width="3"/>
+                  <circle cx="150" cy="150" r="133" stroke-opacity=".17"/>
+                  <g id="breath-rings" transform="translate(150 150)">
+                    <circle r="116" stroke-opacity=".14" stroke-width="9"/>
+                    <circle r="103" stroke-opacity=".22"/>
+                    <circle r="94" stroke-opacity=".18" fill="var(--surface)" fill-opacity=".63"/>
+                  </g>
+                  <circle cx="150" cy="150" r="121" stroke-width="4" stroke-opacity=".16"/>
+                  <circle id="pacer-arc" cx="150" cy="150" r="121" transform="rotate(-90 150 150)" pathLength="100" stroke-dasharray="100" stroke-dashoffset="100" stroke-width="5" stroke-linecap="round"/>
+                </g>
+                <circle id="arc-tip" cx="150" cy="29" r="6" fill="currentColor" stroke="var(--surface)" stroke-width="2"/>
+              </svg>
+              <div class="phase-copy">
+                <svg class="icon" aria-hidden="true"><use href="#lotus"/></svg>
+                <strong id="pacer-phase-label" role="status" aria-live="polite">Ready</strong>
+                <span id="pacer-countdown" role="timer">At your pace</span>
+              </div>
+              <progress id="pacer-linear" max="100" value="0" aria-label="Breathing phase progress"></progress>
+            </div>
+          </div>
+          <div class="pacer-stats">
+            <div>Measured <strong id="pacer-measured">— br/min</strong></div>
+            <div>Target <strong id="pacer-target">— br/min</strong></div>
+          </div>
+          <p id="pacer-schedule">Inhale 4s · Soft hold 7s · Exhale 8s</p>
+          <div class="pacer-controls">
+            <label for="pacer-pattern-select" class="sr-only">Breathing pattern</label>
+            <select id="pacer-pattern-select">
+              <option value="RELAX_4_7_8">Extended exhale · 4–7–8</option>
+              <option value="BOX_4_4_4_4">Box breathing · 4–4–4–4</option>
+              <option value="RESONANCE_5_5">Resonance · 5.5–5.5</option>
+            </select>
+            <button id="toggle-pacer-btn" class="btn btn-primary" type="button">
+              <svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path id="pacer-action" d="M5 3l11 7-11 7z"/></svg>
+              <span id="pacer-button-label">Start pacer</span>
+            </button>
+          </div>
+          <label class="toggle chime"><input id="pacer-audio-toggle" type="checkbox" role="switch"/>Gentle audio chimes</label>
+          <p id="pacer-status" role="status"></p>
+        </section>
+      </div>
+
+      <div class="grid-2">
+        <section class="card workspace-preview" aria-labelledby="preview-heading">
+          <div class="card-head">
+            <h2 id="preview-heading"><svg class="icon" aria-hidden="true"><use href="#screen"/></svg>Workspace preview</h2>
+            <span class="pill" id="palette-label">Daylight</span>
+          </div>
+          <div class="token-strip">
+            <span>Type <strong id="tok-scale">100%</strong></span>
+            <span>Spacing <strong id="tok-lh">1.55</strong></span>
+            <span>Contrast <strong id="tok-contrast">—</strong></span>
+            <span>Alerts: <strong id="tok-chatter">Normal</strong></span>
+          </div>
+          <article class="reading-sample" aria-label="Sample pull request review">
+            <div class="review-head"><strong>Review #42</strong><code>ui/reader.css</code></div>
+            <div class="review-body">
+              <h3>Keep the reader’s place</h3>
+              <p>When a review comment opens, keep the current line in view. Leave room above the code so the toolbar never covers the first change.</p>
+              <pre><code><b>.review-line</b> {
+  scroll-margin-top: <em>5rem</em>;
+  line-height: <em>1.75</em>;
+}</code></pre>
+              <div id="notification-storm">
+                <ul aria-label="Notifications">
+                  <li><svg class="icon" aria-hidden="true"><use href="#check"/></svg>CI build passed</li>
+                  <li><svg class="icon" aria-hidden="true"><use href="#comment"/></svg>3 new PR review comments</li>
+                  <li><svg class="icon" aria-hidden="true"><use href="#bell"/></svg>#eng-alerts · Standup in 5 min</li>
+                </ul>
+                <p><svg class="icon" aria-hidden="true"><use href="#bell"/></svg>3 notifications quietly parked until you’re ready</p>
+              </div>
+            </div>
+          </article>
+          <label class="toggle"><input id="dark-guard-toggle" type="checkbox" role="switch"/>Use dark low-glare mode during Sensory Guard and breaks</label>
+          <label class="toggle"><input id="legible-font-toggle" type="checkbox" role="switch"/>High-legibility / dyslexia-safe calm typography</label>
+          <p class="subtle">Guard enlarges text by 15% and parks alerts. Breaks always use moonlit dark mode.</p>
+          <p id="preference-status" role="status"></p>
+        </section>
+
+        <section class="card" aria-labelledby="controls-heading">
+          <div class="card-head">
+            <h2 id="controls-heading" tabindex="-1"><svg class="icon" aria-hidden="true"><use href="#sliders"/></svg>Session controls</h2>
+            <button id="stop-session-btn" class="btn" type="button" disabled>Stop sensing</button>
+          </div>
+          <div class="control-group">
+            <h3>Demo replay</h3>
+            <p>Explore all four states with simulated signals. No camera or credentials needed.</p>
+            <div class="scenario-grid">
+              <button class="btn btn-primary scenario-btn" data-scenario="full_journey" type="button">Play full journey</button>
+              <button class="btn scenario-btn" data-scenario="calm_flow" type="button">Calm Flow</button>
+              <button class="btn scenario-btn" data-scenario="elevated_load" type="button">Elevated Load</button>
+              <button class="btn scenario-btn" data-scenario="sensory_overload" type="button">Sensory Guard</button>
+              <button class="btn scenario-btn" data-scenario="break_intervention" type="button">Break Sanctuary</button>
+            </div>
+          </div>
+          <div class="control-group">
+            <h3>Contactless sensing</h3>
+            <p id="api-key-status">Checking device setup…</p>
+            <p id="local-help" hidden>Camera and file capture are local only. Set <code>SMARTSPECTRA_API_KEY</code> and run <code>npm start</code> to use <code>sdk.useCamera()</code> or <code>sdk.useFile()</code>.</p>
+            <div class="button-row">
+              <button id="start-live-btn" class="btn btn-primary" type="button" aria-describedby="api-key-status local-help" disabled>Start camera</button>
+              <button id="check-readiness-btn" class="btn" type="button">Check readiness</button>
+            </div>
+            <div class="file-row">
+              <label for="video-path-input" class="sr-only">Local video file path</label>
+              <input id="video-path-input" type="text" placeholder="Local video file path" autocomplete="off" spellcheck="false" disabled/>
+              <button id="start-file-btn" class="btn" type="button" aria-describedby="api-key-status local-help" disabled>Analyze file</button>
+            </div>
+          </div>
+          <p id="readiness-output" role="status" aria-live="polite"></p>
+        </section>
+      </div>
+
+      <section class="card inspector-card" aria-labelledby="inspector-heading">
+        <div class="card-head">
+          <h2 id="inspector-heading"><svg class="icon" aria-hidden="true"><use href="#pipeline"/></svg>SDK Pipeline &amp; Accessibility Audit</h2>
+        </div>
+        <div class="tabs" role="tablist" aria-labelledby="inspector-heading">
+          <button type="button" id="packet-tab" role="tab" aria-selected="true" aria-controls="packet-panel">Decoded Protobuf</button>
+          <button type="button" id="audit-tab" role="tab" aria-selected="false" aria-controls="audit-panel" tabindex="-1">WCAG AAA Audit</button>
+          <button type="button" id="architecture-tab" role="tab" aria-selected="false" aria-controls="architecture-panel" tabindex="-1">Architecture &amp; Win32 Fix</button>
+        </div>
+        <div id="packet-panel" role="tabpanel" aria-labelledby="packet-tab" tabindex="0">
+          <div class="packet-meta">
+            <code class="pill" id="sdk-package">@smartspectra/node-sdk@3.5.0</code>
+            <code class="pill">presage.smartspectra.Metrics</code>
+            <span class="pill">Wire payload <strong id="proto-bytes">—</strong></span>
+            <span class="pill"><svg class="icon" aria-hidden="true"><use href="#shield"/></svg>0 raw video bytes stored</span>
+          </div>
+          <p class="subtle" id="packet-caption">Schema preview · Start a session to inspect the latest decoded packet.</p>
+          <pre tabindex="0" aria-labelledby="packet-caption"><code id="protobuf-json">{
+  "cardio": "Pulse rate, confidence, arterial pressure trace and HRV",
+  "breathing": "Breathing rate, confidence and chest trace",
+  "face": "Blink and speech detection flags",
+  "eda": "Phasic electrodermal activity"
+}</code></pre>
+        </div>
+        <div id="audit-panel" role="tabpanel" aria-labelledby="audit-tab" tabindex="0" hidden>
+          <table>
+            <caption>WCAG 2.1 AAA · Each text and background pair needs at least 7.0:1 contrast. Forced colors follow your system palette.</caption>
+            <thead><tr>
+              <th scope="col">Palette</th><th scope="col">Text / Surface</th><th scope="col">Muted / Surface</th><th scope="col">Accent Button</th><th scope="col">Result</th>
+            </tr></thead>
+            <tbody id="wcag-audit-body"></tbody>
+          </table>
+        </div>
+        <div id="architecture-panel" role="tabpanel" aria-labelledby="architecture-tab" tabindex="0" hidden>
+          <div class="proof-grid">
+            <article>
+              <h3>6/6 Authorized Presage Metrics</h3>
+              <p><code>CHEST_BREATHING</code>, <code>ABDOMEN_BREATHING</code>, <code>BREATHING_RATE</code>, <code>PULSE_RATE</code>, <code>ARTERIAL_PRESSURE_TRACE</code> and <code>HRV</code>.</p>
+              <p>The protobuf decoder also reads <code>BLINKING</code>, <code>TALKING</code> and <code>EDA_TRACE</code>.</p>
+            </article>
+            <article>
+              <h3>Windows Unicode/CJK MediaPipe Fix</h3>
+              <p>On <code>win32</code>, <code>ensureAsciiSafeWindowsRuntime()</code> in <code>src/smartspectra-bridge.mjs</code> mirrors <code>@smartspectra/node-sdk-win32-x64</code> into an ASCII-safe temporary cache. This prevents non-ASCII folder names from causing <code>kProcessingFailed (code 8)</code>.</p>
+            </article>
+            <article>
+              <h3>Meeting-Aware Talking Guard</h3>
+              <p>When <code>face.talking</code> detects speech, CalmPulse holds abrupt changes mid-sentence. Full protection resumes when you pause. Severe overload can still trigger Guard while you speak.</p>
+            </article>
+            <article>
+              <h3>Local Native &amp; Electron Runtime</h3>
+              <p>Run <code>npm run demo</code> for local evaluation or <code>SMARTSPECTRA_API_KEY=... npm start</code> for webcam and video-file capture.</p>
+              <p>Use <code>npm run desktop</code> to open the sandboxed Electron window with IPC.</p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section class="card privacy-card" aria-labelledby="privacy-heading">
+        <div class="card-head">
+          <h2 id="privacy-heading"><svg class="icon" aria-hidden="true"><use href="#shield"/></svg>Privacy &amp; consent</h2>
+          <span class="pill">Memory only</span>
+        </div>
+        <div class="privacy-grid">
+          <div>
+            <h3>Temporary storage</h3>
+            <p>Numeric samples · <strong id="ram-samples">0 / 360</strong></p>
+            <p>RAM only · Up to 180 seconds</p>
+            <p>0 disk files · 0 raw video frames stored</p>
+            <p>Revoke consent to stop sensing and clear all buffered samples.</p>
+          </div>
+          <div>
+            <h3>Signal processing</h3>
+            <p>Live camera and file modes use <strong>Presage SmartSpectra</strong> (<code>@smartspectra/node-sdk</code>) over a TLS-pinned connection to <code>physiology.presagetech.com</code>.</p>
+            <p>SmartSpectra SDK <span id="disclosure-sdk-ver">—</span> · Telemetry <strong id="disclosure-telemetry">off</strong></p>
+            <p>Default · <code>enableTelemetry: false</code></p>
+            <p>Consent ID · <code id="disclosure-consent-id">none</code></p>
+          </div>
+          <div>
+            <h3>Session receipts</h3>
+            <ul id="receipt-list"><li>No consent actions yet.</li></ul>
+          </div>
+        </div>
+      </section>
+    </main>
+    <footer class="footer container">
+      <strong>CalmPulse · Webin Studio</strong>
+      <span role="note">For visual comfort and wellbeing only. CalmPulse does not diagnose or treat medical conditions.</span>
+    </footer>
+
+    <dialog id="consent-modal" aria-labelledby="consent-modal-title" aria-describedby="consent-intro">
+      <form id="consent-form" autocomplete="off">
+        <div class="card-head">
+          <h2 id="consent-modal-title"><svg class="icon" aria-hidden="true"><use href="#shield"/></svg>Informed Consent</h2>
+          <button id="close-modal-btn" class="btn" type="button" aria-label="Close consent dialog">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 5 14 14M5 19 19 5"/></svg>
+          </button>
+        </div>
+        <p id="consent-intro">Review all four permissions. Revoke consent at any time to clear the sample buffer.</p>
+        <div class="consent-checklist">
+          <label>
+            <input type="checkbox" id="chk-camera" required autofocus/>
+            <span><strong>Input access.</strong> I allow my chosen source to run. CalmPulse keeps numeric samples in RAM for up to 180 seconds and never saves video.</span>
+          </label>
+          <label>
+            <input type="checkbox" id="chk-processing" required/>
+            <span><strong>Presage SmartSpectra processing.</strong> Camera and file analysis use <code>physiology.presagetech.com</code> for authentication and inference over pinned TLS. Replay uses local protobuf packets.</span>
+          </label>
+          <label>
+            <input type="checkbox" id="chk-ui" required/>
+            <span><strong>Accessibility changes.</strong> I allow automatic adjustments to color, type, spacing and motion, including guided breathing cues.</span>
+          </label>
+          <label>
+            <input type="checkbox" id="chk-nonmedical" required/>
+            <span><strong>Wellbeing only.</strong> I understand this is a comfort tool and cannot provide a medical diagnosis, treatment or clinical advice.</span>
+          </label>
+          <label>
+            <input type="checkbox" id="chk-telemetry"/>
+            <span><strong>Optional SDK telemetry.</strong> Share aggregate session summaries with Presage during native capture. Off by default (<code>enableTelemetry: false</code>).</span>
+          </label>
+        </div>
+        <p id="consent-error" role="alert"></p>
+        <div class="modal-actions">
+          <button id="cancel-consent-btn" class="btn" type="button">Cancel</button>
+          <button id="grant-consent-btn" class="btn btn-primary" type="submit">Grant informed consent</button>
+        </div>
+      </form>
+    </dialog>
+    <script type="module" src="./app.js"></script>
+  </body>
+</html>
