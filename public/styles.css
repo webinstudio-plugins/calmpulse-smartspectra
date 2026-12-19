@@ -523,6 +523,8 @@ summary { color: var(--accent); padding-block: .7rem; min-height: 44px; font-wei
   border-radius: 1rem;
   font-size: calc(1rem * var(--scale));
   line-height: var(--leading);
+  letter-spacing: var(--reading-letter-spacing, 0);
+  word-spacing: var(--reading-word-spacing, 0);
   overflow: hidden;
 }
 .review-head { padding: .7rem 1.1rem; border-bottom: 1px solid var(--line); background: var(--tint); font-size: .86em; }

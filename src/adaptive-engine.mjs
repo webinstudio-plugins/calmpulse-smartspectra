@@ -277,12 +277,13 @@ export function computeGuidedPacer(measuredBreathingBpm, patternId = 'RELAX_4_7_
     pattern.basePhasesSec.holdOut;
 
   // Scale base pattern proportionally to match attainable physiological cycle duration
-  const scale = Math.max(0.55, Math.min(1.25, targetCycleSec / baseTotal));
+  const scale = Math.max(0.26, Math.min(1.25, targetCycleSec / baseTotal));
+  const scalePhase = (base) => (base > 0 ? Math.max(0.8, Number((base * scale).toFixed(1))) : 0);
   const phasesSec = {
-    inhale: Number((pattern.basePhasesSec.inhale * scale).toFixed(1)),
-    holdIn: Number((pattern.basePhasesSec.holdIn * scale).toFixed(1)),
-    exhale: Number((pattern.basePhasesSec.exhale * scale).toFixed(1)),
-    holdOut: Number((pattern.basePhasesSec.holdOut * scale).toFixed(1)),
+    inhale: scalePhase(pattern.basePhasesSec.inhale),
+    holdIn: scalePhase(pattern.basePhasesSec.holdIn),
+    exhale: scalePhase(pattern.basePhasesSec.exhale),
+    holdOut: scalePhase(pattern.basePhasesSec.holdOut),
   };
   const totalCycleSec = Number(
     (phasesSec.inhale + phasesSec.holdIn + phasesSec.exhale + phasesSec.holdOut).toFixed(1),
@@ -390,16 +391,25 @@ export class AdaptiveEngine {
     const hrvBaevsky = Number.isFinite(sample?.hrvBaevsky) && sample.hrvBaevsky >= 0
       ? sample.hrvBaevsky
       : null;
+    const hrvConfidence = Number.isFinite(sample?.hrvConfidence)
+      ? Math.max(0, Math.min(100, sample.hrvConfidence))
+      : 0;
+    const hrvStable = sample?.hrvStable === true;
+    const hrvReliable = hrvBaevsky !== null && hrvStable && hrvConfidence >= 50;
     const edaPhasic = Number.isFinite(sample?.edaPhasic) && sample.edaPhasic >= 0
       ? sample.edaPhasic
       : null;
     const blinkingDetected = typeof sample?.blinkingDetected === 'boolean' ? sample.blinkingDetected : null;
     const talkingDetected = typeof sample?.talkingDetected === 'boolean' ? sample.talkingDetected : null;
+    const validationPaused = sample?.validationPaused === true;
+    const validationPauseReason = typeof sample?.validationPauseReason === 'string'
+      ? sample.validationPauseReason
+      : null;
 
-    const pulseReliable = pulseBpm !== null && pulseConfidence >= this.minPulseConfidence;
-    const breathingReliable = breathingBpm !== null && breathingConfidence >= this.minBreathingConfidence;
+    const pulseReliable = !validationPaused && pulseBpm !== null && pulseConfidence >= this.minPulseConfidence;
+    const breathingReliable = !validationPaused && breathingBpm !== null && breathingConfidence >= this.minBreathingConfidence;
 
-    // Build initial resting baseline from the earliest reliable calm readings.
+    // Build initial calibration baseline from the earliest reliable calm readings.
     if (pulseReliable && this._baselinePulse.length < this.baselineWindowSize) {
       this._baselinePulse.push(pulseBpm);
     }
@@ -407,19 +417,21 @@ export class AdaptiveEngine {
       this._baselineBreathing.push(breathingBpm);
     }
 
-    this._recentSamples.push({
-      timestampMs,
-      pulseBpm: pulseReliable ? pulseBpm : null,
-      pulseConfidence,
-      breathingBpm: breathingReliable ? breathingBpm : null,
-      breathingConfidence,
-      hrvRmssdMs,
-      hrvBaevsky,
-    });
-    if (this._recentSamples.length > this.rollingWindowSize) {
-      this._recentSamples = this._recentSamples.slice(
-        this._recentSamples.length - this.rollingWindowSize,
-      );
+    if (pulseReliable || breathingReliable) {
+      this._recentSamples.push({
+        timestampMs,
+        pulseBpm: pulseReliable ? pulseBpm : null,
+        pulseConfidence,
+        breathingBpm: breathingReliable ? breathingBpm : null,
+        breathingConfidence,
+        hrvRmssdMs: hrvReliable ? hrvRmssdMs : null,
+        hrvBaevsky: hrvReliable ? hrvBaevsky : null,
+      });
+      if (this._recentSamples.length > this.rollingWindowSize) {
+        this._recentSamples = this._recentSamples.slice(
+          this._recentSamples.length - this.rollingWindowSize,
+        );
+      }
     }
 
     const recentPulses = this._recentSamples
@@ -462,7 +474,7 @@ export class AdaptiveEngine {
     if (pulseToBreathingRatio !== null && pulseToBreathingRatio < 3.6) {
       strainScore += (3.6 - pulseToBreathingRatio) * 10;
     }
-    if (hrvBaevsky !== null && hrvBaevsky > 160) {
+    if (hrvReliable && hrvBaevsky > 160) {
       strainScore += Math.min(18, (hrvBaevsky - 160) / 10);
     }
     strainScore = Math.round(Math.max(0, Math.min(100, strainScore)));
@@ -487,8 +499,14 @@ export class AdaptiveEngine {
     let sustainedOverloadMs = 0;
     let talkingGuardActive = false;
 
-    if (!pulseReliable && !breathingReliable) {
-      // Never escalate UI aggressively on low-confidence frames; keep current state gently.
+    if (validationPaused) {
+      // Do not escalate or accumulate sustained overload while framing/motion validation pauses adaptation.
+      this._overloadStartedAtMs = null;
+      nextState = this._state;
+      reason = validationPauseReason || 'Adaptation paused until camera validation returns to normal.';
+    } else if (!pulseReliable && !breathingReliable) {
+      // Never escalate UI aggressively on low-confidence frames, and do not count unreliable intervals toward break duration.
+      this._overloadStartedAtMs = null;
       nextState = this._state;
       reason = 'Waiting for stable SmartSpectra signal confidence (>= 40% pulse / >= 45% breathing).';
     } else if (
@@ -554,13 +572,18 @@ export class AdaptiveEngine {
         breathingReliable,
         hrvRmssdMs: hrvRmssdMs !== null ? Number(hrvRmssdMs.toFixed(1)) : null,
         hrvBaevsky: hrvBaevsky !== null ? Number(hrvBaevsky.toFixed(1)) : null,
+        hrvConfidence: Number(hrvConfidence.toFixed(1)),
+        hrvStable,
+        hrvReliable,
         edaPhasic: edaPhasic !== null ? Number(edaPhasic.toFixed(2)) : null,
         blinkingDetected,
         talkingDetected,
         pulseToBreathingRatio,
       },
       baseline: {
-        calibrated: this._baselinePulse.length >= Math.min(4, this.baselineWindowSize),
+        calibrated:
+          this._baselinePulse.length >= Math.min(4, this.baselineWindowSize) &&
+          this._baselineBreathing.length >= Math.min(4, this.baselineWindowSize),
         pulseMeanBpm: Number(basePulseMean.toFixed(1)),
         pulseStdDev: Number(basePulseSd.toFixed(2)),
         breathingMeanBpm: Number(baseBreathingMean.toFixed(1)),
@@ -622,7 +645,10 @@ export class AdaptiveEngine {
             accentContrast >= 7.0,
         },
       },
-      pacer: computeGuidedPacer(evaluation.metrics.breathingBpm, this.pacerPatternId),
+      pacer: computeGuidedPacer(
+        evaluation.metrics.breathingReliable ? evaluation.metrics.breathingBpm : null,
+        this.pacerPatternId,
+      ),
       preferences: {
         darkSensoryGuard: this.darkSensoryGuard,
         highLegibilityFont: this.highLegibilityFont,
@@ -650,6 +676,9 @@ export class AdaptiveEngine {
         breathingReliable: false,
         hrvRmssdMs: null,
         hrvBaevsky: null,
+        hrvConfidence: 0,
+        hrvStable: false,
+        hrvReliable: false,
         edaPhasic: null,
         blinkingDetected: null,
         talkingDetected: null,

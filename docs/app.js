@@ -194,20 +194,32 @@ function applyTheme(evaluation, granted, running) {
     }
     write('adaptive-state-heading', label);
     write('palette-label', { dark: 'Low-glare dark', sepia: 'Warm sepia', warm: 'Warm dusk', daylight: 'Daylight' }[palette]);
-    write('tok-scale', isGuard(stage) ? '115%' : palette === 'warm' ? '106%' : '100%');
     write('tok-chatter', isGuard(stage) ? 'Parked' : palette === 'warm' ? 'Softened' : 'Normal');
+  }
+  // Consume typography tokens directly from AdaptiveEngine as the single source of truth.
+  const typo = theme?.typography;
+  if (typo) {
+    root.style.setProperty('--scale', String(typo.fontScale));
+    root.style.setProperty('--leading', String(typo.lineHeight));
+    root.style.setProperty('--reading-letter-spacing', `${typo.letterSpacingEm ?? 0}em`);
+    root.style.setProperty('--reading-word-spacing', `${typo.wordSpacingEm ?? 0}em`);
+    write('tok-scale', `${Math.round(typo.fontScale * 100)}%`);
+    write('tok-lh', String(typo.lineHeight));
+  } else {
+    write('tok-scale', '100%');
+    write('tok-lh', '1.55');
   }
   const contrastVal = theme?.contrastMetrics?.textOnSurface;
   const ratio = Number.isFinite(contrastVal) ? contrastVal.toFixed(2) + ':1' : '16.48:1';
   write('wcag-badge', forcedColors.matches ? 'System colors' : 'WCAG AAA · ' + ratio);
   write('tok-contrast', forcedColors.matches ? 'System' : ratio);
-  write('tok-lh', String(highLegibilityFont ? 1.8 : isGuard(stage) ? 1.75 : (theme?.typography?.lineHeight ?? 1.55)));
   write('state-description', !granted ? replayIntro : !running ? 'Replay the journey or choose a source in'
     : evaluation?.talkingGuardActive ? 'Speech detected. Your workspace stays steady while you speak.' : description);
   $('session-link').hidden = !granted || !!running;
   write('evaluation-reason', granted && running ? guidance(evaluation?.reason, description) : '');
   applyMotion();
-  const showBreak = Boolean(granted && running && theme?.breakBanner);
+  // Keep an active user-started 2-minute rest timer alive across automatic state changes.
+  const showBreak = Boolean(granted && (state.breakTimer !== null || (running && theme?.breakBanner)));
   if (!showBreak && !$('break-sanctuary').hidden) resetBreak();
   $('break-sanctuary').hidden = !showBreak;
 
@@ -234,7 +246,7 @@ function renderEvaluation(evaluation, waveforms) {
   write('prq-val', m.pulseToBreathingRatio ?? '—');
   write('hrv-val', m.hrvRmssdMs ?? '—');
   write('hrv-meta', 'Stress index · ' + (m.hrvBaevsky ?? '—'));
-  write('eda-val', Number.isFinite(m.edaPhasic) ? m.edaPhasic.toFixed(2) + ' µS' : '—');
+  write('eda-val', Number.isFinite(m.edaPhasic) ? m.edaPhasic.toFixed(2) : '—');
   write('blink-val', m.blinkingDetected == null ? '—' : m.blinkingDetected ? 'Blink detected' : 'Normal');
   const held = evaluation?.talkingGuardActive === true;
   $('speech-cell').classList.toggle('held', held);
@@ -661,6 +673,7 @@ $('stop-session-btn').addEventListener('click', async () => {
   try {
     await client().stopSession();
     stopPacerLoop();
+    resetBreak();
     write('readiness-output', 'Session stopped.');
   } catch {
     write('readiness-output', 'Unable to confirm that sensing stopped. Try again or revoke consent.');

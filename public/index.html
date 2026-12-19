@@ -198,7 +198,7 @@
             </div>
           </div>
           <dl class="telemetry">
-            <div><dt>Phasic stress (EDA)</dt><dd id="eda-val">—</dd></div>
+            <div><dt>EDA proxy (extended)</dt><dd id="eda-val">—</dd></div>
             <div><dt>Blinking</dt><dd id="blink-val">—</dd></div>
             <div id="speech-cell"><dt>Speech Guard</dt><dd id="talk-val">—</dd></div>
             <div><dt>Signal confidence<span class="sr-only">, pulse and breathing</span></dt><dd id="conf-val">—</dd></div>
@@ -353,9 +353,9 @@
               </div>
             </div>
           </article>
-          <label class="toggle"><input id="dark-guard-toggle" type="checkbox" role="switch"/>Use dark low-glare mode during Sensory Guard and breaks</label>
-          <label class="toggle"><input id="legible-font-toggle" type="checkbox" role="switch"/>High-legibility / dyslexia-safe calm typography</label>
-          <p class="subtle">Guard enlarges text by 15% and parks alerts. Breaks always use moonlit dark mode.</p>
+          <label class="toggle"><input id="dark-guard-toggle" type="checkbox" role="switch"/>Use dark low-glare mode during Sensory Guard</label>
+          <label class="toggle"><input id="legible-font-toggle" type="checkbox" role="switch"/>High-legibility calm typography (wider spacing, no ligatures)</label>
+          <p class="subtle">Guard enlarges reading text by 15% and parks alerts. Break Sanctuary enlarges reading text by 18% in moonlit dark mode.</p>
           <p id="preference-status" role="status"></p>
         </section>
 
@@ -429,9 +429,9 @@
         <div id="architecture-panel" role="tabpanel" aria-labelledby="architecture-tab" tabindex="0" hidden>
           <div class="proof-grid">
             <article>
-              <h3>6/6 Authorized Presage Metrics</h3>
-              <p><code>CHEST_BREATHING</code>, <code>ABDOMEN_BREATHING</code>, <code>BREATHING_RATE</code>, <code>PULSE_RATE</code>, <code>ARTERIAL_PRESSURE_TRACE</code> and <code>HRV</code>.</p>
-              <p>The protobuf decoder also reads <code>BLINKING</code>, <code>TALKING</code> and <code>EDA_TRACE</code>.</p>
+              <h3>Requested Presage Metrics (6 Core + 3 Optional)</h3>
+              <p>Default native requests: <code>CHEST_BREATHING</code>, <code>ABDOMEN_BREATHING</code>, <code>BREATHING_RATE</code>, <code>PULSE_RATE</code>, <code>ARTERIAL_PRESSURE_TRACE</code> and <code>HRV</code>.</p>
+              <p>Optional extended metrics (<code>BLINKING</code>, <code>TALKING</code>, <code>EDA_TRACE</code>) can be requested via <code>enableExtendedMetrics</code> when authorized on your key.</p>
             </article>
             <article>
               <h3>Windows Unicode/CJK MediaPipe Fix</h3>
@@ -510,7 +510,7 @@
           </label>
           <label>
             <input type="checkbox" id="chk-telemetry"/>
-            <span><strong>Optional SDK telemetry.</strong> Share aggregate session summaries with Presage during native capture. Off by default (<code>enableTelemetry: false</code>).</span>
+            <span><strong>Optional SDK telemetry.</strong> Share Presage session summaries, device readiness reports, and technical diagnostic/error context during native capture (subject to Presage's retention policy; no raw video frames or vitals). Off by default (<code>enableTelemetry: false</code>).</span>
           </label>
         </div>
         <p id="consent-error" role="alert"></p>

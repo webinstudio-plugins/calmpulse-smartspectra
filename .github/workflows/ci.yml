@@ -30,5 +30,8 @@ jobs:
       - name: Build hosted protobuf session sandbox bundle
         run: npm run build:pages
 
-      - name: Run CalmPulse automated test suite (57 tests)
+      - name: Verify committed Pages export stays in sync
+        run: git diff --exit-code -- public docs
+
+      - name: Run CalmPulse automated test suite
         run: npm test

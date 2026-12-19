@@ -164,6 +164,7 @@
             "hrvSdnnMs": 65.5,
             "hrvBaevsky": 74,
             "hrvConfidence": 78,
+            "hrvStable": true,
             "pulseTrace": 0.15800000727176666,
             "breathingTrace": 0,
             "pulseTraceSeries": [
@@ -195,7 +196,9 @@
               "hrv": {
                 "rmssd": 57,
                 "sdnn": 65.5,
-                "baevsky": 74
+                "baevsky": 74,
+                "confidence": 78,
+                "stable": true
               }
             },
             "breathing": {
@@ -217,6 +220,9 @@
               }
             },
             "eda": {
+              "proxyTrace": {
+                "value": 0.25
+              },
               "phasicTrace": {
                 "value": 0.25
               }
@@ -247,6 +253,7 @@
             "hrvSdnnMs": 65.5,
             "hrvBaevsky": 74,
             "hrvConfidence": 78,
+            "hrvStable": true,
             "pulseTrace": 0.34299999475479126,
             "breathingTrace": 0.9860000014305115,
             "pulseTraceSeries": [
@@ -278,7 +285,9 @@
               "hrv": {
                 "rmssd": 57,
                 "sdnn": 65.5,
-                "baevsky": 74
+                "baevsky": 74,
+                "confidence": 78,
+                "stable": true
               }
             },
             "breathing": {
@@ -300,6 +309,9 @@
               }
             },
             "eda": {
+              "proxyTrace": {
+                "value": 0.33000001311302185
+              },
               "phasicTrace": {
                 "value": 0.33000001311302185
               }
@@ -330,6 +342,7 @@
             "hrvSdnnMs": 65.5,
             "hrvBaevsky": 74,
             "hrvConfidence": 78,
+            "hrvStable": true,
             "pulseTrace": -0.5120000243186951,
             "breathingTrace": 0.3499999940395355,
             "pulseTraceSeries": [
@@ -361,7 +374,9 @@
               "hrv": {
                 "rmssd": 57,
                 "sdnn": 65.5,
-                "baevsky": 74
+                "baevsky": 74,
+                "confidence": 78,
+                "stable": true
               }
             },
             "breathing": {
@@ -383,6 +398,9 @@
               }
             },
             "eda": {
+              "proxyTrace": {
+                "value": 0.3700000047683716
+              },
               "phasicTrace": {
                 "value": 0.3700000047683716
               }
@@ -413,6 +431,7 @@
             "hrvSdnnMs": 65.5,
             "hrvBaevsky": 74,
             "hrvConfidence": 78,
+            "hrvStable": true,
             "pulseTrace": 0.17800000309944153,
             "breathingTrace": -0.8399999737739563,
             "pulseTraceSeries": [
@@ -444,7 +463,9 @@
               "hrv": {
                 "rmssd": 57,
                 "sdnn": 65.5,
-                "baevsky": 74
+                "baevsky": 74,
+                "confidence": 78,
+                "stable": true
               }
             },
             "breathing": {
@@ -466,6 +487,9 @@
               }
             },
             "eda": {
+              "proxyTrace": {
+                "value": 0.3400000035762787
+              },
               "phasicTrace": {
                 "value": 0.3400000035762787
               }
@@ -496,6 +520,7 @@
             "hrvSdnnMs": 65.5,
             "hrvBaevsky": 74,
             "hrvConfidence": 78,
+            "hrvStable": true,
             "pulseTrace": 0.3370000123977661,
             "breathingTrace": -0.7360000014305115,
             "pulseTraceSeries": [
@@ -527,7 +552,9 @@
               "hrv": {
                 "rmssd": 57,
                 "sdnn": 65.5,
-                "baevsky": 74
+                "baevsky": 74,
+                "confidence": 78,
+                "stable": true
               }
             },
             "breathing": {
@@ -549,6 +576,9 @@
               }
             },
             "eda": {
+              "proxyTrace": {
+                "value": 0.2800000011920929
+              },
               "phasicTrace": {
                 "value": 0.2800000011920929
               }
@@ -579,6 +609,7 @@
             "hrvSdnnMs": 65.5,
             "hrvBaevsky": 74,
             "hrvConfidence": 78,
+            "hrvStable": true,
             "pulseTrace": -0.5270000100135803,
             "breathingTrace": 0.4350000023841858,
             "pulseTraceSeries": [
@@ -610,7 +641,9 @@
               "hrv": {
                 "rmssd": 57,
                 "sdnn": 65.5,
-                "baevsky": 74
+                "baevsky": 74,
+                "confidence": 78,
+                "stable": true
               }
             },
             "breathing": {
@@ -632,6 +665,9 @@
               }
             },
             "eda": {
+              "proxyTrace": {
+                "value": 0.2199999988079071
+              },
               "phasicTrace": {
                 "value": 0.2199999988079071
               }
@@ -662,6 +698,7 @@
             "hrvSdnnMs": 49.4,
             "hrvBaevsky": 122,
             "hrvConfidence": 78,
+            "hrvStable": true,
             "pulseTrace": 0.19699999690055847,
             "breathingTrace": -0.9980000257492065,
             "pulseTraceSeries": [
@@ -693,7 +730,9 @@
               "hrv": {
                 "rmssd": 43,
                 "sdnn": 49.4,
-                "baevsky": 122
+                "baevsky": 122,
+                "confidence": 78,
+                "stable": true
               }
             },
             "breathing": {
@@ -715,6 +754,9 @@
               }
             },
             "eda": {
+              "proxyTrace": {
+                "value": 0.5799999833106995
+              },
               "phasicTrace": {
                 "value": 0.5799999833106995
               }
@@ -745,6 +787,7 @@
             "hrvSdnnMs": 49.4,
             "hrvBaevsky": 122,
             "hrvConfidence": 78,
+            "hrvStable": true,
             "pulseTrace": 0.3319999873638153,
             "breathingTrace": 0.08799999952316284,
             "pulseTraceSeries": [
@@ -776,7 +819,9 @@
               "hrv": {
                 "rmssd": 43,
                 "sdnn": 49.4,
-                "baevsky": 122
+                "baevsky": 122,
+                "confidence": 78,
+                "stable": true
               }
             },
             "breathing": {
@@ -798,6 +843,9 @@
               }
             },
             "eda": {
+              "proxyTrace": {
+                "value": 0.6000000238418579
+              },
               "phasicTrace": {
                 "value": 0.6000000238418579
               }
@@ -828,6 +876,7 @@
             "hrvSdnnMs": 49.4,
             "hrvBaevsky": 122,
             "hrvConfidence": 78,
+            "hrvStable": true,
             "pulseTrace": -0.5410000085830688,
             "breathingTrace": 0.9710000157356262,
             "pulseTraceSeries": [
@@ -859,7 +908,9 @@
               "hrv": {
                 "rmssd": 43,
                 "sdnn": 49.4,
-                "baevsky": 122
+                "baevsky": 122,
+                "confidence": 78,
+                "stable": true
               }
             },
             "breathing": {
@@ -881,6 +932,9 @@
               }
             },
             "eda": {
+              "proxyTrace": {
+                "value": 0.6299999952316284
+              },
               "phasicTrace": {
                 "value": 0.6299999952316284
               }
@@ -911,6 +965,7 @@
             "hrvSdnnMs": 40.3,
             "hrvBaevsky": 154,
             "hrvConfidence": 78,
+            "hrvStable": true,
             "pulseTrace": 0.21699999272823334,
             "breathingTrace": -0.9509999752044678,
             "pulseTraceSeries": [
@@ -942,7 +997,9 @@
               "hrv": {
                 "rmssd": 35,
                 "sdnn": 40.3,
-                "baevsky": 154
+                "baevsky": 154,
+                "confidence": 78,
+                "stable": true
               }
             },
             "breathing": {
@@ -964,6 +1021,9 @@
               }
             },
             "eda": {
+              "proxyTrace": {
+                "value": 0.9100000262260437
+              },
               "phasicTrace": {
                 "value": 0.9100000262260437
               }
@@ -994,6 +1054,7 @@
             "hrvSdnnMs": 40.3,
             "hrvBaevsky": 154,
             "hrvConfidence": 78,
+            "hrvStable": true,
             "pulseTrace": 0.3269999921321869,
             "breathingTrace": 0.3580000102519989,
             "pulseTraceSeries": [
@@ -1025,7 +1086,9 @@
               "hrv": {
                 "rmssd": 35,
                 "sdnn": 40.3,
-                "baevsky": 154
+                "baevsky": 154,
+                "confidence": 78,
+                "stable": true
               }
             },
             "breathing": {
@@ -1047,6 +1110,9 @@
               }
             },
             "eda": {
+              "proxyTrace": {
+                "value": 0.9100000262260437
+              },
               "phasicTrace": {
                 "value": 0.9100000262260437
               }
@@ -1077,6 +1143,7 @@
             "hrvSdnnMs": 40.3,
             "hrvBaevsky": 154,
             "hrvConfidence": 78,
+            "hrvStable": true,
             "pulseTrace": -0.5550000071525574,
             "breathingTrace": 0.4350000023841858,
             "pulseTraceSeries": [
@@ -1108,7 +1175,9 @@
               "hrv": {
                 "rmssd": 35,
                 "sdnn": 40.3,
-                "baevsky": 154
+                "baevsky": 154,
+                "confidence": 78,
+                "stable": true
               }
             },
             "breathing": {
@@ -1130,6 +1199,9 @@
               }
             },
             "eda": {
+              "proxyTrace": {
+                "value": 0.8999999761581421
+              },
               "phasicTrace": {
                 "value": 0.8999999761581421
               }
@@ -1160,6 +1232,7 @@
             "hrvSdnnMs": 40.3,
             "hrvBaevsky": 154,
             "hrvConfidence": 78,
+            "hrvStable": true,
             "pulseTrace": 0.23600000143051147,
             "breathingTrace": -0.9300000071525574,
             "pulseTraceSeries": [
@@ -1191,7 +1264,9 @@
               "hrv": {
                 "rmssd": 35,
                 "sdnn": 40.3,
-                "baevsky": 154
+                "baevsky": 154,
+                "confidence": 78,
+                "stable": true
               }
             },
             "breathing": {
@@ -1213,6 +1288,9 @@
               }
             },
             "eda": {
+              "proxyTrace": {
+                "value": 0.9100000262260437
+              },
               "phasicTrace": {
                 "value": 0.9100000262260437
               }
@@ -1243,6 +1321,7 @@
             "hrvSdnnMs": 40.3,
             "hrvBaevsky": 154,
             "hrvConfidence": 78,
+            "hrvStable": true,
             "pulseTrace": 0.3230000138282776,
             "breathingTrace": 0.9570000171661377,
             "pulseTraceSeries": [
@@ -1274,7 +1353,9 @@
               "hrv": {
                 "rmssd": 35,
                 "sdnn": 40.3,
-                "baevsky": 154
+                "baevsky": 154,
+                "confidence": 78,
+                "stable": true
               }
             },
             "breathing": {
@@ -1296,6 +1377,9 @@
               }
             },
             "eda": {
+              "proxyTrace": {
+                "value": 0.9599999785423279
+              },
               "phasicTrace": {
                 "value": 0.9599999785423279
               }
@@ -1326,6 +1410,7 @@
             "hrvSdnnMs": 24.1,
             "hrvBaevsky": 244,
             "hrvConfidence": 78,
+            "hrvStable": true,
             "pulseTrace": -0.5699999928474426,
             "breathingTrace": 0.11400000005960464,
             "pulseTraceSeries": [
@@ -1357,7 +1442,9 @@
               "hrv": {
                 "rmssd": 21,
                 "sdnn": 24.1,
-                "baevsky": 244
+                "baevsky": 244,
+                "confidence": 78,
+                "stable": true
               }
             },
             "breathing": {
@@ -1379,6 +1466,9 @@
               }
             },
             "eda": {
+              "proxyTrace": {
+                "value": 1.4700000286102295
+              },
               "phasicTrace": {
                 "value": 1.4700000286102295
               }
@@ -1409,6 +1499,7 @@
             "hrvSdnnMs": 24.1,
             "hrvBaevsky": 244,
             "hrvConfidence": 78,
+            "hrvStable": true,
             "pulseTrace": 0.2549999952316284,
             "breathingTrace": -0.7549999952316284,
             "pulseTraceSeries": [
@@ -1440,7 +1531,9 @@
               "hrv": {
                 "rmssd": 21,
                 "sdnn": 24.1,
-                "baevsky": 244
+                "baevsky": 244,
+                "confidence": 78,
+                "stable": true
               }
             },
             "breathing": {
@@ -1462,6 +1555,9 @@
               }
             },
             "eda": {
+              "proxyTrace": {
+                "value": 1.5099999904632568
+              },
               "phasicTrace": {
                 "value": 1.5099999904632568
               }
@@ -1492,6 +1588,7 @@
             "hrvSdnnMs": 24.1,
             "hrvBaevsky": 244,
             "hrvConfidence": 78,
+            "hrvStable": true,
             "pulseTrace": 0.3179999887943268,
             "breathingTrace": 0.953000009059906,
             "pulseTraceSeries": [
@@ -1523,7 +1620,9 @@
               "hrv": {
                 "rmssd": 21,
                 "sdnn": 24.1,
-                "baevsky": 244
+                "baevsky": 244,
+                "confidence": 78,
+                "stable": true
               }
             },
             "breathing": {
@@ -1545,6 +1644,9 @@
               }
             },
             "eda": {
+              "proxyTrace": {
+                "value": 1.4900000095367432
+              },
               "phasicTrace": {
                 "value": 1.4900000095367432
               }
@@ -1575,6 +1677,7 @@
             "hrvSdnnMs": 24.1,
             "hrvBaevsky": 244,
             "hrvConfidence": 78,
+            "hrvStable": true,
             "pulseTrace": -0.5839999914169312,
             "breathingTrace": 0.02199999988079071,
             "pulseTraceSeries": [
@@ -1606,7 +1709,9 @@
               "hrv": {
                 "rmssd": 21,
                 "sdnn": 24.1,
-                "baevsky": 244
+                "baevsky": 244,
+                "confidence": 78,
+                "stable": true
               }
             },
             "breathing": {
@@ -1628,6 +1733,9 @@
               }
             },
             "eda": {
+              "proxyTrace": {
+                "value": 1.409999966621399
+              },
               "phasicTrace": {
                 "value": 1.409999966621399
               }
@@ -1658,6 +1766,7 @@
             "hrvSdnnMs": 24.1,
             "hrvBaevsky": 244,
             "hrvConfidence": 78,
+            "hrvStable": true,
             "pulseTrace": 0.27399998903274536,
             "breathingTrace": -0.996999979019165,
             "pulseTraceSeries": [
@@ -1689,7 +1798,9 @@
               "hrv": {
                 "rmssd": 21,
                 "sdnn": 24.1,
-                "baevsky": 244
+                "baevsky": 244,
+                "confidence": 78,
+                "stable": true
               }
             },
             "breathing": {
@@ -1711,6 +1822,9 @@
               }
             },
             "eda": {
+              "proxyTrace": {
+                "value": 1.309999942779541
+              },
               "phasicTrace": {
                 "value": 1.309999942779541
               }
@@ -1741,6 +1855,7 @@
             "hrvSdnnMs": 24.1,
             "hrvBaevsky": 244,
             "hrvConfidence": 78,
+            "hrvStable": true,
             "pulseTrace": 0.31299999356269836,
             "breathingTrace": 0.11599999666213989,
             "pulseTraceSeries": [
@@ -1772,7 +1887,9 @@
               "hrv": {
                 "rmssd": 21,
                 "sdnn": 24.1,
-                "baevsky": 244
+                "baevsky": 244,
+                "confidence": 78,
+                "stable": true
               }
             },
             "breathing": {
@@ -1794,6 +1911,9 @@
               }
             },
             "eda": {
+              "proxyTrace": {
+                "value": 1.2400000095367432
+              },
               "phasicTrace": {
                 "value": 1.2400000095367432
               }
@@ -1824,6 +1944,7 @@
             "hrvSdnnMs": 24.1,
             "hrvBaevsky": 244,
             "hrvConfidence": 78,
+            "hrvStable": true,
             "pulseTrace": -0.5979999899864197,
             "breathingTrace": 0.968999981880188,
             "pulseTraceSeries": [
@@ -1855,7 +1976,9 @@
               "hrv": {
                 "rmssd": 21,
                 "sdnn": 24.1,
-                "baevsky": 244
+                "baevsky": 244,
+                "confidence": 78,
+                "stable": true
               }
             },
             "breathing": {
@@ -1877,6 +2000,9 @@
               }
             },
             "eda": {
+              "proxyTrace": {
+                "value": 1.2400000095367432
+              },
               "phasicTrace": {
                 "value": 1.2400000095367432
               }
@@ -1907,6 +2033,7 @@
             "hrvSdnnMs": 24.1,
             "hrvBaevsky": 244,
             "hrvConfidence": 78,
+            "hrvStable": true,
             "pulseTrace": 0.2919999957084656,
             "breathingTrace": -0.5899999737739563,
             "pulseTraceSeries": [
@@ -1938,7 +2065,9 @@
               "hrv": {
                 "rmssd": 21,
                 "sdnn": 24.1,
-                "baevsky": 244
+                "baevsky": 244,
+                "confidence": 78,
+                "stable": true
               }
             },
             "breathing": {
@@ -1960,6 +2089,9 @@
               }
             },
             "eda": {
+              "proxyTrace": {
+                "value": 1.309999942779541
+              },
               "phasicTrace": {
                 "value": 1.309999942779541
               }
@@ -1990,6 +2122,7 @@
             "hrvSdnnMs": 21.3,
             "hrvBaevsky": 280,
             "hrvConfidence": 78,
+            "hrvStable": true,
             "pulseTrace": 0.3089999854564667,
             "breathingTrace": 0.35199999809265137,
             "pulseTraceSeries": [
@@ -2021,7 +2154,9 @@
               "hrv": {
                 "rmssd": 18.5,
                 "sdnn": 21.3,
-                "baevsky": 280
+                "baevsky": 280,
+                "confidence": 78,
+                "stable": true
               }
             },
             "breathing": {
@@ -2043,6 +2178,9 @@
               }
             },
             "eda": {
+              "proxyTrace": {
+                "value": 1.5700000524520874
+              },
               "phasicTrace": {
                 "value": 1.5700000524520874
               }
@@ -2073,6 +2211,7 @@
             "hrvSdnnMs": 21.3,
             "hrvBaevsky": 280,
             "hrvConfidence": 78,
+            "hrvStable": true,
             "pulseTrace": -0.6119999885559082,
             "breathingTrace": -0.6480000019073486,
             "pulseTraceSeries": [
@@ -2104,7 +2243,9 @@
               "hrv": {
                 "rmssd": 18.5,
                 "sdnn": 21.3,
-                "baevsky": 280
+                "baevsky": 280,
+                "confidence": 78,
+                "stable": true
               }
             },
             "breathing": {
@@ -2126,6 +2267,9 @@
               }
             },
             "eda": {
+              "proxyTrace": {
+                "value": 1.6200000047683716
+              },
               "phasicTrace": {
                 "value": 1.6200000047683716
               }
@@ -2156,6 +2300,7 @@
             "hrvSdnnMs": 21.3,
             "hrvBaevsky": 280,
             "hrvConfidence": 78,
+            "hrvStable": true,
             "pulseTrace": 0.3100000023841858,
             "breathingTrace": 0.6610000133514404,
             "pulseTraceSeries": [
@@ -2187,7 +2332,9 @@
               "hrv": {
                 "rmssd": 18.5,
                 "sdnn": 21.3,
-                "baevsky": 280
+                "baevsky": 280,
+                "confidence": 78,
+                "stable": true
               }
             },
             "breathing": {
@@ -2209,6 +2356,9 @@
               }
             },
             "eda": {
+              "proxyTrace": {
+                "value": 1.6200000047683716
+              },
               "phasicTrace": {
                 "value": 1.6200000047683716
               }
@@ -2239,6 +2389,7 @@
             "hrvSdnnMs": 21.3,
             "hrvBaevsky": 280,
             "hrvConfidence": 78,
+            "hrvStable": true,
             "pulseTrace": 0.3050000071525574,
             "breathingTrace": -0.492000013589859,
             "pulseTraceSeries": [
@@ -2270,7 +2421,9 @@
               "hrv": {
                 "rmssd": 18.5,
                 "sdnn": 21.3,
-                "baevsky": 280
+                "baevsky": 280,
+                "confidence": 78,
+                "stable": true
               }
             },
             "breathing": {
@@ -2292,6 +2445,9 @@
               }
             },
             "eda": {
+              "proxyTrace": {
+                "value": 1.590000033378601
+              },
               "phasicTrace": {
                 "value": 1.590000033378601
               }
@@ -2322,6 +2478,7 @@
             "hrvSdnnMs": 21.3,
             "hrvBaevsky": 280,
             "hrvConfidence": 78,
+            "hrvStable": true,
             "pulseTrace": -0.6259999871253967,
             "breathingTrace": 0.23399999737739563,
             "pulseTraceSeries": [
@@ -2353,7 +2510,9 @@
               "hrv": {
                 "rmssd": 18.5,
                 "sdnn": 21.3,
-                "baevsky": 280
+                "baevsky": 280,
+                "confidence": 78,
+                "stable": true
               }
             },
             "breathing": {
@@ -2375,6 +2534,9 @@
               }
             },
             "eda": {
+              "proxyTrace": {
+                "value": 1.559999942779541
+              },
               "phasicTrace": {
                 "value": 1.559999942779541
               }
@@ -2405,6 +2567,7 @@
             "hrvSdnnMs": 21.3,
             "hrvBaevsky": 280,
             "hrvConfidence": 78,
+            "hrvStable": true,
             "pulseTrace": 0.328000009059906,
             "breathingTrace": -0.07199999690055847,
             "pulseTraceSeries": [
@@ -2436,7 +2599,9 @@
               "hrv": {
                 "rmssd": 18.5,
                 "sdnn": 21.3,
-                "baevsky": 280
+                "baevsky": 280,
+                "confidence": 78,
+                "stable": true
               }
             },
             "breathing": {
@@ -2458,6 +2623,9 @@
               }
             },
             "eda": {
+              "proxyTrace": {
+                "value": 1.559999942779541
+              },
               "phasicTrace": {
                 "value": 1.559999942779541
               }
@@ -2488,6 +2656,7 @@
             "hrvSdnnMs": 37.9,
             "hrvBaevsky": 205,
             "hrvConfidence": 78,
+            "hrvStable": true,
             "pulseTrace": 0.3009999990463257,
             "breathingTrace": -0.652999997138977,
             "pulseTraceSeries": [
@@ -2519,7 +2688,9 @@
               "hrv": {
                 "rmssd": 33,
                 "sdnn": 37.9,
-                "baevsky": 205
+                "baevsky": 205,
+                "confidence": 78,
+                "stable": true
               }
             },
             "breathing": {
@@ -2541,6 +2712,9 @@
               }
             },
             "eda": {
+              "proxyTrace": {
+                "value": 1.2100000381469727
+              },
               "phasicTrace": {
                 "value": 1.2100000381469727
               }
@@ -2571,6 +2745,7 @@
             "hrvSdnnMs": 41.9,
             "hrvBaevsky": 188,
             "hrvConfidence": 78,
+            "hrvStable": true,
             "pulseTrace": -0.6389999985694885,
             "breathingTrace": 0.9430000185966492,
             "pulseTraceSeries": [
@@ -2602,7 +2777,9 @@
               "hrv": {
                 "rmssd": 36.4,
                 "sdnn": 41.9,
-                "baevsky": 188
+                "baevsky": 188,
+                "confidence": 78,
+                "stable": true
               }
             },
             "breathing": {
@@ -2624,6 +2801,9 @@
               }
             },
             "eda": {
+              "proxyTrace": {
+                "value": 1.1200000047683716
+              },
               "phasicTrace": {
                 "value": 1.1200000047683716
               }
@@ -2654,6 +2834,7 @@
             "hrvSdnnMs": 45.8,
             "hrvBaevsky": 171,
             "hrvConfidence": 78,
+            "hrvStable": true,
             "pulseTrace": 0.34599998593330383,
             "breathingTrace": -0.3089999854564667,
             "pulseTraceSeries": [
@@ -2685,7 +2866,9 @@
               "hrv": {
                 "rmssd": 39.8,
                 "sdnn": 45.8,
-                "baevsky": 171
+                "baevsky": 171,
+                "confidence": 78,
+                "stable": true
               }
             },
             "breathing": {
@@ -2707,6 +2890,9 @@
               }
             },
             "eda": {
+              "proxyTrace": {
+                "value": 0.9900000095367432
+              },
               "phasicTrace": {
                 "value": 0.9900000095367432
               }
@@ -2737,6 +2923,7 @@
             "hrvSdnnMs": 49.7,
             "hrvBaevsky": 154,
             "hrvConfidence": 78,
+            "hrvStable": true,
             "pulseTrace": 0.296999990940094,
             "breathingTrace": -0.3140000104904175,
             "pulseTraceSeries": [
@@ -2768,7 +2955,9 @@
               "hrv": {
                 "rmssd": 43.2,
                 "sdnn": 49.7,
-                "baevsky": 154
+                "baevsky": 154,
+                "confidence": 78,
+                "stable": true
               }
             },
             "breathing": {
@@ -2790,6 +2979,9 @@
               }
             },
             "eda": {
+              "proxyTrace": {
+                "value": 0.8199999928474426
+              },
               "phasicTrace": {
                 "value": 0.8199999928474426
               }
@@ -2820,6 +3012,7 @@
             "hrvSdnnMs": 53.6,
             "hrvBaevsky": 137,
             "hrvConfidence": 78,
+            "hrvStable": true,
             "pulseTrace": -0.652999997138977,
             "breathingTrace": 0.6209999918937683,
             "pulseTraceSeries": [
@@ -2851,7 +3044,9 @@
               "hrv": {
                 "rmssd": 46.6,
                 "sdnn": 53.6,
-                "baevsky": 137
+                "baevsky": 137,
+                "confidence": 78,
+                "stable": true
               }
             },
             "breathing": {
@@ -2873,6 +3068,9 @@
               }
             },
             "eda": {
+              "proxyTrace": {
+                "value": 0.6399999856948853
+              },
               "phasicTrace": {
                 "value": 0.6399999856948853
               }
@@ -2903,6 +3101,7 @@
             "hrvSdnnMs": 57.5,
             "hrvBaevsky": 120,
             "hrvConfidence": 78,
+            "hrvStable": true,
             "pulseTrace": 0.3630000054836273,
             "breathingTrace": -0.6729999780654907,
             "pulseTraceSeries": [
@@ -2934,7 +3133,9 @@
               "hrv": {
                 "rmssd": 50,
                 "sdnn": 57.5,
-                "baevsky": 120
+                "baevsky": 120,
+                "confidence": 78,
+                "stable": true
               }
             },
             "breathing": {
@@ -2956,6 +3157,9 @@
               }
             },
             "eda": {
+              "proxyTrace": {
+                "value": 0.4699999988079071
+              },
               "phasicTrace": {
                 "value": 0.4699999988079071
               }
@@ -2986,6 +3190,7 @@
             "hrvSdnnMs": 61.4,
             "hrvBaevsky": 103,
             "hrvConfidence": 78,
+            "hrvStable": true,
             "pulseTrace": 0.2930000126361847,
             "breathingTrace": 0.5,
             "pulseTraceSeries": [
@@ -3017,7 +3222,9 @@
               "hrv": {
                 "rmssd": 53.4,
                 "sdnn": 61.4,
-                "baevsky": 103
+                "baevsky": 103,
+                "confidence": 78,
+                "stable": true
               }
             },
             "breathing": {
@@ -3039,6 +3246,9 @@
               }
             },
             "eda": {
+              "proxyTrace": {
+                "value": 0.3499999940395355
+              },
               "phasicTrace": {
                 "value": 0.3499999940395355
               }
@@ -3069,6 +3279,7 @@
             "hrvSdnnMs": 65.3,
             "hrvBaevsky": 86,
             "hrvConfidence": 78,
+            "hrvStable": true,
             "pulseTrace": -0.6660000085830688,
             "breathingTrace": -0.8090000152587891,
             "pulseTraceSeries": [
@@ -3100,7 +3311,9 @@
               "hrv": {
                 "rmssd": 56.8,
                 "sdnn": 65.3,
-                "baevsky": 86
+                "baevsky": 86,
+                "confidence": 78,
+                "stable": true
               }
             },
             "breathing": {
@@ -3122,6 +3335,9 @@
               }
             },
             "eda": {
+              "proxyTrace": {
+                "value": 0.27000001072883606
+              },
               "phasicTrace": {
                 "value": 0.27000001072883606
               }
@@ -3159,6 +3375,7 @@
             "hrvSdnnMs": 66.7,
             "hrvBaevsky": 72,
             "hrvConfidence": 78,
+            "hrvStable": true,
             "pulseTrace": 0.15800000727176666,
             "breathingTrace": 0,
             "pulseTraceSeries": [
@@ -3190,7 +3407,9 @@
               "hrv": {
                 "rmssd": 58,
                 "sdnn": 66.7,
-                "baevsky": 72
+                "baevsky": 72,
+                "confidence": 78,
+                "stable": true
               }
             },
             "breathing": {
@@ -3212,6 +3431,9 @@
               }
             },
             "eda": {
+              "proxyTrace": {
+                "value": 0.2199999988079071
+              },
               "phasicTrace": {
                 "value": 0.2199999988079071
               }
@@ -3242,6 +3464,7 @@
             "hrvSdnnMs": 67.7,
             "hrvBaevsky": 72,
             "hrvConfidence": 78,
+            "hrvStable": true,
             "pulseTrace": 0.34299999475479126,
             "breathingTrace": 0.9869999885559082,
             "pulseTraceSeries": [
@@ -3273,7 +3496,9 @@
               "hrv": {
                 "rmssd": 58.9,
                 "sdnn": 67.7,
-                "baevsky": 72
+                "baevsky": 72,
+                "confidence": 78,
+                "stable": true
               }
             },
             "breathing": {
@@ -3295,6 +3520,9 @@
               }
             },
             "eda": {
+              "proxyTrace": {
+                "value": 0.30000001192092896
+              },
               "phasicTrace": {
                 "value": 0.30000001192092896
               }
@@ -3325,6 +3553,7 @@
             "hrvSdnnMs": 68.7,
             "hrvBaevsky": 72,
             "hrvConfidence": 78,
+            "hrvStable": true,
             "pulseTrace": -0.5120000243186951,
             "breathingTrace": 0.33799999952316284,
             "pulseTraceSeries": [
@@ -3356,7 +3585,9 @@
               "hrv": {
                 "rmssd": 59.7,
                 "sdnn": 68.7,
-                "baevsky": 72
+                "baevsky": 72,
+                "confidence": 78,
+                "stable": true
               }
             },
             "breathing": {
@@ -3378,6 +3609,9 @@
               }
             },
             "eda": {
+              "proxyTrace": {
+                "value": 0.3400000035762787
+              },
               "phasicTrace": {
                 "value": 0.3400000035762787
               }
@@ -3408,6 +3642,7 @@
             "hrvSdnnMs": 69.6,
             "hrvBaevsky": 72,
             "hrvConfidence": 78,
+            "hrvStable": true,
             "pulseTrace": 0.17800000309944153,
             "breathingTrace": -0.8420000076293945,
             "pulseTraceSeries": [
@@ -3439,7 +3674,9 @@
               "hrv": {
                 "rmssd": 60.5,
                 "sdnn": 69.6,
-                "baevsky": 72
+                "baevsky": 72,
+                "confidence": 78,
+                "stable": true
               }
             },
             "breathing": {
@@ -3461,6 +3698,9 @@
               }
             },
             "eda": {
+              "proxyTrace": {
+                "value": 0.3199999928474426
+              },
               "phasicTrace": {
                 "value": 0.3199999928474426
               }
@@ -3491,6 +3731,7 @@
             "hrvSdnnMs": 70.3,
             "hrvBaevsky": 72,
             "hrvConfidence": 78,
+            "hrvStable": true,
             "pulseTrace": 0.3370000123977661,
             "breathingTrace": -0.75,
             "pulseTraceSeries": [
@@ -3522,7 +3763,9 @@
               "hrv": {
                 "rmssd": 61.1,
                 "sdnn": 70.3,
-                "baevsky": 72
+                "baevsky": 72,
+                "confidence": 78,
+                "stable": true
               }
             },
             "breathing": {
@@ -3544,6 +3787,9 @@
               }
             },
             "eda": {
+              "proxyTrace": {
+                "value": 0.25
+              },
               "phasicTrace": {
                 "value": 0.25
               }
@@ -3574,6 +3820,7 @@
             "hrvSdnnMs": 70.8,
             "hrvBaevsky": 72,
             "hrvConfidence": 78,
+            "hrvStable": true,
             "pulseTrace": -0.5270000100135803,
             "breathingTrace": 0.3799999952316284,
             "pulseTraceSeries": [
@@ -3605,7 +3852,9 @@
               "hrv": {
                 "rmssd": 61.6,
                 "sdnn": 70.8,
-                "baevsky": 72
+                "baevsky": 72,
+                "confidence": 78,
+                "stable": true
               }
             },
             "breathing": {
@@ -3627,6 +3876,9 @@
               }
             },
             "eda": {
+              "proxyTrace": {
+                "value": 0.1899999976158142
+              },
               "phasicTrace": {
                 "value": 0.1899999976158142
               }
@@ -3657,6 +3909,7 @@
             "hrvSdnnMs": 71.2,
             "hrvBaevsky": 72,
             "hrvConfidence": 78,
+            "hrvStable": true,
             "pulseTrace": 0.19699999690055847,
             "breathingTrace": 1,
             "pulseTraceSeries": [
@@ -3688,7 +3941,9 @@
               "hrv": {
                 "rmssd": 61.9,
                 "sdnn": 71.2,
-                "baevsky": 72
+                "baevsky": 72,
+                "confidence": 78,
+                "stable": true
               }
             },
             "breathing": {
@@ -3710,6 +3965,9 @@
               }
             },
             "eda": {
+              "proxyTrace": {
+                "value": 0.1599999964237213
+              },
               "phasicTrace": {
                 "value": 0.1599999964237213
               }
@@ -3740,6 +3998,7 @@
             "hrvSdnnMs": 71.3,
             "hrvBaevsky": 72,
             "hrvConfidence": 78,
+            "hrvStable": true,
             "pulseTrace": 0.3319999873638153,
             "breathingTrace": 0.3779999911785126,
             "pulseTraceSeries": [
@@ -3771,7 +4030,9 @@
               "hrv": {
                 "rmssd": 62,
                 "sdnn": 71.3,
-                "baevsky": 72
+                "baevsky": 72,
+                "confidence": 78,
+                "stable": true
               }
             },
             "breathing": {
@@ -3793,6 +4054,9 @@
               }
             },
             "eda": {
+              "proxyTrace": {
+                "value": 0.18000000715255737
+              },
               "phasicTrace": {
                 "value": 0.18000000715255737
               }
@@ -3823,6 +4087,7 @@
             "hrvSdnnMs": 71.2,
             "hrvBaevsky": 72,
             "hrvConfidence": 78,
+            "hrvStable": true,
             "pulseTrace": -0.5410000085830688,
             "breathingTrace": -0.7059999704360962,
             "pulseTraceSeries": [
@@ -3854,7 +4119,9 @@
               "hrv": {
                 "rmssd": 61.9,
                 "sdnn": 71.2,
-                "baevsky": 72
+                "baevsky": 72,
+                "confidence": 78,
+                "stable": true
               }
             },
             "breathing": {
@@ -3876,6 +4143,9 @@
               }
             },
             "eda": {
+              "proxyTrace": {
+                "value": 0.23000000417232513
+              },
               "phasicTrace": {
                 "value": 0.23000000417232513
               }
@@ -3906,6 +4176,7 @@
             "hrvSdnnMs": 71,
             "hrvBaevsky": 72,
             "hrvConfidence": 78,
+            "hrvStable": true,
             "pulseTrace": 0.21699999272823334,
             "breathingTrace": -0.9139999747276306,
             "pulseTraceSeries": [
@@ -3937,7 +4208,9 @@
               "hrv": {
                 "rmssd": 61.7,
                 "sdnn": 71,
-                "baevsky": 72
+                "baevsky": 72,
+                "confidence": 78,
+                "stable": true
               }
             },
             "breathing": {
@@ -3959,6 +4232,9 @@
               }
             },
             "eda": {
+              "proxyTrace": {
+                "value": 0.23999999463558197
+              },
               "phasicTrace": {
                 "value": 0.23999999463558197
               }
@@ -3989,6 +4265,7 @@
             "hrvSdnnMs": 70.4,
             "hrvBaevsky": 72,
             "hrvConfidence": 78,
+            "hrvStable": true,
             "pulseTrace": 0.3269999921321869,
             "breathingTrace": 0.11400000005960464,
             "pulseTraceSeries": [
@@ -4020,7 +4297,9 @@
               "hrv": {
                 "rmssd": 61.2,
                 "sdnn": 70.4,
-                "baevsky": 72
+                "baevsky": 72,
+                "confidence": 78,
+                "stable": true
               }
             },
             "breathing": {
@@ -4042,6 +4321,9 @@
               }
             },
             "eda": {
+              "proxyTrace": {
+                "value": 0.20000000298023224
+              },
               "phasicTrace": {
                 "value": 0.20000000298023224
               }
@@ -4072,6 +4354,7 @@
             "hrvSdnnMs": 69.7,
             "hrvBaevsky": 72,
             "hrvConfidence": 78,
+            "hrvStable": true,
             "pulseTrace": -0.5550000071525574,
             "breathingTrace": 0.9950000047683716,
             "pulseTraceSeries": [
@@ -4103,7 +4386,9 @@
               "hrv": {
                 "rmssd": 60.6,
                 "sdnn": 69.7,
-                "baevsky": 72
+                "baevsky": 72,
+                "confidence": 78,
+                "stable": true
               }
             },
             "breathing": {
@@ -4125,6 +4410,9 @@
               }
             },
             "eda": {
+              "proxyTrace": {
+                "value": 0.17000000178813934
+              },
               "phasicTrace": {
                 "value": 0.17000000178813934
               }
@@ -4155,6 +4443,7 @@
             "hrvSdnnMs": 68.9,
             "hrvBaevsky": 72,
             "hrvConfidence": 78,
+            "hrvStable": true,
             "pulseTrace": 0.23600000143051147,
             "breathingTrace": 0.22200000286102295,
             "pulseTraceSeries": [
@@ -4186,7 +4475,9 @@
               "hrv": {
                 "rmssd": 59.9,
                 "sdnn": 68.9,
-                "baevsky": 72
+                "baevsky": 72,
+                "confidence": 78,
+                "stable": true
               }
             },
             "breathing": {
@@ -4208,6 +4499,9 @@
               }
             },
             "eda": {
+              "proxyTrace": {
+                "value": 0.18000000715255737
+              },
               "phasicTrace": {
                 "value": 0.18000000715255737
               }
@@ -4238,6 +4532,7 @@
             "hrvSdnnMs": 68,
             "hrvBaevsky": 72,
             "hrvConfidence": 78,
+            "hrvStable": true,
             "pulseTrace": 0.3230000138282776,
             "breathingTrace": -0.9700000286102295,
             "pulseTraceSeries": [
@@ -4269,7 +4564,9 @@
               "hrv": {
                 "rmssd": 59.1,
                 "sdnn": 68,
-                "baevsky": 72
+                "baevsky": 72,
+                "confidence": 78,
+                "stable": true
               }
             },
             "breathing": {
@@ -4291,6 +4588,9 @@
               }
             },
             "eda": {
+              "proxyTrace": {
+                "value": 0.23000000417232513
+              },
               "phasicTrace": {
                 "value": 0.23000000417232513
               }
@@ -4321,6 +4621,7 @@
             "hrvSdnnMs": 66.9,
             "hrvBaevsky": 72,
             "hrvConfidence": 78,
+            "hrvStable": true,
             "pulseTrace": -0.5699999928474426,
             "breathingTrace": -0.17800000309944153,
             "pulseTraceSeries": [
@@ -4352,7 +4653,9 @@
               "hrv": {
                 "rmssd": 58.2,
                 "sdnn": 66.9,
-                "baevsky": 72
+                "baevsky": 72,
+                "confidence": 78,
+                "stable": true
               }
             },
             "breathing": {
@@ -4374,6 +4677,9 @@
               }
             },
             "eda": {
+              "proxyTrace": {
+                "value": 0.28999999165534973
+              },
               "phasicTrace": {
                 "value": 0.28999999165534973
               }
@@ -4404,6 +4710,7 @@
             "hrvSdnnMs": 66,
             "hrvBaevsky": 72,
             "hrvConfidence": 78,
+            "hrvStable": true,
             "pulseTrace": 0.2549999952316284,
             "breathingTrace": 0.9980000257492065,
             "pulseTraceSeries": [
@@ -4435,7 +4742,9 @@
               "hrv": {
                 "rmssd": 57.4,
                 "sdnn": 66,
-                "baevsky": 72
+                "baevsky": 72,
+                "confidence": 78,
+                "stable": true
               }
             },
             "breathing": {
@@ -4457,6 +4766,9 @@
               }
             },
             "eda": {
+              "proxyTrace": {
+                "value": 0.33000001311302185
+              },
               "phasicTrace": {
                 "value": 0.33000001311302185
               }
@@ -4480,20 +4792,21 @@
           "tick": 0,
           "stageNote": "Rising deadline & notification load",
           "protobufByteLength": 197,
-          "protobufBase64": "CikKFQ1mZppBEAEdAACqQiCA8NWRusKRAxIQDQAAAAAQARiA8NWRusKRAxoSChANmplZPxABGIDw1ZG6wpEDIh4KDQgBEAEYgPDVkbrCkQMSDQgAEAEYgPDVkbrCkQMqZAoVDQAAqkIQAR0AALJCIIDw1ZG6wpEDEhUNwcohPhABHQAAskIggPDVkbrCkQMaNAkAAAAAAABBQBEAAAAAABCGQBnNzMzMzIxDQCEAAAAAAIBiQCiA8NWRusKRAzUAAJxCOAE=",
+          "protobufBase64": "CikKFQ0AAJBBEAEdAACqQiCA8NWRusKRAxIQDQAAAAAQARiA8NWRusKRAxoSChANSOE6PxABGIDw1ZG6wpEDIh4KDQgBEAEYgPDVkbrCkQMSDQgAEAEYgPDVkbrCkQMqZAoVDQAAo0IQAR0AALJCIIDw1ZG6wpEDEhUNwcohPhABHQAAskIggPDVkbrCkQMaNAkAAAAAAABCQBEAAAAAAACHQBkzMzMzM7NEQCEAAAAAAEBhQCiA8NWRusKRAzUAAJxCOAE=",
           "sample": {
             "timestampMs": 1765900000000,
             "source": "smartspectra-protobuf:elevated_load",
-            "pulseBpm": 85,
+            "pulseBpm": 81.5,
             "pulseConfidence": 89,
             "pulseStable": true,
-            "breathingBpm": 19.299999237060547,
+            "breathingBpm": 18,
             "breathingConfidence": 85,
             "breathingStable": true,
-            "hrvRmssdMs": 34,
-            "hrvSdnnMs": 39.1,
-            "hrvBaevsky": 148,
+            "hrvRmssdMs": 36,
+            "hrvSdnnMs": 41.4,
+            "hrvBaevsky": 138,
             "hrvConfidence": 78,
+            "hrvStable": true,
             "pulseTrace": 0.15800000727176666,
             "breathingTrace": 0,
             "pulseTraceSeries": [
@@ -4502,7 +4815,7 @@
             "breathingTraceSeries": [
               0
             ],
-            "edaPhasic": 0.8500000238418579,
+            "edaPhasic": 0.7300000190734863,
             "blinkingDetected": true,
             "talkingDetected": false,
             "protobufByteLength": 197
@@ -4515,7 +4828,7 @@
             "timestampMs": 1765900000000,
             "cardio": {
               "pulseRate": {
-                "value": 85,
+                "value": 81.5,
                 "confidence": 89,
                 "stable": true
               },
@@ -4523,14 +4836,16 @@
                 "value": 0.15800000727176666
               },
               "hrv": {
-                "rmssd": 34,
-                "sdnn": 39.1,
-                "baevsky": 148
+                "rmssd": 36,
+                "sdnn": 41.4,
+                "baevsky": 138,
+                "confidence": 78,
+                "stable": true
               }
             },
             "breathing": {
               "rate": {
-                "value": 19.299999237060547,
+                "value": 18,
                 "confidence": 85,
                 "stable": true
               },
@@ -4547,8 +4862,11 @@
               }
             },
             "eda": {
+              "proxyTrace": {
+                "value": 0.7300000190734863
+              },
               "phasicTrace": {
-                "value": 0.8500000238418579
+                "value": 0.7300000190734863
               }
             },
             "protobufFieldGroups": [
@@ -4563,29 +4881,30 @@
           "tick": 1,
           "stageNote": "Rising deadline & notification load",
           "protobufByteLength": 197,
-          "protobufBase64": "CikKFQ2amZlBEAEdAACsQiDA9JKSusKRAxIQDQIrZz8QARjA9JKSusKRAxoSChAN16NwPxABGMD0kpK6wpEDIh4KDQgAEAEYwPSSkrrCkQMSDQgAEAEYwPSSkrrCkQMqZAoVDZqZrEIQAR0AALRCIMD0kpK6wpEDEhUNsp2vPhABHQAAtEIgwPSSkrrCkQMaNAmamZmZmVlBQBEAAAAAALiFQBkzMzMzM/NDQCEAAAAAAIBiQCjA9JKSusKRAzUAAJxCOAE=",
+          "protobufBase64": "CikKFQ0AAJBBEAEdAACsQiDA9JKSusKRAxIQDUa2cz8QARjA9JKSusKRAxoSChANzcxMPxABGMD0kpK6wpEDIh4KDQgAEAEYwPSSkrrCkQMSDQgAEAEYwPSSkrrCkQMqZAoVDZqZpEIQAR0AALRCIMD0kpK6wpEDEhUNsp2vPhABHQAAtEIgwPSSkrrCkQMaNAkzMzMzMzNCQBEAAAAAAMiGQBkzMzMzM/NEQCEAAAAAAEBhQCjA9JKSusKRAzUAAJxCOAE=",
           "sample": {
             "timestampMs": 1765900001000,
             "source": "smartspectra-protobuf:elevated_load",
-            "pulseBpm": 86.30000305175781,
+            "pulseBpm": 82.30000305175781,
             "pulseConfidence": 90,
             "pulseStable": true,
-            "breathingBpm": 19.200000762939453,
+            "breathingBpm": 18,
             "breathingConfidence": 86,
             "breathingStable": true,
-            "hrvRmssdMs": 34.7,
-            "hrvSdnnMs": 39.9,
-            "hrvBaevsky": 148,
+            "hrvRmssdMs": 36.4,
+            "hrvSdnnMs": 41.9,
+            "hrvBaevsky": 138,
             "hrvConfidence": 78,
+            "hrvStable": true,
             "pulseTrace": 0.34299999475479126,
-            "breathingTrace": 0.902999997138977,
+            "breathingTrace": 0.9520000219345093,
             "pulseTraceSeries": [
               0.34299999475479126
             ],
             "breathingTraceSeries": [
-              0.902999997138977
+              0.9520000219345093
             ],
-            "edaPhasic": 0.9399999976158142,
+            "edaPhasic": 0.800000011920929,
             "blinkingDetected": false,
             "talkingDetected": false,
             "protobufByteLength": 197
@@ -4598,7 +4917,7 @@
             "timestampMs": 1765900001000,
             "cardio": {
               "pulseRate": {
-                "value": 86.30000305175781,
+                "value": 82.30000305175781,
                 "confidence": 90,
                 "stable": true
               },
@@ -4606,19 +4925,21 @@
                 "value": 0.34299999475479126
               },
               "hrv": {
-                "rmssd": 34.7,
-                "sdnn": 39.9,
-                "baevsky": 148
+                "rmssd": 36.4,
+                "sdnn": 41.9,
+                "baevsky": 138,
+                "confidence": 78,
+                "stable": true
               }
             },
             "breathing": {
               "rate": {
-                "value": 19.200000762939453,
+                "value": 18,
                 "confidence": 86,
                 "stable": true
               },
               "upperTrace": {
-                "value": 0.902999997138977
+                "value": 0.9520000219345093
               }
             },
             "face": {
@@ -4630,8 +4951,11 @@
               }
             },
             "eda": {
+              "proxyTrace": {
+                "value": 0.800000011920929
+              },
               "phasicTrace": {
-                "value": 0.9399999976158142
+                "value": 0.800000011920929
               }
             },
             "protobufFieldGroups": [
@@ -4646,29 +4970,30 @@
           "tick": 2,
           "stageNote": "Rising deadline & notification load",
           "protobufByteLength": 197,
-          "protobufBase64": "CikKFQ0AAJhBEAEdAACuQiCA+c+SusKRAxIQDQAAQL8QARiA+c+SusKRAxoSChANpHB9PxABGID5z5K6wpEDIh4KDQgAEAEYgPnPkrrCkQMSDQgAEAEYgPnPkrrCkQMqZAoVDWZmrkIQAR0AALZCIID5z5K6wpEDEhUNbxIDvxABHQAAtkIggPnPkrrCkQMaNAlmZmZmZqZBQBEAAAAAAICFQBnNzMzMzExEQCEAAAAAAIBiQCiA+c+SusKRAzUAAJxCOAE=",
+          "protobufBase64": "CikKFQ0zM49BEAEdAACuQiCA+c+SusKRAxIQDU5iEL8QARiA+c+SusKRAxoSChAN4XpUPxABGID5z5K6wpEDIh4KDQgAEAEYgPnPkrrCkQMSDQgAEAEYgPnPkrrCkQMqZAoVDc3MpUIQAR0AALZCIID5z5K6wpEDEhUNbxIDvxABHQAAtkIggPnPkrrCkQMaNAkzMzMzM3NCQBEAAAAAAKCGQBkzMzMzMzNFQCEAAAAAAEBhQCiA+c+SusKRAzUAAJxCOAE=",
           "sample": {
             "timestampMs": 1765900002000,
             "source": "smartspectra-protobuf:elevated_load",
-            "pulseBpm": 87.19999694824219,
+            "pulseBpm": 82.9000015258789,
             "pulseConfidence": 91,
             "pulseStable": true,
-            "breathingBpm": 19,
+            "breathingBpm": 17.899999618530273,
             "breathingConfidence": 87,
             "breathingStable": true,
-            "hrvRmssdMs": 35.3,
-            "hrvSdnnMs": 40.6,
-            "hrvBaevsky": 148,
+            "hrvRmssdMs": 36.9,
+            "hrvSdnnMs": 42.4,
+            "hrvBaevsky": 138,
             "hrvConfidence": 78,
+            "hrvStable": true,
             "pulseTrace": -0.5120000243186951,
-            "breathingTrace": -0.75,
+            "breathingTrace": -0.5640000104904175,
             "pulseTraceSeries": [
               -0.5120000243186951
             ],
             "breathingTraceSeries": [
-              -0.75
+              -0.5640000104904175
             ],
-            "edaPhasic": 0.9900000095367432,
+            "edaPhasic": 0.8299999833106995,
             "blinkingDetected": false,
             "talkingDetected": false,
             "protobufByteLength": 197
@@ -4681,7 +5006,7 @@
             "timestampMs": 1765900002000,
             "cardio": {
               "pulseRate": {
-                "value": 87.19999694824219,
+                "value": 82.9000015258789,
                 "confidence": 91,
                 "stable": true
               },
@@ -4689,19 +5014,21 @@
                 "value": -0.5120000243186951
               },
               "hrv": {
-                "rmssd": 35.3,
-                "sdnn": 40.6,
-                "baevsky": 148
+                "rmssd": 36.9,
+                "sdnn": 42.4,
+                "baevsky": 138,
+                "confidence": 78,
+                "stable": true
               }
             },
             "breathing": {
               "rate": {
-                "value": 19,
+                "value": 17.899999618530273,
                 "confidence": 87,
                 "stable": true
               },
               "upperTrace": {
-                "value": -0.75
+                "value": -0.5640000104904175
               }
             },
             "face": {
@@ -4713,8 +5040,11 @@
               }
             },
             "eda": {
+              "proxyTrace": {
+                "value": 0.8299999833106995
+              },
               "phasicTrace": {
-                "value": 0.9900000095367432
+                "value": 0.8299999833106995
               }
             },
             "protobufFieldGroups": [
@@ -4729,29 +5059,30 @@
           "tick": 3,
           "stageNote": "Rising deadline & notification load",
           "protobufByteLength": 197,
-          "protobufBase64": "CikKFQ1mZpZBEAEdAACwQiDA/YyTusKRAxIQDUoMwr4QARjA/YyTusKRAxoSChANj8J1PxABGMD9jJO6wpEDIh4KDQgBEAEYwP2Mk7rCkQMSDQgAEAEYwP2Mk7rCkQMqZAoVDQAAr0IQAR0AALhCIMD9jJO6wpEDEhUNokU2PhABHQAAuEIgwP2Mk7rCkQMaNAlmZmZmZuZBQBEAAAAAAHCFQBmamZmZmZlEQCEAAAAAAIBiQCjA/YyTusKRAzUAAJxCOAE=",
+          "protobufBase64": "CikKFQ2amY1BEAEdAACwQiDA/YyTusKRAxIQDUw3Kb8QARjA/YyTusKRAxoSChANKVxPPxABGMD9jJO6wpEDIh4KDQgBEAEYwP2Mk7rCkQMSDQgAEAEYwP2Mk7rCkQMqZAoVDTMzpkIQAR0AALhCIMD9jJO6wpEDEhUNokU2PhABHQAAuEIgwP2Mk7rCkQMaNAmamZmZmZlCQBEAAAAAAJCGQBlmZmZmZmZFQCEAAAAAAEBhQCjA/YyTusKRAzUAAJxCOAE=",
           "sample": {
             "timestampMs": 1765900003000,
             "source": "smartspectra-protobuf:elevated_load",
-            "pulseBpm": 87.5,
+            "pulseBpm": 83.0999984741211,
             "pulseConfidence": 92,
             "pulseStable": true,
-            "breathingBpm": 18.799999237060547,
+            "breathingBpm": 17.700000762939453,
             "breathingConfidence": 88,
             "breathingStable": true,
-            "hrvRmssdMs": 35.8,
-            "hrvSdnnMs": 41.2,
-            "hrvBaevsky": 148,
+            "hrvRmssdMs": 37.2,
+            "hrvSdnnMs": 42.8,
+            "hrvBaevsky": 138,
             "hrvConfidence": 78,
+            "hrvStable": true,
             "pulseTrace": 0.17800000309944153,
-            "breathingTrace": -0.3790000081062317,
+            "breathingTrace": -0.6610000133514404,
             "pulseTraceSeries": [
               0.17800000309944153
             ],
             "breathingTraceSeries": [
-              -0.3790000081062317
+              -0.6610000133514404
             ],
-            "edaPhasic": 0.9599999785423279,
+            "edaPhasic": 0.8100000023841858,
             "blinkingDetected": true,
             "talkingDetected": false,
             "protobufByteLength": 197
@@ -4764,7 +5095,7 @@
             "timestampMs": 1765900003000,
             "cardio": {
               "pulseRate": {
-                "value": 87.5,
+                "value": 83.0999984741211,
                 "confidence": 92,
                 "stable": true
               },
@@ -4772,19 +5103,21 @@
                 "value": 0.17800000309944153
               },
               "hrv": {
-                "rmssd": 35.8,
-                "sdnn": 41.2,
-                "baevsky": 148
+                "rmssd": 37.2,
+                "sdnn": 42.8,
+                "baevsky": 138,
+                "confidence": 78,
+                "stable": true
               }
             },
             "breathing": {
               "rate": {
-                "value": 18.799999237060547,
+                "value": 17.700000762939453,
                 "confidence": 88,
                 "stable": true
               },
               "upperTrace": {
-                "value": -0.3790000081062317
+                "value": -0.6610000133514404
               }
             },
             "face": {
@@ -4796,8 +5129,11 @@
               }
             },
             "eda": {
+              "proxyTrace": {
+                "value": 0.8100000023841858
+              },
               "phasicTrace": {
-                "value": 0.9599999785423279
+                "value": 0.8100000023841858
               }
             },
             "protobufFieldGroups": [
@@ -4812,29 +5148,30 @@
           "tick": 4,
           "stageNote": "Rising deadline & notification load",
           "protobufByteLength": 197,
-          "protobufBase64": "CikKFQ0zM5NBEAEdAACqQiCAgsqTusKRAxIQDS2yfT8QARiAgsqTusKRAxoSChANCtdjPxABGICCypO6wpEDIh4KDQgAEAEYgILKk7rCkQMSDQgAEAEYgILKk7rCkQMqZAoVDQAArkIQAR0AALJCIICCypO6wpEDEhUNRIusPhABHQAAskIggILKk7rCkQMaNAlmZmZmZiZCQBEAAAAAAJCFQBmamZmZmdlEQCEAAAAAAIBiQCiAgsqTusKRAzUAAJxCOAE=",
+          "protobufBase64": "CikKFQ0AAIxBEAEdAACqQiCAgsqTusKRAxIQDcl2Xj8QARiAgsqTusKRAxoSChANAABAPxABGICCypO6wpEDIh4KDQgAEAEYgILKk7rCkQMSDQgAEAEYgILKk7rCkQMqZAoVDZqZpUIQAR0AALJCIICCypO6wpEDEhUNRIusPhABHQAAskIggILKk7rCkQMaNAkAAAAAAMBCQBEAAAAAAKiGQBnNzMzMzIxFQCEAAAAAAEBhQCiAgsqTusKRAzUAAJxCOAE=",
           "sample": {
             "timestampMs": 1765900004000,
             "source": "smartspectra-protobuf:elevated_load",
-            "pulseBpm": 87,
+            "pulseBpm": 82.80000305175781,
             "pulseConfidence": 89,
             "pulseStable": true,
-            "breathingBpm": 18.399999618530273,
+            "breathingBpm": 17.5,
             "breathingConfidence": 85,
             "breathingStable": true,
-            "hrvRmssdMs": 36.3,
-            "hrvSdnnMs": 41.7,
-            "hrvBaevsky": 148,
+            "hrvRmssdMs": 37.5,
+            "hrvSdnnMs": 43.1,
+            "hrvBaevsky": 138,
             "hrvConfidence": 78,
+            "hrvStable": true,
             "pulseTrace": 0.3370000123977661,
-            "breathingTrace": 0.9909999966621399,
+            "breathingTrace": 0.8690000176429749,
             "pulseTraceSeries": [
               0.3370000123977661
             ],
             "breathingTraceSeries": [
-              0.9909999966621399
+              0.8690000176429749
             ],
-            "edaPhasic": 0.8899999856948853,
+            "edaPhasic": 0.75,
             "blinkingDetected": false,
             "talkingDetected": false,
             "protobufByteLength": 197
@@ -4847,7 +5184,7 @@
             "timestampMs": 1765900004000,
             "cardio": {
               "pulseRate": {
-                "value": 87,
+                "value": 82.80000305175781,
                 "confidence": 89,
                 "stable": true
               },
@@ -4855,19 +5192,21 @@
                 "value": 0.3370000123977661
               },
               "hrv": {
-                "rmssd": 36.3,
-                "sdnn": 41.7,
-                "baevsky": 148
+                "rmssd": 37.5,
+                "sdnn": 43.1,
+                "baevsky": 138,
+                "confidence": 78,
+                "stable": true
               }
             },
             "breathing": {
               "rate": {
-                "value": 18.399999618530273,
+                "value": 17.5,
                 "confidence": 85,
                 "stable": true
               },
               "upperTrace": {
-                "value": 0.9909999966621399
+                "value": 0.8690000176429749
               }
             },
             "face": {
@@ -4879,8 +5218,11 @@
               }
             },
             "eda": {
+              "proxyTrace": {
+                "value": 0.75
+              },
               "phasicTrace": {
-                "value": 0.8899999856948853
+                "value": 0.75
               }
             },
             "protobufFieldGroups": [
@@ -4895,29 +5237,30 @@
           "tick": 5,
           "stageNote": "Rising deadline & notification load",
           "protobufByteLength": 197,
-          "protobufBase64": "CikKFQ3NzJBBEAEdAACsQiDAhoeUusKRAxIQDX9qPL0QARjAhoeUusKRAxoSChANhetRPxABGMCGh5S6wpEDIh4KDQgAEAEYwIaHlLrCkQMSDQgAEAEYwIaHlLrCkQMqZAoVDQAArEIQAR0AALRCIMCGh5S6wpEDEhUNeekGvxABHQAAtEIgwIaHlLrCkQMaNAmamZmZmVlCQBEAAAAAANCFQBmamZmZmRlFQCEAAAAAAIBiQCjAhoeUusKRAzUAAJxCOAE=",
+          "protobufBase64": "CikKFQ1mZopBEAEdAACsQiDAhoeUusKRAxIQDdejsD4QARjAhoeUusKRAxoSChAN16MwPxABGMCGh5S6wpEDIh4KDQgAEAEYwIaHlLrCkQMSDQgAEAEYwIaHlLrCkQMqZAoVDTMzpEIQAR0AALRCIMCGh5S6wpEDEhUNeekGvxABHQAAtEIgwIaHlLrCkQMaNAlmZmZmZuZCQBEAAAAAANiGQBkAAAAAAMBFQCEAAAAAAEBhQCjAhoeUusKRAzUAAJxCOAE=",
           "sample": {
             "timestampMs": 1765900005000,
             "source": "smartspectra-protobuf:elevated_load",
-            "pulseBpm": 86,
+            "pulseBpm": 82.0999984741211,
             "pulseConfidence": 90,
             "pulseStable": true,
-            "breathingBpm": 18.100000381469727,
+            "breathingBpm": 17.299999237060547,
             "breathingConfidence": 86,
             "breathingStable": true,
-            "hrvRmssdMs": 36.7,
-            "hrvSdnnMs": 42.2,
-            "hrvBaevsky": 148,
+            "hrvRmssdMs": 37.8,
+            "hrvSdnnMs": 43.5,
+            "hrvBaevsky": 138,
             "hrvConfidence": 78,
+            "hrvStable": true,
             "pulseTrace": -0.5270000100135803,
-            "breathingTrace": -0.04600000008940697,
+            "breathingTrace": 0.3449999988079071,
             "pulseTraceSeries": [
               -0.5270000100135803
             ],
             "breathingTraceSeries": [
-              -0.04600000008940697
+              0.3449999988079071
             ],
-            "edaPhasic": 0.8199999928474426,
+            "edaPhasic": 0.6899999976158142,
             "blinkingDetected": false,
             "talkingDetected": false,
             "protobufByteLength": 197
@@ -4930,7 +5273,7 @@
             "timestampMs": 1765900005000,
             "cardio": {
               "pulseRate": {
-                "value": 86,
+                "value": 82.0999984741211,
                 "confidence": 90,
                 "stable": true
               },
@@ -4938,19 +5281,21 @@
                 "value": -0.5270000100135803
               },
               "hrv": {
-                "rmssd": 36.7,
-                "sdnn": 42.2,
-                "baevsky": 148
+                "rmssd": 37.8,
+                "sdnn": 43.5,
+                "baevsky": 138,
+                "confidence": 78,
+                "stable": true
               }
             },
             "breathing": {
               "rate": {
-                "value": 18.100000381469727,
+                "value": 17.299999237060547,
                 "confidence": 86,
                 "stable": true
               },
               "upperTrace": {
-                "value": -0.04600000008940697
+                "value": 0.3449999988079071
               }
             },
             "face": {
@@ -4962,8 +5307,11 @@
               }
             },
             "eda": {
+              "proxyTrace": {
+                "value": 0.6899999976158142
+              },
               "phasicTrace": {
-                "value": 0.8199999928474426
+                "value": 0.6899999976158142
               }
             },
             "protobufFieldGroups": [
@@ -4978,29 +5326,30 @@
           "tick": 6,
           "stageNote": "Rising deadline & notification load",
           "protobufByteLength": 197,
-          "protobufBase64": "CikKFQ1mZo5BEAEdAACuQiCAi8SUusKRAxIQDeOle78QARiAi8SUusKRAxoSChANcT1KPxABGICLxJS6wpEDIh4KDQgBEAEYgIvElLrCkQMSDQgAEAEYgIvElLrCkQMqZAoVDTMzqUIQAR0AALZCIICLxJS6wpEDEhUNXrpJPhABHQAAtkIggIvElLrCkQMaNAkzMzMzM3NCQBEAAAAAACiGQBkzMzMzMzNFQCEAAAAAAIBiQCiAi8SUusKRAzUAAJxCOAE=",
+          "protobufBase64": "CikKFQ2amYlBEAEdAACuQiCAi8SUusKRAxIQDTVeer8QARiAi8SUusKRAxoSChANH4UrPxABGICLxJS6wpEDIh4KDQgBEAEYgIvElLrCkQMSDQgAEAEYgIvElLrCkQMqZAoVDWZmokIQAR0AALZCIICLxJS6wpEDEhUNXrpJPhABHQAAtkIggIvElLrCkQMaNAkzMzMzM/NCQBEAAAAAABiHQBnNzMzMzMxFQCEAAAAAAEBhQCiAi8SUusKRAzUAAJxCOAE=",
           "sample": {
             "timestampMs": 1765900006000,
             "source": "smartspectra-protobuf:elevated_load",
-            "pulseBpm": 84.5999984741211,
+            "pulseBpm": 81.19999694824219,
             "pulseConfidence": 91,
             "pulseStable": true,
-            "breathingBpm": 17.799999237060547,
+            "breathingBpm": 17.200000762939453,
             "breathingConfidence": 87,
             "breathingStable": true,
-            "hrvRmssdMs": 36.9,
-            "hrvSdnnMs": 42.4,
-            "hrvBaevsky": 148,
+            "hrvRmssdMs": 37.9,
+            "hrvSdnnMs": 43.6,
+            "hrvBaevsky": 138,
             "hrvConfidence": 78,
+            "hrvStable": true,
             "pulseTrace": 0.19699999690055847,
-            "breathingTrace": -0.9829999804496765,
+            "breathingTrace": -0.9779999852180481,
             "pulseTraceSeries": [
               0.19699999690055847
             ],
             "breathingTraceSeries": [
-              -0.9829999804496765
+              -0.9779999852180481
             ],
-            "edaPhasic": 0.7900000214576721,
+            "edaPhasic": 0.6700000166893005,
             "blinkingDetected": true,
             "talkingDetected": false,
             "protobufByteLength": 197
@@ -5013,7 +5362,7 @@
             "timestampMs": 1765900006000,
             "cardio": {
               "pulseRate": {
-                "value": 84.5999984741211,
+                "value": 81.19999694824219,
                 "confidence": 91,
                 "stable": true
               },
@@ -5021,19 +5370,21 @@
                 "value": 0.19699999690055847
               },
               "hrv": {
-                "rmssd": 36.9,
-                "sdnn": 42.4,
-                "baevsky": 148
+                "rmssd": 37.9,
+                "sdnn": 43.6,
+                "baevsky": 138,
+                "confidence": 78,
+                "stable": true
               }
             },
             "breathing": {
               "rate": {
-                "value": 17.799999237060547,
+                "value": 17.200000762939453,
                 "confidence": 87,
                 "stable": true
               },
               "upperTrace": {
-                "value": -0.9829999804496765
+                "value": -0.9779999852180481
               }
             },
             "face": {
@@ -5045,8 +5396,11 @@
               }
             },
             "eda": {
+              "proxyTrace": {
+                "value": 0.6700000166893005
+              },
               "phasicTrace": {
-                "value": 0.7900000214576721
+                "value": 0.6700000166893005
               }
             },
             "protobufFieldGroups": [
@@ -5061,29 +5415,30 @@
           "tick": 7,
           "stageNote": "Rising deadline & notification load",
           "protobufByteLength": 197,
-          "protobufBase64": "CikKFQ3NzIxBEAEdAACwQiDAj4GVusKRAxIQDR1apD4QARjAj4GVusKRAxoSChANcT1KPxABGMCPgZW6wpEDIh4KDQgAEAEYwI+BlbrCkQMSDQgAEAEYwI+BlbrCkQMqZAoVDc3MpkIQAR0AALhCIMCPgZW6wpEDEhUN5/upPhABHQAAuEIgwI+BlbrCkQMaNAkAAAAAAIBCQBEAAAAAAHiGQBkAAAAAAEBFQCEAAAAAAIBiQCjAj4GVusKRAzUAAJxCOAE=",
+          "protobufBase64": "CikKFQ0AAIhBEAEdAACwQiDAj4GVusKRAxIQDd9Pjb0QARjAj4GVusKRAxoSChAN16MwPxABGMCPgZW6wpEDIh4KDQgAEAEYwI+BlbrCkQMSDQgAEAEYwI+BlbrCkQMqZAoVDQAAoUIQAR0AALhCIMCPgZW6wpEDEhUN5/upPhABHQAAuEIgwI+BlbrCkQMaNAkAAAAAAABDQBEAAAAAAEiHQBmamZmZmdlFQCEAAAAAAEBhQCjAj4GVusKRAzUAAJxCOAE=",
           "sample": {
             "timestampMs": 1765900007000,
             "source": "smartspectra-protobuf:elevated_load",
-            "pulseBpm": 83.4000015258789,
+            "pulseBpm": 80.5,
             "pulseConfidence": 92,
             "pulseStable": true,
-            "breathingBpm": 17.600000381469727,
+            "breathingBpm": 17,
             "breathingConfidence": 88,
             "breathingStable": true,
-            "hrvRmssdMs": 37,
-            "hrvSdnnMs": 42.5,
-            "hrvBaevsky": 148,
+            "hrvRmssdMs": 38,
+            "hrvSdnnMs": 43.7,
+            "hrvBaevsky": 138,
             "hrvConfidence": 78,
+            "hrvStable": true,
             "pulseTrace": 0.3319999873638153,
-            "breathingTrace": 0.32100000977516174,
+            "breathingTrace": -0.0689999982714653,
             "pulseTraceSeries": [
               0.3319999873638153
             ],
             "breathingTraceSeries": [
-              0.32100000977516174
+              -0.0689999982714653
             ],
-            "edaPhasic": 0.7900000214576721,
+            "edaPhasic": 0.6899999976158142,
             "blinkingDetected": false,
             "talkingDetected": false,
             "protobufByteLength": 197
@@ -5096,7 +5451,7 @@
             "timestampMs": 1765900007000,
             "cardio": {
               "pulseRate": {
-                "value": 83.4000015258789,
+                "value": 80.5,
                 "confidence": 92,
                 "stable": true
               },
@@ -5104,19 +5459,21 @@
                 "value": 0.3319999873638153
               },
               "hrv": {
-                "rmssd": 37,
-                "sdnn": 42.5,
-                "baevsky": 148
+                "rmssd": 38,
+                "sdnn": 43.7,
+                "baevsky": 138,
+                "confidence": 78,
+                "stable": true
               }
             },
             "breathing": {
               "rate": {
-                "value": 17.600000381469727,
+                "value": 17,
                 "confidence": 88,
                 "stable": true
               },
               "upperTrace": {
-                "value": 0.32100000977516174
+                "value": -0.0689999982714653
               }
             },
             "face": {
@@ -5128,8 +5485,11 @@
               }
             },
             "eda": {
+              "proxyTrace": {
+                "value": 0.6899999976158142
+              },
               "phasicTrace": {
-                "value": 0.7900000214576721
+                "value": 0.6899999976158142
               }
             },
             "protobufFieldGroups": [
@@ -5144,29 +5504,30 @@
           "tick": 8,
           "stageNote": "Rising deadline & notification load",
           "protobufByteLength": 197,
-          "protobufBase64": "CikKFQ0AAIxBEAEdAACqQiCAlL6VusKRAxIQDaRwXT8QARiAlL6VusKRAxoSChANKVxPPxABGICUvpW6wpEDIh4KDQgAEAEYgJS+lbrCkQMSDQgAEAEYgJS+lbrCkQMqZAoVDTMzpUIQAR0AALJCIICUvpW6wpEDEhUN+n4KvxABHQAAskIggJS+lbrCkQMaNAkzMzMzM3NCQBEAAAAAALCGQBkzMzMzMzNFQCEAAAAAAIBiQCiAlL6VusKRAzUAAJxCOAE=",
+          "protobufBase64": "CikKFQ0AAIhBEAEdAACqQiCAlL6VusKRAxIQDcl2fj8QARiAlL6VusKRAxoSChAN7FE4PxABGICUvpW6wpEDIh4KDQgAEAEYgJS+lbrCkQMSDQgAEAEYgJS+lbrCkQMqZAoVDQAAoEIQAR0AALJCIICUvpW6wpEDEhUN+n4KvxABHQAAskIggJS+lbrCkQMaNAkAAAAAAABDQBEAAAAAAHCHQBmamZmZmdlFQCEAAAAAAEBhQCiAlL6VusKRAzUAAJxCOAE=",
           "sample": {
             "timestampMs": 1765900008000,
             "source": "smartspectra-protobuf:elevated_load",
-            "pulseBpm": 82.5999984741211,
+            "pulseBpm": 80,
             "pulseConfidence": 89,
             "pulseStable": true,
-            "breathingBpm": 17.5,
+            "breathingBpm": 17,
             "breathingConfidence": 85,
             "breathingStable": true,
-            "hrvRmssdMs": 36.9,
-            "hrvSdnnMs": 42.4,
-            "hrvBaevsky": 148,
+            "hrvRmssdMs": 38,
+            "hrvSdnnMs": 43.7,
+            "hrvBaevsky": 138,
             "hrvConfidence": 78,
+            "hrvStable": true,
             "pulseTrace": -0.5410000085830688,
-            "breathingTrace": 0.8650000095367432,
+            "breathingTrace": 0.9940000176429749,
             "pulseTraceSeries": [
               -0.5410000085830688
             ],
             "breathingTraceSeries": [
-              0.8650000095367432
+              0.9940000176429749
             ],
-            "edaPhasic": 0.8100000023841858,
+            "edaPhasic": 0.7200000286102295,
             "blinkingDetected": false,
             "talkingDetected": false,
             "protobufByteLength": 197
@@ -5179,7 +5540,7 @@
             "timestampMs": 1765900008000,
             "cardio": {
               "pulseRate": {
-                "value": 82.5999984741211,
+                "value": 80,
                 "confidence": 89,
                 "stable": true
               },
@@ -5187,15 +5548,284 @@
                 "value": -0.5410000085830688
               },
               "hrv": {
-                "rmssd": 36.9,
-                "sdnn": 42.4,
-                "baevsky": 148
+                "rmssd": 38,
+                "sdnn": 43.7,
+                "baevsky": 138,
+                "confidence": 78,
+                "stable": true
               }
             },
             "breathing": {
               "rate": {
-                "value": 17.5,
+                "value": 17,
                 "confidence": 85,
+                "stable": true
+              },
+              "upperTrace": {
+                "value": 0.9940000176429749
+              }
+            },
+            "face": {
+              "blinking": {
+                "detected": false
+              },
+              "talking": {
+                "detected": false
+              }
+            },
+            "eda": {
+              "proxyTrace": {
+                "value": 0.7200000286102295
+              },
+              "phasicTrace": {
+                "value": 0.7200000286102295
+              }
+            },
+            "protobufFieldGroups": [
+              "breathing",
+              "eda",
+              "face",
+              "cardio"
+            ]
+          }
+        },
+        {
+          "tick": 9,
+          "stageNote": "Rising deadline & notification load",
+          "protobufByteLength": 197,
+          "protobufBase64": "CikKFQ0AAIhBEAEdAACsQiDAmPuVusKRAxIQDef7qb4QARjAmPuVusKRAxoSChANSOE6PxABGMCY+5W6wpEDIh4KDQgBEAEYwJj7lbrCkQMSDQgAEAEYwJj7lbrCkQMqZAoVDc3Mn0IQAR0AALRCIMCY+5W6wpEDEhUNPzVePhABHQAAtEIgwJj7lbrCkQMaNAlmZmZmZuZCQBEAAAAAAHiHQBkAAAAAAMBFQCEAAAAAAEBhQCjAmPuVusKRAzUAAJxCOAE=",
+          "sample": {
+            "timestampMs": 1765900009000,
+            "source": "smartspectra-protobuf:elevated_load",
+            "pulseBpm": 79.9000015258789,
+            "pulseConfidence": 90,
+            "pulseStable": true,
+            "breathingBpm": 17,
+            "breathingConfidence": 86,
+            "breathingStable": true,
+            "hrvRmssdMs": 37.8,
+            "hrvSdnnMs": 43.5,
+            "hrvBaevsky": 138,
+            "hrvConfidence": 78,
+            "hrvStable": true,
+            "pulseTrace": 0.21699999272823334,
+            "breathingTrace": -0.3319999873638153,
+            "pulseTraceSeries": [
+              0.21699999272823334
+            ],
+            "breathingTraceSeries": [
+              -0.3319999873638153
+            ],
+            "edaPhasic": 0.7300000190734863,
+            "blinkingDetected": true,
+            "talkingDetected": false,
+            "protobufByteLength": 197
+          },
+          "decodedPacket": {
+            "schema": "presage.smartspectra.Metrics",
+            "sdkVersion": "3.5.0",
+            "source": "smartspectra-protobuf:elevated_load",
+            "byteLength": 197,
+            "timestampMs": 1765900009000,
+            "cardio": {
+              "pulseRate": {
+                "value": 79.9000015258789,
+                "confidence": 90,
+                "stable": true
+              },
+              "arterialPressureTrace": {
+                "value": 0.21699999272823334
+              },
+              "hrv": {
+                "rmssd": 37.8,
+                "sdnn": 43.5,
+                "baevsky": 138,
+                "confidence": 78,
+                "stable": true
+              }
+            },
+            "breathing": {
+              "rate": {
+                "value": 17,
+                "confidence": 86,
+                "stable": true
+              },
+              "upperTrace": {
+                "value": -0.3319999873638153
+              }
+            },
+            "face": {
+              "blinking": {
+                "detected": true
+              },
+              "talking": {
+                "detected": false
+              }
+            },
+            "eda": {
+              "proxyTrace": {
+                "value": 0.7300000190734863
+              },
+              "phasicTrace": {
+                "value": 0.7300000190734863
+              }
+            },
+            "protobufFieldGroups": [
+              "breathing",
+              "eda",
+              "face",
+              "cardio"
+            ]
+          }
+        },
+        {
+          "tick": 10,
+          "stageNote": "Rising deadline & notification load",
+          "protobufByteLength": 197,
+          "protobufBase64": "CikKFQ3NzIhBEAEdAACuQiCAnbiWusKRAxIQDajGS78QARiAnbiWusKRAxoSChANj8I1PxABGICduJa6wpEDIh4KDQgAEAEYgJ24lrrCkQMSDQgAEAEYgJ24lrrCkQMqZAoVDc3MoEIQAR0AALZCIICduJa6wpEDEhUNi2ynPhABHQAAtkIggJ24lrrCkQMaNAnNzMzMzMxCQBEAAAAAAFCHQBmamZmZmZlFQCEAAAAAAEBhQCiAnbiWusKRAzUAAJxCOAE=",
+          "sample": {
+            "timestampMs": 1765900010000,
+            "source": "smartspectra-protobuf:elevated_load",
+            "pulseBpm": 80.4000015258789,
+            "pulseConfidence": 91,
+            "pulseStable": true,
+            "breathingBpm": 17.100000381469727,
+            "breathingConfidence": 87,
+            "breathingStable": true,
+            "hrvRmssdMs": 37.6,
+            "hrvSdnnMs": 43.2,
+            "hrvBaevsky": 138,
+            "hrvConfidence": 78,
+            "hrvStable": true,
+            "pulseTrace": 0.3269999921321869,
+            "breathingTrace": -0.7960000038146973,
+            "pulseTraceSeries": [
+              0.3269999921321869
+            ],
+            "breathingTraceSeries": [
+              -0.7960000038146973
+            ],
+            "edaPhasic": 0.7099999785423279,
+            "blinkingDetected": false,
+            "talkingDetected": false,
+            "protobufByteLength": 197
+          },
+          "decodedPacket": {
+            "schema": "presage.smartspectra.Metrics",
+            "sdkVersion": "3.5.0",
+            "source": "smartspectra-protobuf:elevated_load",
+            "byteLength": 197,
+            "timestampMs": 1765900010000,
+            "cardio": {
+              "pulseRate": {
+                "value": 80.4000015258789,
+                "confidence": 91,
+                "stable": true
+              },
+              "arterialPressureTrace": {
+                "value": 0.3269999921321869
+              },
+              "hrv": {
+                "rmssd": 37.6,
+                "sdnn": 43.2,
+                "baevsky": 138,
+                "confidence": 78,
+                "stable": true
+              }
+            },
+            "breathing": {
+              "rate": {
+                "value": 17.100000381469727,
+                "confidence": 87,
+                "stable": true
+              },
+              "upperTrace": {
+                "value": -0.7960000038146973
+              }
+            },
+            "face": {
+              "blinking": {
+                "detected": false
+              },
+              "talking": {
+                "detected": false
+              }
+            },
+            "eda": {
+              "proxyTrace": {
+                "value": 0.7099999785423279
+              },
+              "phasicTrace": {
+                "value": 0.7099999785423279
+              }
+            },
+            "protobufFieldGroups": [
+              "breathing",
+              "eda",
+              "face",
+              "cardio"
+            ]
+          }
+        },
+        {
+          "tick": 11,
+          "stageNote": "Rising deadline & notification load",
+          "protobufByteLength": 197,
+          "protobufBase64": "CikKFQ1mZopBEAEdAACwQiDAofWWusKRAxIQDaRwXT8QARjAofWWusKRAxoSChAN16MwPxABGMCh9Za6wpEDIh4KDQgAEAEYwKH1lrrCkQMSDQgAEAEYwKH1lrrCkQMqZAoVDTMzokIQAR0AALhCIMCh9Za6wpEDEhUNexQOvxABHQAAuEIgwKH1lrrCkQMaNAlmZmZmZqZCQBEAAAAAACCHQBkzMzMzM3NFQCEAAAAAAEBhQCjAofWWusKRAzUAAJxCOAE=",
+          "sample": {
+            "timestampMs": 1765900011000,
+            "source": "smartspectra-protobuf:elevated_load",
+            "pulseBpm": 81.0999984741211,
+            "pulseConfidence": 92,
+            "pulseStable": true,
+            "breathingBpm": 17.299999237060547,
+            "breathingConfidence": 88,
+            "breathingStable": true,
+            "hrvRmssdMs": 37.3,
+            "hrvSdnnMs": 42.9,
+            "hrvBaevsky": 138,
+            "hrvConfidence": 78,
+            "hrvStable": true,
+            "pulseTrace": -0.5550000071525574,
+            "breathingTrace": 0.8650000095367432,
+            "pulseTraceSeries": [
+              -0.5550000071525574
+            ],
+            "breathingTraceSeries": [
+              0.8650000095367432
+            ],
+            "edaPhasic": 0.6899999976158142,
+            "blinkingDetected": false,
+            "talkingDetected": false,
+            "protobufByteLength": 197
+          },
+          "decodedPacket": {
+            "schema": "presage.smartspectra.Metrics",
+            "sdkVersion": "3.5.0",
+            "source": "smartspectra-protobuf:elevated_load",
+            "byteLength": 197,
+            "timestampMs": 1765900011000,
+            "cardio": {
+              "pulseRate": {
+                "value": 81.0999984741211,
+                "confidence": 92,
+                "stable": true
+              },
+              "arterialPressureTrace": {
+                "value": -0.5550000071525574
+              },
+              "hrv": {
+                "rmssd": 37.3,
+                "sdnn": 42.9,
+                "baevsky": 138,
+                "confidence": 78,
+                "stable": true
+              }
+            },
+            "breathing": {
+              "rate": {
+                "value": 17.299999237060547,
+                "confidence": 88,
                 "stable": true
               },
               "upperTrace": {
@@ -5211,257 +5841,11 @@
               }
             },
             "eda": {
+              "proxyTrace": {
+                "value": 0.6899999976158142
+              },
               "phasicTrace": {
-                "value": 0.8100000023841858
-              }
-            },
-            "protobufFieldGroups": [
-              "breathing",
-              "eda",
-              "face",
-              "cardio"
-            ]
-          }
-        },
-        {
-          "tick": 9,
-          "stageNote": "Rising deadline & notification load",
-          "protobufByteLength": 197,
-          "protobufBase64": "CikKFQ0AAIxBEAEdAACsQiDAmPuVusKRAxIQDZHtPL8QARjAmPuVusKRAxoSChANhetRPxABGMCY+5W6wpEDIh4KDQgBEAEYwJj7lbrCkQMSDQgAEAEYwJj7lbrCkQMqZAoVDTMzpUIQAR0AALRCIMCY+5W6wpEDEhUNPzVePhABHQAAtEIgwJj7lbrCkQMaNAlmZmZmZmZCQBEAAAAAALCGQBlmZmZmZiZFQCEAAAAAAIBiQCjAmPuVusKRAzUAAJxCOAE=",
-          "sample": {
-            "timestampMs": 1765900009000,
-            "source": "smartspectra-protobuf:elevated_load",
-            "pulseBpm": 82.5999984741211,
-            "pulseConfidence": 90,
-            "pulseStable": true,
-            "breathingBpm": 17.5,
-            "breathingConfidence": 86,
-            "breathingStable": true,
-            "hrvRmssdMs": 36.8,
-            "hrvSdnnMs": 42.3,
-            "hrvBaevsky": 148,
-            "hrvConfidence": 78,
-            "pulseTrace": 0.21699999272823334,
-            "breathingTrace": -0.7379999756813049,
-            "pulseTraceSeries": [
-              0.21699999272823334
-            ],
-            "breathingTraceSeries": [
-              -0.7379999756813049
-            ],
-            "edaPhasic": 0.8199999928474426,
-            "blinkingDetected": true,
-            "talkingDetected": false,
-            "protobufByteLength": 197
-          },
-          "decodedPacket": {
-            "schema": "presage.smartspectra.Metrics",
-            "sdkVersion": "3.5.0",
-            "source": "smartspectra-protobuf:elevated_load",
-            "byteLength": 197,
-            "timestampMs": 1765900009000,
-            "cardio": {
-              "pulseRate": {
-                "value": 82.5999984741211,
-                "confidence": 90,
-                "stable": true
-              },
-              "arterialPressureTrace": {
-                "value": 0.21699999272823334
-              },
-              "hrv": {
-                "rmssd": 36.8,
-                "sdnn": 42.3,
-                "baevsky": 148
-              }
-            },
-            "breathing": {
-              "rate": {
-                "value": 17.5,
-                "confidence": 86,
-                "stable": true
-              },
-              "upperTrace": {
-                "value": -0.7379999756813049
-              }
-            },
-            "face": {
-              "blinking": {
-                "detected": true
-              },
-              "talking": {
-                "detected": false
-              }
-            },
-            "eda": {
-              "phasicTrace": {
-                "value": 0.8199999928474426
-              }
-            },
-            "protobufFieldGroups": [
-              "breathing",
-              "eda",
-              "face",
-              "cardio"
-            ]
-          }
-        },
-        {
-          "tick": 10,
-          "stageNote": "Rising deadline & notification load",
-          "protobufByteLength": 197,
-          "protobufBase64": "CikKFQ2amY1BEAEdAACuQiCAnbiWusKRAxIQDQaBlb4QARiAnbiWusKRAxoSChANKVxPPxABGICduJa6wpEDIh4KDQgAEAEYgJ24lrrCkQMSDQgAEAEYgJ24lrrCkQMqZAoVDWZmpkIQAR0AALZCIICduJa6wpEDEhUNi2ynPhABHQAAtkIggJ24lrrCkQMaNAkzMzMzMzNCQBEAAAAAAIiGQBkzMzMzM/NEQCEAAAAAAIBiQCiAnbiWusKRAzUAAJxCOAE=",
-          "sample": {
-            "timestampMs": 1765900010000,
-            "source": "smartspectra-protobuf:elevated_load",
-            "pulseBpm": 83.19999694824219,
-            "pulseConfidence": 91,
-            "pulseStable": true,
-            "breathingBpm": 17.700000762939453,
-            "breathingConfidence": 87,
-            "breathingStable": true,
-            "hrvRmssdMs": 36.4,
-            "hrvSdnnMs": 41.9,
-            "hrvBaevsky": 148,
-            "hrvConfidence": 78,
-            "pulseTrace": 0.3269999921321869,
-            "breathingTrace": -0.2919999957084656,
-            "pulseTraceSeries": [
-              0.3269999921321869
-            ],
-            "breathingTraceSeries": [
-              -0.2919999957084656
-            ],
-            "edaPhasic": 0.8100000023841858,
-            "blinkingDetected": false,
-            "talkingDetected": false,
-            "protobufByteLength": 197
-          },
-          "decodedPacket": {
-            "schema": "presage.smartspectra.Metrics",
-            "sdkVersion": "3.5.0",
-            "source": "smartspectra-protobuf:elevated_load",
-            "byteLength": 197,
-            "timestampMs": 1765900010000,
-            "cardio": {
-              "pulseRate": {
-                "value": 83.19999694824219,
-                "confidence": 91,
-                "stable": true
-              },
-              "arterialPressureTrace": {
-                "value": 0.3269999921321869
-              },
-              "hrv": {
-                "rmssd": 36.4,
-                "sdnn": 41.9,
-                "baevsky": 148
-              }
-            },
-            "breathing": {
-              "rate": {
-                "value": 17.700000762939453,
-                "confidence": 87,
-                "stable": true
-              },
-              "upperTrace": {
-                "value": -0.2919999957084656
-              }
-            },
-            "face": {
-              "blinking": {
-                "detected": false
-              },
-              "talking": {
-                "detected": false
-              }
-            },
-            "eda": {
-              "phasicTrace": {
-                "value": 0.8100000023841858
-              }
-            },
-            "protobufFieldGroups": [
-              "breathing",
-              "eda",
-              "face",
-              "cardio"
-            ]
-          }
-        },
-        {
-          "tick": 11,
-          "stageNote": "Rising deadline & notification load",
-          "protobufByteLength": 197,
-          "protobufBase64": "CikKFQ0AAJBBEAEdAACwQiDAofWWusKRAxIQDWq8dD8QARjAofWWusKRAxoSChANzcxMPxABGMCh9Za6wpEDIh4KDQgAEAEYwKH1lrrCkQMSDQgAEAEYwKH1lrrCkQMqZAoVDc3MqEIQAR0AALhCIMCh9Za6wpEDEhUNexQOvxABHQAAuEIgwKH1lrrCkQMaNAkAAAAAAABCQBEAAAAAADiGQBkzMzMzM7NEQCEAAAAAAIBiQCjAofWWusKRAzUAAJxCOAE=",
-          "sample": {
-            "timestampMs": 1765900011000,
-            "source": "smartspectra-protobuf:elevated_load",
-            "pulseBpm": 84.4000015258789,
-            "pulseConfidence": 92,
-            "pulseStable": true,
-            "breathingBpm": 18,
-            "breathingConfidence": 88,
-            "breathingStable": true,
-            "hrvRmssdMs": 36,
-            "hrvSdnnMs": 41.4,
-            "hrvBaevsky": 148,
-            "hrvConfidence": 78,
-            "pulseTrace": -0.5550000071525574,
-            "breathingTrace": 0.9559999704360962,
-            "pulseTraceSeries": [
-              -0.5550000071525574
-            ],
-            "breathingTraceSeries": [
-              0.9559999704360962
-            ],
-            "edaPhasic": 0.800000011920929,
-            "blinkingDetected": false,
-            "talkingDetected": false,
-            "protobufByteLength": 197
-          },
-          "decodedPacket": {
-            "schema": "presage.smartspectra.Metrics",
-            "sdkVersion": "3.5.0",
-            "source": "smartspectra-protobuf:elevated_load",
-            "byteLength": 197,
-            "timestampMs": 1765900011000,
-            "cardio": {
-              "pulseRate": {
-                "value": 84.4000015258789,
-                "confidence": 92,
-                "stable": true
-              },
-              "arterialPressureTrace": {
-                "value": -0.5550000071525574
-              },
-              "hrv": {
-                "rmssd": 36,
-                "sdnn": 41.4,
-                "baevsky": 148
-              }
-            },
-            "breathing": {
-              "rate": {
-                "value": 18,
-                "confidence": 88,
-                "stable": true
-              },
-              "upperTrace": {
-                "value": 0.9559999704360962
-              }
-            },
-            "face": {
-              "blinking": {
-                "detected": false
-              },
-              "talking": {
-                "detected": false
-              }
-            },
-            "eda": {
-              "phasicTrace": {
-                "value": 0.800000011920929
+                "value": 0.6899999976158142
               }
             },
             "protobufFieldGroups": [
@@ -5476,29 +5860,30 @@
           "tick": 12,
           "stageNote": "Rising deadline & notification load",
           "protobufByteLength": 197,
-          "protobufBase64": "CikKFQ1mZpJBEAEdAACqQiCAprKXusKRAxIQDdEiW78QARiAprKXusKRAxoSChANhetRPxABGICmspe6wpEDIh4KDQgBEAEYgKayl7rCkQMSDQgAEAEYgKayl7rCkQMqZAoVDZqZq0IQAR0AALJCIICmspe6wpEDEhUN/KlxPhABHQAAskIggKayl7rCkQMaNAkzMzMzM7NBQBEAAAAAANiFQBmamZmZmVlEQCEAAAAAAIBiQCiAprKXusKRAzUAAJxCOAE=",
+          "protobufBase64": "CikKFQ0AAIxBEAEdAACqQiCAprKXusKRAxIQDWiRbT0QARiAprKXusKRAxoSChANexQuPxABGICmspe6wpEDIh4KDQgBEAEYgKayl7rCkQMSDQgAEAEYgKayl7rCkQMqZAoVDQAApEIQAR0AALJCIICmspe6wpEDEhUN/KlxPhABHQAAskIggKayl7rCkQMaNAkAAAAAAIBCQBEAAAAAAOCGQBkAAAAAAEBFQCEAAAAAAEBhQCiAprKXusKRAzUAAJxCOAE=",
           "sample": {
             "timestampMs": 1765900012000,
             "source": "smartspectra-protobuf:elevated_load",
-            "pulseBpm": 85.80000305175781,
+            "pulseBpm": 82,
             "pulseConfidence": 89,
             "pulseStable": true,
-            "breathingBpm": 18.299999237060547,
+            "breathingBpm": 17.5,
             "breathingConfidence": 85,
             "breathingStable": true,
-            "hrvRmssdMs": 35.4,
-            "hrvSdnnMs": 40.7,
-            "hrvBaevsky": 148,
+            "hrvRmssdMs": 37,
+            "hrvSdnnMs": 42.5,
+            "hrvBaevsky": 138,
             "hrvConfidence": 78,
+            "hrvStable": true,
             "pulseTrace": 0.23600000143051147,
-            "breathingTrace": -0.8560000061988831,
+            "breathingTrace": 0.057999998331069946,
             "pulseTraceSeries": [
               0.23600000143051147
             ],
             "breathingTraceSeries": [
-              -0.8560000061988831
+              0.057999998331069946
             ],
-            "edaPhasic": 0.8199999928474426,
+            "edaPhasic": 0.6800000071525574,
             "blinkingDetected": true,
             "talkingDetected": false,
             "protobufByteLength": 197
@@ -5511,7 +5896,7 @@
             "timestampMs": 1765900012000,
             "cardio": {
               "pulseRate": {
-                "value": 85.80000305175781,
+                "value": 82,
                 "confidence": 89,
                 "stable": true
               },
@@ -5519,19 +5904,21 @@
                 "value": 0.23600000143051147
               },
               "hrv": {
-                "rmssd": 35.4,
-                "sdnn": 40.7,
-                "baevsky": 148
+                "rmssd": 37,
+                "sdnn": 42.5,
+                "baevsky": 138,
+                "confidence": 78,
+                "stable": true
               }
             },
             "breathing": {
               "rate": {
-                "value": 18.299999237060547,
+                "value": 17.5,
                 "confidence": 85,
                 "stable": true
               },
               "upperTrace": {
-                "value": -0.8560000061988831
+                "value": 0.057999998331069946
               }
             },
             "face": {
@@ -5543,8 +5930,11 @@
               }
             },
             "eda": {
+              "proxyTrace": {
+                "value": 0.6800000071525574
+              },
               "phasicTrace": {
-                "value": 0.8199999928474426
+                "value": 0.6800000071525574
               }
             },
             "protobufFieldGroups": [
@@ -5559,29 +5949,30 @@
           "tick": 13,
           "stageNote": "Rising deadline & notification load",
           "protobufByteLength": 197,
-          "protobufBase64": "CikKFQ2amZVBEAEdAACsQiDAqu+XusKRAxIQDScxiD4QARjAqu+XusKRAxoSChANUrhePxABGMCq75e6wpEDIh4KDQgAEAEYwKrvl7rCkQMSDQgAEAEYwKrvl7rCkQMqZAoVDc3MrUIQAR0AALRCIMCq75e6wpEDEhUNQmClPhABHQAAtEIgwKrvl7rCkQMaNAlmZmZmZmZBQBEAAAAAAJCFQBkAAAAAAABEQCEAAAAAAIBiQCjAqu+XusKRAzUAAJxCOAE=",
+          "protobufBase64": "CikKFQ3NzIxBEAEdAACsQiDAqu+XusKRAxIQDcuhZb8QARjAqu+XusKRAxoSChAN7FE4PxABGMCq75e6wpEDIh4KDQgAEAEYwKrvl7rCkQMSDQgAEAEYwKrvl7rCkQMqZAoVDWZmpUIQAR0AALRCIMCq75e6wpEDEhUNQmClPhABHQAAtEIgwKrvl7rCkQMaNAnNzMzMzExCQBEAAAAAALCGQBnNzMzMzAxFQCEAAAAAAEBhQCjAqu+XusKRAzUAAJxCOAE=",
           "sample": {
             "timestampMs": 1765900013000,
             "source": "smartspectra-protobuf:elevated_load",
-            "pulseBpm": 86.9000015258789,
+            "pulseBpm": 82.69999694824219,
             "pulseConfidence": 90,
             "pulseStable": true,
-            "breathingBpm": 18.700000762939453,
+            "breathingBpm": 17.600000381469727,
             "breathingConfidence": 86,
             "breathingStable": true,
-            "hrvRmssdMs": 34.8,
-            "hrvSdnnMs": 40,
-            "hrvBaevsky": 148,
+            "hrvRmssdMs": 36.6,
+            "hrvSdnnMs": 42.1,
+            "hrvBaevsky": 138,
             "hrvConfidence": 78,
+            "hrvStable": true,
             "pulseTrace": 0.3230000138282776,
-            "breathingTrace": 0.26600000262260437,
+            "breathingTrace": -0.8970000147819519,
             "pulseTraceSeries": [
               0.3230000138282776
             ],
             "breathingTraceSeries": [
-              0.26600000262260437
+              -0.8970000147819519
             ],
-            "edaPhasic": 0.8700000047683716,
+            "edaPhasic": 0.7200000286102295,
             "blinkingDetected": false,
             "talkingDetected": false,
             "protobufByteLength": 197
@@ -5594,7 +5985,7 @@
             "timestampMs": 1765900013000,
             "cardio": {
               "pulseRate": {
-                "value": 86.9000015258789,
+                "value": 82.69999694824219,
                 "confidence": 90,
                 "stable": true
               },
@@ -5602,19 +5993,21 @@
                 "value": 0.3230000138282776
               },
               "hrv": {
-                "rmssd": 34.8,
-                "sdnn": 40,
-                "baevsky": 148
+                "rmssd": 36.6,
+                "sdnn": 42.1,
+                "baevsky": 138,
+                "confidence": 78,
+                "stable": true
               }
             },
             "breathing": {
               "rate": {
-                "value": 18.700000762939453,
+                "value": 17.600000381469727,
                 "confidence": 86,
                 "stable": true
               },
               "upperTrace": {
-                "value": 0.26600000262260437
+                "value": -0.8970000147819519
               }
             },
             "face": {
@@ -5626,8 +6019,11 @@
               }
             },
             "eda": {
+              "proxyTrace": {
+                "value": 0.7200000286102295
+              },
               "phasicTrace": {
-                "value": 0.8700000047683716
+                "value": 0.7200000286102295
               }
             },
             "protobufFieldGroups": [
@@ -5642,29 +6038,30 @@
           "tick": 14,
           "stageNote": "Rising deadline & notification load",
           "protobufByteLength": 197,
-          "protobufBase64": "CikKFQ0AAJhBEAEdAACuQiCAr6yYusKRAxIQDbBy6D4QARiAr6yYusKRAxoSChAN16NwPxABGICvrJi6wpEDIh4KDQgAEAEYgK+smLrCkQMSDQgAEAEYgK+smLrCkQMqZAoVDQAAr0IQAR0AALZCIICvrJi6wpEDEhUNhesRvxABHQAAtkIggK+smLrCkQMaNAmamZmZmRlBQBEAAAAAAHCFQBlmZmZmZqZDQCEAAAAAAIBiQCiAr6yYusKRAzUAAJxCOAE=",
+          "protobufBase64": "CikKFQ1mZo5BEAEdAACuQiCAr6yYusKRAxIQDfT9VD8QARiAr6yYusKRAxoSChANFK5HPxABGICvrJi6wpEDIh4KDQgAEAEYgK+smLrCkQMSDQgAEAEYgK+smLrCkQMqZAoVDTMzpkIQAR0AALZCIICvrJi6wpEDEhUNhesRvxABHQAAtkIggK+smLrCkQMaNAnNzMzMzAxCQBEAAAAAAJCGQBkAAAAAAMBEQCEAAAAAAEBhQCiAr6yYusKRAzUAAJxCOAE=",
           "sample": {
             "timestampMs": 1765900014000,
             "source": "smartspectra-protobuf:elevated_load",
-            "pulseBpm": 87.5,
+            "pulseBpm": 83.0999984741211,
             "pulseConfidence": 91,
             "pulseStable": true,
-            "breathingBpm": 19,
+            "breathingBpm": 17.799999237060547,
             "breathingConfidence": 87,
             "breathingStable": true,
-            "hrvRmssdMs": 34.2,
-            "hrvSdnnMs": 39.3,
-            "hrvBaevsky": 148,
+            "hrvRmssdMs": 36.1,
+            "hrvSdnnMs": 41.5,
+            "hrvBaevsky": 138,
             "hrvConfidence": 78,
+            "hrvStable": true,
             "pulseTrace": -0.5699999928474426,
-            "breathingTrace": 0.45399999618530273,
+            "breathingTrace": 0.8320000171661377,
             "pulseTraceSeries": [
               -0.5699999928474426
             ],
             "breathingTraceSeries": [
-              0.45399999618530273
+              0.8320000171661377
             ],
-            "edaPhasic": 0.9399999976158142,
+            "edaPhasic": 0.7799999713897705,
             "blinkingDetected": false,
             "talkingDetected": false,
             "protobufByteLength": 197
@@ -5677,7 +6074,7 @@
             "timestampMs": 1765900014000,
             "cardio": {
               "pulseRate": {
-                "value": 87.5,
+                "value": 83.0999984741211,
                 "confidence": 91,
                 "stable": true
               },
@@ -5685,19 +6082,21 @@
                 "value": -0.5699999928474426
               },
               "hrv": {
-                "rmssd": 34.2,
-                "sdnn": 39.3,
-                "baevsky": 148
+                "rmssd": 36.1,
+                "sdnn": 41.5,
+                "baevsky": 138,
+                "confidence": 78,
+                "stable": true
               }
             },
             "breathing": {
               "rate": {
-                "value": 19,
+                "value": 17.799999237060547,
                 "confidence": 87,
                 "stable": true
               },
               "upperTrace": {
-                "value": 0.45399999618530273
+                "value": 0.8320000171661377
               }
             },
             "face": {
@@ -5709,8 +6108,11 @@
               }
             },
             "eda": {
+              "proxyTrace": {
+                "value": 0.7799999713897705
+              },
               "phasicTrace": {
-                "value": 0.9399999976158142
+                "value": 0.7799999713897705
               }
             },
             "protobufFieldGroups": [
@@ -5725,29 +6127,30 @@
           "tick": 15,
           "stageNote": "Rising deadline & notification load",
           "protobufByteLength": 197,
-          "protobufBase64": "CikKFQ2amZlBEAEdAACwQiDAs+mYusKRAxIQDX0/db8QARjAs+mYusKRAxoSChANSOF6PxABGMCz6Zi6wpEDIh4KDQgBEAEYwLPpmLrCkQMSDQgAEAEYwLPpmLrCkQMqZAoVDZqZrkIQAR0AALhCIMCz6Zi6wpEDEhUNXI+CPhABHQAAuEIgwLPpmLrCkQMaNAkAAAAAAMBAQBEAAAAAAHiFQBkAAAAAAEBDQCEAAAAAAIBiQCjAs+mYusKRAzUAAJxCOAE=",
+          "protobufBase64": "CikKFQ0zM49BEAEdAACwQiDAs+mYusKRAxIQDYPAyj0QARjAs+mYusKRAxoSChAN4XpUPxABGMCz6Zi6wpEDIh4KDQgBEAEYwLPpmLrCkQMSDQgAEAEYwLPpmLrCkQMqZAoVDQAApkIQAR0AALhCIMCz6Zi6wpEDEhUNXI+CPhABHQAAuEIgwLPpmLrCkQMaNAmamZmZmdlBQBEAAAAAAJiGQBnNzMzMzIxEQCEAAAAAAEBhQCjAs+mYusKRAzUAAJxCOAE=",
           "sample": {
             "timestampMs": 1765900015000,
             "source": "smartspectra-protobuf:elevated_load",
-            "pulseBpm": 87.30000305175781,
+            "pulseBpm": 83,
             "pulseConfidence": 92,
             "pulseStable": true,
-            "breathingBpm": 19.200000762939453,
+            "breathingBpm": 17.899999618530273,
             "breathingConfidence": 88,
             "breathingStable": true,
-            "hrvRmssdMs": 33.5,
-            "hrvSdnnMs": 38.5,
-            "hrvBaevsky": 148,
+            "hrvRmssdMs": 35.7,
+            "hrvSdnnMs": 41.1,
+            "hrvBaevsky": 138,
             "hrvConfidence": 78,
+            "hrvStable": true,
             "pulseTrace": 0.2549999952316284,
-            "breathingTrace": -0.9580000042915344,
+            "breathingTrace": 0.0989999994635582,
             "pulseTraceSeries": [
               0.2549999952316284
             ],
             "breathingTraceSeries": [
-              -0.9580000042915344
+              0.0989999994635582
             ],
-            "edaPhasic": 0.9800000190734863,
+            "edaPhasic": 0.8299999833106995,
             "blinkingDetected": true,
             "talkingDetected": false,
             "protobufByteLength": 197
@@ -5760,7 +6163,7 @@
             "timestampMs": 1765900015000,
             "cardio": {
               "pulseRate": {
-                "value": 87.30000305175781,
+                "value": 83,
                 "confidence": 92,
                 "stable": true
               },
@@ -5768,19 +6171,21 @@
                 "value": 0.2549999952316284
               },
               "hrv": {
-                "rmssd": 33.5,
-                "sdnn": 38.5,
-                "baevsky": 148
+                "rmssd": 35.7,
+                "sdnn": 41.1,
+                "baevsky": 138,
+                "confidence": 78,
+                "stable": true
               }
             },
             "breathing": {
               "rate": {
-                "value": 19.200000762939453,
+                "value": 17.899999618530273,
                 "confidence": 88,
                 "stable": true
               },
               "upperTrace": {
-                "value": -0.9580000042915344
+                "value": 0.0989999994635582
               }
             },
             "face": {
@@ -5792,8 +6197,11 @@
               }
             },
             "eda": {
+              "proxyTrace": {
+                "value": 0.8299999833106995
+              },
               "phasicTrace": {
-                "value": 0.9800000190734863
+                "value": 0.8299999833106995
               }
             },
             "protobufFieldGroups": [
@@ -5829,6 +6237,7 @@
             "hrvSdnnMs": 24.1,
             "hrvBaevsky": 245,
             "hrvConfidence": 78,
+            "hrvStable": true,
             "pulseTrace": 0.15800000727176666,
             "breathingTrace": 0,
             "pulseTraceSeries": [
@@ -5860,7 +6269,9 @@
               "hrv": {
                 "rmssd": 21,
                 "sdnn": 24.1,
-                "baevsky": 245
+                "baevsky": 245,
+                "confidence": 78,
+                "stable": true
               }
             },
             "breathing": {
@@ -5882,6 +6293,9 @@
               }
             },
             "eda": {
+              "proxyTrace": {
+                "value": 1.409999966621399
+              },
               "phasicTrace": {
                 "value": 1.409999966621399
               }
@@ -5912,6 +6326,7 @@
             "hrvSdnnMs": 24.7,
             "hrvBaevsky": 245,
             "hrvConfidence": 78,
+            "hrvStable": true,
             "pulseTrace": 0.34299999475479126,
             "breathingTrace": 0.6050000190734863,
             "pulseTraceSeries": [
@@ -5943,7 +6358,9 @@
               "hrv": {
                 "rmssd": 21.5,
                 "sdnn": 24.7,
-                "baevsky": 245
+                "baevsky": 245,
+                "confidence": 78,
+                "stable": true
               }
             },
             "breathing": {
@@ -5965,6 +6382,9 @@
               }
             },
             "eda": {
+              "proxyTrace": {
+                "value": 1.5199999809265137
+              },
               "phasicTrace": {
                 "value": 1.5199999809265137
               }
@@ -5995,6 +6415,7 @@
             "hrvSdnnMs": 25.3,
             "hrvBaevsky": 245,
             "hrvConfidence": 78,
+            "hrvStable": true,
             "pulseTrace": -0.5120000243186951,
             "breathingTrace": -0.9779999852180481,
             "pulseTraceSeries": [
@@ -6026,7 +6447,9 @@
               "hrv": {
                 "rmssd": 22,
                 "sdnn": 25.3,
-                "baevsky": 245
+                "baevsky": 245,
+                "confidence": 78,
+                "stable": true
               }
             },
             "breathing": {
@@ -6048,6 +6471,9 @@
               }
             },
             "eda": {
+              "proxyTrace": {
+                "value": 1.5700000524520874
+              },
               "phasicTrace": {
                 "value": 1.5700000524520874
               }
@@ -6078,6 +6504,7 @@
             "hrvSdnnMs": 25.9,
             "hrvBaevsky": 245,
             "hrvConfidence": 78,
+            "hrvStable": true,
             "pulseTrace": 0.17800000309944153,
             "breathingTrace": 0.8220000267028809,
             "pulseTraceSeries": [
@@ -6109,7 +6536,9 @@
               "hrv": {
                 "rmssd": 22.5,
                 "sdnn": 25.9,
-                "baevsky": 245
+                "baevsky": 245,
+                "confidence": 78,
+                "stable": true
               }
             },
             "breathing": {
@@ -6131,6 +6560,9 @@
               }
             },
             "eda": {
+              "proxyTrace": {
+                "value": 1.5399999618530273
+              },
               "phasicTrace": {
                 "value": 1.5399999618530273
               }
@@ -6161,6 +6593,7 @@
             "hrvSdnnMs": 26.2,
             "hrvBaevsky": 245,
             "hrvConfidence": 78,
+            "hrvStable": true,
             "pulseTrace": 0.3370000123977661,
             "breathingTrace": -0.039000000804662704,
             "pulseTraceSeries": [
@@ -6192,7 +6625,9 @@
               "hrv": {
                 "rmssd": 22.8,
                 "sdnn": 26.2,
-                "baevsky": 245
+                "baevsky": 245,
+                "confidence": 78,
+                "stable": true
               }
             },
             "breathing": {
@@ -6214,6 +6649,9 @@
               }
             },
             "eda": {
+              "proxyTrace": {
+                "value": 1.4700000286102295
+              },
               "phasicTrace": {
                 "value": 1.4700000286102295
               }
@@ -6244,6 +6682,7 @@
             "hrvSdnnMs": 26.4,
             "hrvBaevsky": 245,
             "hrvConfidence": 78,
+            "hrvStable": true,
             "pulseTrace": -0.5270000100135803,
             "breathingTrace": -0.8230000138282776,
             "pulseTraceSeries": [
@@ -6275,7 +6714,9 @@
               "hrv": {
                 "rmssd": 23,
                 "sdnn": 26.4,
-                "baevsky": 245
+                "baevsky": 245,
+                "confidence": 78,
+                "stable": true
               }
             },
             "breathing": {
@@ -6297,6 +6738,9 @@
               }
             },
             "eda": {
+              "proxyTrace": {
+                "value": 1.399999976158142
+              },
               "phasicTrace": {
                 "value": 1.399999976158142
               }
@@ -6327,6 +6771,7 @@
             "hrvSdnnMs": 26.4,
             "hrvBaevsky": 245,
             "hrvConfidence": 78,
+            "hrvStable": true,
             "pulseTrace": 0.19699999690055847,
             "breathingTrace": 0.9139999747276306,
             "pulseTraceSeries": [
@@ -6358,7 +6803,9 @@
               "hrv": {
                 "rmssd": 23,
                 "sdnn": 26.4,
-                "baevsky": 245
+                "baevsky": 245,
+                "confidence": 78,
+                "stable": true
               }
             },
             "breathing": {
@@ -6380,6 +6827,9 @@
               }
             },
             "eda": {
+              "proxyTrace": {
+                "value": 1.350000023841858
+              },
               "phasicTrace": {
                 "value": 1.350000023841858
               }
@@ -6410,6 +6860,7 @@
             "hrvSdnnMs": 26.3,
             "hrvBaevsky": 245,
             "hrvConfidence": 78,
+            "hrvStable": true,
             "pulseTrace": 0.3319999873638153,
             "breathingTrace": -0.19900000095367432,
             "pulseTraceSeries": [
@@ -6441,7 +6892,9 @@
               "hrv": {
                 "rmssd": 22.9,
                 "sdnn": 26.3,
-                "baevsky": 245
+                "baevsky": 245,
+                "confidence": 78,
+                "stable": true
               }
             },
             "breathing": {
@@ -6463,6 +6916,9 @@
               }
             },
             "eda": {
+              "proxyTrace": {
+                "value": 1.350000023841858
+              },
               "phasicTrace": {
                 "value": 1.350000023841858
               }
@@ -6493,6 +6949,7 @@
             "hrvSdnnMs": 26,
             "hrvBaevsky": 245,
             "hrvConfidence": 78,
+            "hrvStable": true,
             "pulseTrace": -0.5410000085830688,
             "breathingTrace": -0.5690000057220459,
             "pulseTraceSeries": [
@@ -6524,7 +6981,9 @@
               "hrv": {
                 "rmssd": 22.6,
                 "sdnn": 26,
-                "baevsky": 245
+                "baevsky": 245,
+                "confidence": 78,
+                "stable": true
               }
             },
             "breathing": {
@@ -6546,6 +7005,9 @@
               }
             },
             "eda": {
+              "proxyTrace": {
+                "value": 1.3600000143051147
+              },
               "phasicTrace": {
                 "value": 1.3600000143051147
               }
@@ -6576,6 +7038,7 @@
             "hrvSdnnMs": 25.5,
             "hrvBaevsky": 245,
             "hrvConfidence": 78,
+            "hrvStable": true,
             "pulseTrace": 0.21699999272823334,
             "breathingTrace": 0.9359999895095825,
             "pulseTraceSeries": [
@@ -6607,7 +7070,9 @@
               "hrv": {
                 "rmssd": 22.2,
                 "sdnn": 25.5,
-                "baevsky": 245
+                "baevsky": 245,
+                "confidence": 78,
+                "stable": true
               }
             },
             "breathing": {
@@ -6629,6 +7094,9 @@
               }
             },
             "eda": {
+              "proxyTrace": {
+                "value": 1.3700000047683716
+              },
               "phasicTrace": {
                 "value": 1.3700000047683716
               }
@@ -6659,6 +7127,7 @@
             "hrvSdnnMs": 25.1,
             "hrvBaevsky": 245,
             "hrvConfidence": 78,
+            "hrvStable": true,
             "pulseTrace": 0.3269999921321869,
             "breathingTrace": -0.9990000128746033,
             "pulseTraceSeries": [
@@ -6690,7 +7159,9 @@
               "hrv": {
                 "rmssd": 21.8,
                 "sdnn": 25.1,
-                "baevsky": 245
+                "baevsky": 245,
+                "confidence": 78,
+                "stable": true
               }
             },
             "breathing": {
@@ -6712,6 +7183,9 @@
               }
             },
             "eda": {
+              "proxyTrace": {
+                "value": 1.3600000143051147
+              },
               "phasicTrace": {
                 "value": 1.3600000143051147
               }
@@ -6742,6 +7216,7 @@
             "hrvSdnnMs": 24.4,
             "hrvBaevsky": 245,
             "hrvConfidence": 78,
+            "hrvStable": true,
             "pulseTrace": -0.5550000071525574,
             "breathingTrace": 0.9610000252723694,
             "pulseTraceSeries": [
@@ -6773,7 +7248,9 @@
               "hrv": {
                 "rmssd": 21.2,
                 "sdnn": 24.4,
-                "baevsky": 245
+                "baevsky": 245,
+                "confidence": 78,
+                "stable": true
               }
             },
             "breathing": {
@@ -6795,6 +7272,9 @@
               }
             },
             "eda": {
+              "proxyTrace": {
+                "value": 1.3600000143051147
+              },
               "phasicTrace": {
                 "value": 1.3600000143051147
               }
@@ -6825,6 +7305,7 @@
             "hrvSdnnMs": 23.8,
             "hrvBaevsky": 245,
             "hrvConfidence": 78,
+            "hrvStable": true,
             "pulseTrace": 0.23600000143051147,
             "breathingTrace": -0.8999999761581421,
             "pulseTraceSeries": [
@@ -6856,7 +7337,9 @@
               "hrv": {
                 "rmssd": 20.7,
                 "sdnn": 23.8,
-                "baevsky": 245
+                "baevsky": 245,
+                "confidence": 78,
+                "stable": true
               }
             },
             "breathing": {
@@ -6878,6 +7361,9 @@
               }
             },
             "eda": {
+              "proxyTrace": {
+                "value": 1.3899999856948853
+              },
               "phasicTrace": {
                 "value": 1.3899999856948853
               }
@@ -6908,6 +7394,7 @@
             "hrvSdnnMs": 23.2,
             "hrvBaevsky": 245,
             "hrvConfidence": 78,
+            "hrvStable": true,
             "pulseTrace": 0.3230000138282776,
             "breathingTrace": 0.7770000100135803,
             "pulseTraceSeries": [
@@ -6939,7 +7426,9 @@
               "hrv": {
                 "rmssd": 20.2,
                 "sdnn": 23.2,
-                "baevsky": 245
+                "baevsky": 245,
+                "confidence": 78,
+                "stable": true
               }
             },
             "breathing": {
@@ -6961,6 +7450,9 @@
               }
             },
             "eda": {
+              "proxyTrace": {
+                "value": 1.4500000476837158
+              },
               "phasicTrace": {
                 "value": 1.4500000476837158
               }
@@ -6991,6 +7483,7 @@
             "hrvSdnnMs": 22.7,
             "hrvBaevsky": 245,
             "hrvConfidence": 78,
+            "hrvStable": true,
             "pulseTrace": -0.5699999928474426,
             "breathingTrace": -0.4519999921321869,
             "pulseTraceSeries": [
@@ -7022,7 +7515,9 @@
               "hrv": {
                 "rmssd": 19.7,
                 "sdnn": 22.7,
-                "baevsky": 245
+                "baevsky": 245,
+                "confidence": 78,
+                "stable": true
               }
             },
             "breathing": {
@@ -7044,6 +7539,9 @@
               }
             },
             "eda": {
+              "proxyTrace": {
+                "value": 1.5199999809265137
+              },
               "phasicTrace": {
                 "value": 1.5199999809265137
               }
@@ -7074,6 +7572,7 @@
             "hrvSdnnMs": 22.2,
             "hrvBaevsky": 245,
             "hrvConfidence": 78,
+            "hrvStable": true,
             "pulseTrace": 0.2549999952316284,
             "breathingTrace": -0.2409999966621399,
             "pulseTraceSeries": [
@@ -7105,7 +7604,9 @@
               "hrv": {
                 "rmssd": 19.3,
                 "sdnn": 22.2,
-                "baevsky": 245
+                "baevsky": 245,
+                "confidence": 78,
+                "stable": true
               }
             },
             "breathing": {
@@ -7127,6 +7628,9 @@
               }
             },
             "eda": {
+              "proxyTrace": {
+                "value": 1.559999942779541
+              },
               "phasicTrace": {
                 "value": 1.559999942779541
               }
@@ -7148,7 +7652,7 @@
       "frames": [
         {
           "tick": 0,
-          "stageNote": "Sustained overload > 5 min — Break Sanctuary",
+          "stageNote": "Sustained high strain building toward Break Sanctuary",
           "protobufByteLength": 197,
           "protobufBase64": "CikKFQ0AAMhBEAEdAACqQiCA8NWRusKRAxIQDQAAAAAQARiA8NWRusKRAxoSChANZmbGPxABGIDw1ZG6wpEDIh4KDQgBEAEYgPDVkbrCkQMSDQgAEAEYgPDVkbrCkQMqZAoVDQAA0kIQAR0AALJCIIDw1ZG6wpEDEhUNwcohPhABHQAAskIggPDVkbrCkQMaNAkAAAAAAAAyQBEAAAAAANiBQBkzMzMzM7M0QCEAAAAAANBxQCiA8NWRusKRAzUAAJxCOAE=",
           "sample": {
@@ -7164,6 +7668,7 @@
             "hrvSdnnMs": 20.7,
             "hrvBaevsky": 285,
             "hrvConfidence": 78,
+            "hrvStable": true,
             "pulseTrace": 0.15800000727176666,
             "breathingTrace": 0,
             "pulseTraceSeries": [
@@ -7195,7 +7700,9 @@
               "hrv": {
                 "rmssd": 18,
                 "sdnn": 20.7,
-                "baevsky": 285
+                "baevsky": 285,
+                "confidence": 78,
+                "stable": true
               }
             },
             "breathing": {
@@ -7217,6 +7724,9 @@
               }
             },
             "eda": {
+              "proxyTrace": {
+                "value": 1.5499999523162842
+              },
               "phasicTrace": {
                 "value": 1.5499999523162842
               }
@@ -7231,7 +7741,7 @@
         },
         {
           "tick": 1,
-          "stageNote": "Sustained overload > 5 min — Break Sanctuary",
+          "stageNote": "Sustained high strain building toward Break Sanctuary",
           "protobufByteLength": 197,
           "protobufBase64": "CikKFQ0zM8dBEAEdAACsQiDA9JKSusKRAxIQDdNNAj8QARjA9JKSusKRAxoSChANMzPTPxABGMD0kpK6wpEDIh4KDQgAEAEYwPSSkrrCkQMSDQgAEAEYwPSSkrrCkQMqZAoVDZqZ1EIQAR0AALRCIMD0kpK6wpEDEhUNsp2vPhABHQAAtEIgwPSSkrrCkQMaNAkAAAAAAAAyQBEAAAAAAKCBQBkzMzMzM7M0QCEAAAAAANBxQCjA9JKSusKRAzUAAJxCOAE=",
           "sample": {
@@ -7247,6 +7757,7 @@
             "hrvSdnnMs": 20.7,
             "hrvBaevsky": 285,
             "hrvConfidence": 78,
+            "hrvStable": true,
             "pulseTrace": 0.34299999475479126,
             "breathingTrace": 0.5090000033378601,
             "pulseTraceSeries": [
@@ -7278,7 +7789,9 @@
               "hrv": {
                 "rmssd": 18,
                 "sdnn": 20.7,
-                "baevsky": 285
+                "baevsky": 285,
+                "confidence": 78,
+                "stable": true
               }
             },
             "breathing": {
@@ -7300,6 +7813,9 @@
               }
             },
             "eda": {
+              "proxyTrace": {
+                "value": 1.649999976158142
+              },
               "phasicTrace": {
                 "value": 1.649999976158142
               }
@@ -7314,7 +7830,7 @@
         },
         {
           "tick": 2,
-          "stageNote": "Sustained overload > 5 min — Break Sanctuary",
+          "stageNote": "Sustained high strain building toward Break Sanctuary",
           "protobufByteLength": 197,
           "protobufBase64": "CikKFQ3NzMRBEAEdAACuQiCA+c+SusKRAxIQDfCnZr8QARiA+c+SusKRAxoSChAN7FHYPxABGID5z5K6wpEDIh4KDQgAEAEYgPnPkrrCkQMSDQgAEAEYgPnPkrrCkQMqZAoVDTMz1kIQAR0AALZCIID5z5K6wpEDEhUNbxIDvxABHQAAtkIggPnPkrrCkQMaNAkAAAAAAAAyQBEAAAAAAICBQBkzMzMzM7M0QCEAAAAAANBxQCiA+c+SusKRAzUAAJxCOAE=",
           "sample": {
@@ -7330,6 +7846,7 @@
             "hrvSdnnMs": 20.7,
             "hrvBaevsky": 285,
             "hrvConfidence": 78,
+            "hrvStable": true,
             "pulseTrace": -0.5120000243186951,
             "breathingTrace": -0.9010000228881836,
             "pulseTraceSeries": [
@@ -7361,7 +7878,9 @@
               "hrv": {
                 "rmssd": 18,
                 "sdnn": 20.7,
-                "baevsky": 285
+                "baevsky": 285,
+                "confidence": 78,
+                "stable": true
               }
             },
             "breathing": {
@@ -7383,6 +7902,9 @@
               }
             },
             "eda": {
+              "proxyTrace": {
+                "value": 1.690000057220459
+              },
               "phasicTrace": {
                 "value": 1.690000057220459
               }
@@ -7397,7 +7919,7 @@
         },
         {
           "tick": 3,
-          "stageNote": "Sustained overload > 5 min — Break Sanctuary",
+          "stageNote": "Sustained high strain building toward Break Sanctuary",
           "protobufByteLength": 197,
           "protobufBase64": "CikKFQ2amcFBEAEdAACwQiDA/YyTusKRAxIQDf7UeD8QARjA/YyTusKRAxoSChAN4XrUPxABGMD9jJO6wpEDIh4KDQgAEAEYwP2Mk7rCkQMSDQgAEAEYwP2Mk7rCkQMqZAoVDc3M1kIQAR0AALhCIMD9jJO6wpEDEhUNokU2PhABHQAAuEIgwP2Mk7rCkQMaNAkAAAAAAAAyQBEAAAAAAHiBQBkzMzMzM7M0QCEAAAAAANBxQCjA/YyTusKRAzUAAJxCOAE=",
           "sample": {
@@ -7413,6 +7935,7 @@
             "hrvSdnnMs": 20.7,
             "hrvBaevsky": 285,
             "hrvConfidence": 78,
+            "hrvStable": true,
             "pulseTrace": 0.17800000309944153,
             "breathingTrace": 0.972000002861023,
             "pulseTraceSeries": [
@@ -7444,7 +7967,9 @@
               "hrv": {
                 "rmssd": 18,
                 "sdnn": 20.7,
-                "baevsky": 285
+                "baevsky": 285,
+                "confidence": 78,
+                "stable": true
               }
             },
             "breathing": {
@@ -7466,6 +7991,9 @@
               }
             },
             "eda": {
+              "proxyTrace": {
+                "value": 1.659999966621399
+              },
               "phasicTrace": {
                 "value": 1.659999966621399
               }
@@ -7480,7 +8008,7 @@
         },
         {
           "tick": 4,
-          "stageNote": "Sustained overload > 5 min — Break Sanctuary",
+          "stageNote": "Sustained high strain building toward Break Sanctuary",
           "protobufByteLength": 197,
           "protobufBase64": "CikKFQ1mZr5BEAEdAACqQiCAgsqTusKRAxIQDcuhBb8QARiAgsqTusKRAxoSChANzczMPxABGICCypO6wpEDIh4KDQgAEAEYgILKk7rCkQMSDQgAEAEYgILKk7rCkQMqZAoVDc3M1UIQAR0AALJCIICCypO6wpEDEhUNRIusPhABHQAAskIggILKk7rCkQMaNAkAAAAAAAAyQBEAAAAAAIiBQBkzMzMzM7M0QCEAAAAAANBxQCiAgsqTusKRAzUAAJxCOAE=",
           "sample": {
@@ -7496,6 +8024,7 @@
             "hrvSdnnMs": 20.7,
             "hrvBaevsky": 285,
             "hrvConfidence": 78,
+            "hrvStable": true,
             "pulseTrace": 0.3370000123977661,
             "breathingTrace": -0.5220000147819519,
             "pulseTraceSeries": [
@@ -7527,7 +8056,9 @@
               "hrv": {
                 "rmssd": 18,
                 "sdnn": 20.7,
-                "baevsky": 285
+                "baevsky": 285,
+                "confidence": 78,
+                "stable": true
               }
             },
             "breathing": {
@@ -7549,6 +8080,9 @@
               }
             },
             "eda": {
+              "proxyTrace": {
+                "value": 1.600000023841858
+              },
               "phasicTrace": {
                 "value": 1.600000023841858
               }
@@ -7563,7 +8097,7 @@
         },
         {
           "tick": 5,
-          "stageNote": "Sustained overload > 5 min — Break Sanctuary",
+          "stageNote": "Sustained high strain building toward Break Sanctuary",
           "protobufByteLength": 197,
           "protobufBase64": "CikKFQ0zM7tBEAEdAACsQiCA2Oi3usKRAxIQDdEim74QARiA2Oi3usKRAxoSChANCtfDPxABGIDY6Le6wpEDIh4KDQgBEAEYgNjot7rCkQMSDQgAEAEYgNjot7rCkQMqZAoVDc3M00IQAR0AALRCIIDY6Le6wpEDEhUNeekGvxABHQAAtEIggNjot7rCkQMaNAkAAAAAAAAyQBEAAAAAALiBQBkzMzMzM7M0QCEAAAAAANBxQCiA2Oi3usKRAzUAAJxCOAE=",
           "sample": {
@@ -7579,6 +8113,7 @@
             "hrvSdnnMs": 20.7,
             "hrvBaevsky": 285,
             "hrvConfidence": 78,
+            "hrvStable": true,
             "pulseTrace": -0.5270000100135803,
             "breathingTrace": -0.30300000309944153,
             "pulseTraceSeries": [
@@ -7610,7 +8145,9 @@
               "hrv": {
                 "rmssd": 18,
                 "sdnn": 20.7,
-                "baevsky": 285
+                "baevsky": 285,
+                "confidence": 78,
+                "stable": true
               }
             },
             "breathing": {
@@ -7632,6 +8169,9 @@
               }
             },
             "eda": {
+              "proxyTrace": {
+                "value": 1.5299999713897705
+              },
               "phasicTrace": {
                 "value": 1.5299999713897705
               }
@@ -7646,7 +8186,7 @@
         },
         {
           "tick": 6,
-          "stageNote": "Sustained overload > 5 min — Break Sanctuary",
+          "stageNote": "Sustained overload threshold met — Break Sanctuary active",
           "protobufByteLength": 197,
           "protobufBase64": "CikKFQ3NzLhBEAEdAACuQiDAqcrbusKRAxIQDUSLbD8QARjAqcrbusKRAxoSChANUri+PxABGMCpytu6wpEDIh4KDQgAEAEYwKnK27rCkQMSDQgAEAEYwKnK27rCkQMqZAoVDTMz0UIQAR0AALZCIMCpytu6wpEDEhUNXrpJPhABHQAAtkIgwKnK27rCkQMaNAkAAAAAAAAyQBEAAAAAAPCBQBkzMzMzM7M0QCEAAAAAANBxQCjAqcrbusKRAzUAAJxCOAE=",
           "sample": {
@@ -7662,6 +8202,7 @@
             "hrvSdnnMs": 20.7,
             "hrvBaevsky": 285,
             "hrvConfidence": 78,
+            "hrvStable": true,
             "pulseTrace": 0.19699999690055847,
             "breathingTrace": 0.9240000247955322,
             "pulseTraceSeries": [
@@ -7693,7 +8234,9 @@
               "hrv": {
                 "rmssd": 18,
                 "sdnn": 20.7,
-                "baevsky": 285
+                "baevsky": 285,
+                "confidence": 78,
+                "stable": true
               }
             },
             "breathing": {
@@ -7715,6 +8258,9 @@
               }
             },
             "eda": {
+              "proxyTrace": {
+                "value": 1.4900000095367432
+              },
               "phasicTrace": {
                 "value": 1.4900000095367432
               }
@@ -7729,7 +8275,7 @@
         },
         {
           "tick": 7,
-          "stageNote": "Sustained overload > 5 min — Break Sanctuary",
+          "stageNote": "Sustained overload threshold met — Break Sanctuary active",
           "protobufByteLength": 197,
           "protobufBase64": "CikKFQ0AALhBEAEdAACwQiCA+6v/usKRAxIQDef7ab8QARiA+6v/usKRAxoSChANAADAPxABGID7q/+6wpEDIh4KDQgAEAEYgPur/7rCkQMSDQgAEAEYgPur/7rCkQMqZAoVDc3MzkIQAR0AALhCIID7q/+6wpEDEhUN5/upPhABHQAAuEIggPur/7rCkQMaNAkAAAAAAAAyQBEAAAAAACCCQBkzMzMzM7M0QCEAAAAAANBxQCiA+6v/usKRAzUAAJxCOAE=",
           "sample": {
@@ -7745,6 +8291,7 @@
             "hrvSdnnMs": 20.7,
             "hrvBaevsky": 285,
             "hrvConfidence": 78,
+            "hrvStable": true,
             "pulseTrace": 0.3319999873638153,
             "breathingTrace": -0.9139999747276306,
             "pulseTraceSeries": [
@@ -7776,7 +8323,9 @@
               "hrv": {
                 "rmssd": 18,
                 "sdnn": 20.7,
-                "baevsky": 285
+                "baevsky": 285,
+                "confidence": 78,
+                "stable": true
               }
             },
             "breathing": {
@@ -7798,6 +8347,9 @@
               }
             },
             "eda": {
+              "proxyTrace": {
+                "value": 1.5
+              },
               "phasicTrace": {
                 "value": 1.5
               }
@@ -7812,7 +8364,7 @@
         },
         {
           "tick": 8,
-          "stageNote": "Sustained overload > 5 min — Break Sanctuary",
+          "stageNote": "Sustained overload threshold met — Break Sanctuary active",
           "protobufByteLength": 197,
           "protobufBase64": "CikKFQ3NzLhBEAEdAACqQiDAzI2ju8KRAxIQDR+F6z4QARjAzI2ju8KRAxoSChANXI/CPxABGMDMjaO7wpEDIh4KDQgAEAEYwMyNo7vCkQMSDQgAEAEYwMyNo7vCkQMqZAoVDWZmzUIQAR0AALJCIMDMjaO7wpEDEhUN+n4KvxABHQAAskIgwMyNo7vCkQMaNAkAAAAAAAAyQBEAAAAAAECCQBkzMzMzM7M0QCEAAAAAANBxQCjAzI2ju8KRAzUAAJxCOAE=",
           "sample": {
@@ -7828,6 +8380,7 @@
             "hrvSdnnMs": 20.7,
             "hrvBaevsky": 285,
             "hrvConfidence": 78,
+            "hrvStable": true,
             "pulseTrace": -0.5410000085830688,
             "breathingTrace": 0.46000000834465027,
             "pulseTraceSeries": [
@@ -7859,7 +8412,9 @@
               "hrv": {
                 "rmssd": 18,
                 "sdnn": 20.7,
-                "baevsky": 285
+                "baevsky": 285,
+                "confidence": 78,
+                "stable": true
               }
             },
             "breathing": {
@@ -7881,6 +8436,9 @@
               }
             },
             "eda": {
+              "proxyTrace": {
+                "value": 1.5199999809265137
+              },
               "phasicTrace": {
                 "value": 1.5199999809265137
               }
@@ -7895,7 +8453,7 @@
         },
         {
           "tick": 9,
-          "stageNote": "Sustained overload > 5 min — Break Sanctuary",
+          "stageNote": "Sustained overload threshold met — Break Sanctuary active",
           "protobufByteLength": 197,
           "protobufBase64": "CikKFQ1mZrpBEAEdAACsQiCAnu/Gu8KRAxIQDW8SgzwQARiAnu/Gu8KRAxoSChANCtfDPxABGICe78a7wpEDIh4KDQgAEAEYgJ7vxrvCkQMSDQgAEAEYgJ7vxrvCkQMqZAoVDWZmzUIQAR0AALRCIICe78a7wpEDEhUNPzVePhABHQAAtEIggJ7vxrvCkQMaNAkAAAAAAAAyQBEAAAAAAECCQBkzMzMzM7M0QCEAAAAAANBxQCiAnu/Gu8KRAzUAAJxCOAE=",
           "sample": {
@@ -7911,6 +8469,7 @@
             "hrvSdnnMs": 20.7,
             "hrvBaevsky": 285,
             "hrvConfidence": 78,
+            "hrvStable": true,
             "pulseTrace": 0.21699999272823334,
             "breathingTrace": 0.01600000075995922,
             "pulseTraceSeries": [
@@ -7942,7 +8501,9 @@
               "hrv": {
                 "rmssd": 18,
                 "sdnn": 20.7,
-                "baevsky": 285
+                "baevsky": 285,
+                "confidence": 78,
+                "stable": true
               }
             },
             "breathing": {
@@ -7964,6 +8525,9 @@
               }
             },
             "eda": {
+              "proxyTrace": {
+                "value": 1.5299999713897705
+              },
               "phasicTrace": {
                 "value": 1.5299999713897705
               }
@@ -7978,7 +8542,7 @@
         },
         {
           "tick": 10,
-          "stageNote": "Sustained overload > 5 min — Break Sanctuary",
+          "stageNote": "Sustained overload threshold met — Break Sanctuary active",
           "protobufByteLength": 197,
           "protobufBase64": "CikKFQ2amb1BEAEdAACuQiDA79Dqu8KRAxIQDcHKob4QARjA79Dqu8KRAxoSChANXI/CPxABGMDv0Oq7wpEDIh4KDQgBEAEYwO/Q6rvCkQMSDQgAEAEYwO/Q6rvCkQMqZAoVDZqZzkIQAR0AALZCIMDv0Oq7wpEDEhUNi2ynPhABHQAAtkIgwO/Q6rvCkQMaNAkAAAAAAAAyQBEAAAAAACiCQBkzMzMzM7M0QCEAAAAAANBxQCjA79Dqu8KRAzUAAJxCOAE=",
           "sample": {
@@ -7994,6 +8558,7 @@
             "hrvSdnnMs": 20.7,
             "hrvBaevsky": 285,
             "hrvConfidence": 78,
+            "hrvStable": true,
             "pulseTrace": 0.3269999921321869,
             "breathingTrace": -0.3160000145435333,
             "pulseTraceSeries": [
@@ -8025,7 +8590,9 @@
               "hrv": {
                 "rmssd": 18,
                 "sdnn": 20.7,
-                "baevsky": 285
+                "baevsky": 285,
+                "confidence": 78,
+                "stable": true
               }
             },
             "breathing": {
@@ -8047,6 +8614,9 @@
               }
             },
             "eda": {
+              "proxyTrace": {
+                "value": 1.5199999809265137
+              },
               "phasicTrace": {
                 "value": 1.5199999809265137
               }
@@ -8061,7 +8631,7 @@
         },
         {
           "tick": 11,
-          "stageNote": "Sustained overload > 5 min — Break Sanctuary",
+          "stageNote": "Sustained overload threshold met — Break Sanctuary active",
           "protobufByteLength": 197,
           "protobufBase64": "CikKFQ3NzMBBEAEdAACwQiCAwbKOvMKRAxIQDVYO7T4QARiAwbKOvMKRAxoSChANrkfBPxABGIDBso68wpEDIh4KDQgAEAEYgMGyjrzCkQMSDQgAEAEYgMGyjrzCkQMqZAoVDc3M0EIQAR0AALhCIIDBso68wpEDEhUNexQOvxABHQAAuEIggMGyjrzCkQMaNAkAAAAAAAAyQBEAAAAAAPiBQBkzMzMzM7M0QCEAAAAAANBxQCiAwbKOvMKRAzUAAJxCOAE=",
           "sample": {
@@ -8077,6 +8647,7 @@
             "hrvSdnnMs": 20.7,
             "hrvBaevsky": 285,
             "hrvConfidence": 78,
+            "hrvStable": true,
             "pulseTrace": -0.5550000071525574,
             "breathingTrace": 0.46299999952316284,
             "pulseTraceSeries": [
@@ -8108,7 +8679,9 @@
               "hrv": {
                 "rmssd": 18,
                 "sdnn": 20.7,
-                "baevsky": 285
+                "baevsky": 285,
+                "confidence": 78,
+                "stable": true
               }
             },
             "breathing": {
@@ -8130,6 +8703,9 @@
               }
             },
             "eda": {
+              "proxyTrace": {
+                "value": 1.5099999904632568
+              },
               "phasicTrace": {
                 "value": 1.5099999904632568
               }
@@ -8144,7 +8720,7 @@
         },
         {
           "tick": 12,
-          "stageNote": "Sustained overload > 5 min — Break Sanctuary",
+          "stageNote": "Sustained overload threshold met — Break Sanctuary active",
           "protobufByteLength": 197,
           "protobufBase64": "CikKFQ0AAMRBEAEdAACqQiDAkpSyvMKRAxIQDUSLDL8QARjAkpSyvMKRAxoSChANXI/CPxABGMCSlLK8wpEDIh4KDQgAEAEYwJKUsrzCkQMSDQgAEAEYwJKUsrzCkQMqZAoVDWZm00IQAR0AALJCIMCSlLK8wpEDEhUN/KlxPhABHQAAskIgwJKUsrzCkQMaNAkAAAAAAAAyQBEAAAAAAMCBQBkzMzMzM7M0QCEAAAAAANBxQCjAkpSyvMKRAzUAAJxCOAE=",
           "sample": {
@@ -8160,6 +8736,7 @@
             "hrvSdnnMs": 20.7,
             "hrvBaevsky": 285,
             "hrvConfidence": 78,
+            "hrvStable": true,
             "pulseTrace": 0.23600000143051147,
             "breathingTrace": -0.5490000247955322,
             "pulseTraceSeries": [
@@ -8191,7 +8768,9 @@
               "hrv": {
                 "rmssd": 18,
                 "sdnn": 20.7,
-                "baevsky": 285
+                "baevsky": 285,
+                "confidence": 78,
+                "stable": true
               }
             },
             "breathing": {
@@ -8213,6 +8792,9 @@
               }
             },
             "eda": {
+              "proxyTrace": {
+                "value": 1.5199999809265137
+              },
               "phasicTrace": {
                 "value": 1.5199999809265137
               }
@@ -8227,7 +8809,7 @@
         },
         {
           "tick": 13,
-          "stageNote": "Sustained overload > 5 min — Break Sanctuary",
+          "stageNote": "Sustained overload threshold met — Break Sanctuary active",
           "protobufByteLength": 197,
           "protobufBase64": "CikKFQ1mZsZBEAEdAACsQiCA5PXVvMKRAxIQDR+FKz8QARiA5PXVvMKRAxoSChANw/XIPxABGIDk9dW8wpEDIh4KDQgAEAEYgOT11bzCkQMSDQgAEAEYgOT11bzCkQMqZAoVDZqZ1UIQAR0AALRCIIDk9dW8wpEDEhUNQmClPhABHQAAtEIggOT11bzCkQMaNAkAAAAAAAAyQBEAAAAAAJCBQBkzMzMzM7M0QCEAAAAAANBxQCiA5PXVvMKRAzUAAJxCOAE=",
           "sample": {
@@ -8243,6 +8825,7 @@
             "hrvSdnnMs": 20.7,
             "hrvBaevsky": 285,
             "hrvConfidence": 78,
+            "hrvStable": true,
             "pulseTrace": 0.3230000138282776,
             "breathingTrace": 0.6700000166893005,
             "pulseTraceSeries": [
@@ -8274,7 +8857,9 @@
               "hrv": {
                 "rmssd": 18,
                 "sdnn": 20.7,
-                "baevsky": 285
+                "baevsky": 285,
+                "confidence": 78,
+                "stable": true
               }
             },
             "breathing": {
@@ -8296,6 +8881,9 @@
               }
             },
             "eda": {
+              "proxyTrace": {
+                "value": 1.5700000524520874
+              },
               "phasicTrace": {
                 "value": 1.5700000524520874
               }

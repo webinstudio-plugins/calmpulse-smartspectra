@@ -36,6 +36,7 @@ import {
   setMetricsClass,
   Metrics,
   CALMPULSE_REQUESTED_METRICS,
+  CALMPULSE_EXTENDED_METRICS,
   VALIDATION_GUIDANCE,
   extractSampleFromMetricsBuffer,
   encodeSyntheticMetricsPacket,
@@ -1153,8 +1154,9 @@ test('Hardening 8: checkDeviceReadiness while live camera is active avoids colli
 
   await bridge.start({ mode: 'live' });
   const readiness = await bridge.checkDeviceReadiness();
-  assert.equal(readiness.verdict, 'ready');
+  assert.equal(readiness.verdict, 'active_session');
   assert.equal(readiness.activeSession, true);
+  assert.equal(readiness.liveChecked, false);
   assert.equal(sdkCreateCount, 1);
   await bridge.stop();
 });
@@ -1317,4 +1319,277 @@ test('Hardening 14: all 98 hosted protobufBase64 frames decode cleanly through r
     }
   }
   assert.equal(totalDecoded, 98);
+});
+
+/* ============================================================================
+ * 8. Astra 6.3 High Judge-Audit Regression Hardening Tests (10 tests)
+ * ========================================================================== */
+
+test('Hardening 15: switching from synthetic demo replay to live camera clears stale engine, waveforms & preview', async () => {
+  const ledger = new ConsentLedger();
+  ledger.grant({ acceptAll: true });
+  const engine = new AdaptiveEngine({ baselineWindowSize: 4, rollingWindowSize: 3, breakThresholdMs: 120_000 });
+  const { fakeSdk } = createFakeSdkHarness();
+  const bridge = new SmartSpectraBridge({
+    consentLedger: ledger,
+    adaptiveEngine: engine,
+    apiKey: 'test-key-only',
+    sdkFactory: () => fakeSdk,
+  });
+
+  await bridge.start({ mode: 'demo', scenario: 'break_intervention', autoTick: false });
+  assert.equal(engine.getSnapshot().state, ADAPTIVE_STATES.BREAK_INTERVENTION);
+  assert.ok(bridge.getStatus().packetsDecoded > 0);
+  assert.ok(ledger.getBufferSize() > 0);
+
+  await bridge.start({ mode: 'live' });
+  const liveStatus = bridge.getStatus();
+  assert.equal(liveStatus.mode, 'live');
+  assert.equal(liveStatus.packetsDecoded, 0);
+  assert.equal(liveStatus.lastPacketPreview, null);
+  assert.equal(liveStatus.waveforms.pulse.length, 0);
+  assert.equal(ledger.getBufferSize(), 0);
+  assert.equal(engine.getSnapshot().state, ADAPTIVE_STATES.CALM_FLOW);
+  assert.equal(engine.getSnapshot().metrics.pulseBpm, null);
+  await bridge.stop();
+});
+
+test('Hardening 16: SDK kError and file EOF (kIdle) stop reporting running=true and prevent fake readiness', async () => {
+  const ledger = new ConsentLedger();
+  ledger.grant({ acceptAll: true });
+  const { fakeSdk } = createFakeSdkHarness();
+  const bridge = new SmartSpectraBridge({
+    consentLedger: ledger,
+    adaptiveEngine: new AdaptiveEngine(),
+    apiKey: 'test-key-only',
+    sdkFactory: () => fakeSdk,
+  });
+
+  await bridge.start({ mode: 'live' });
+  assert.equal(bridge.getStatus().running, true);
+
+  fakeSdk.emitFake('processingStatus', ProcessingStatus.kError);
+  assert.equal(bridge.getStatus().running, false);
+  assert.equal(bridge.getStatus().mode, 'idle');
+
+  const readinessAfterErr = await bridge.checkDeviceReadiness();
+  assert.notEqual(readinessAfterErr.activeSession, true);
+
+  // File EOF (kIdle) also transitions running to false
+  const tmpFile = path.join(os.tmpdir(), `calmpulse_eof_${Date.now()}.mp4`);
+  fs.writeFileSync(tmpFile, Buffer.from('fake-mp4'));
+  try {
+    await bridge.start({ mode: 'file', videoPath: tmpFile });
+    assert.equal(bridge.getStatus().running, true);
+    fakeSdk.emitFake('processingStatus', ProcessingStatus.kIdle);
+    assert.equal(bridge.getStatus().running, false);
+  } finally {
+    await bridge.stop();
+    fs.rmSync(tmpFile, { force: true });
+  }
+});
+
+test('Hardening 17: low-confidence/unstable HRV cannot push strain into SENSORY_OVERLOAD_GUARD', () => {
+  const engine = new AdaptiveEngine({ baselineWindowSize: 4, rollingWindowSize: 3 });
+  for (let i = 0; i < 4; i += 1) {
+    engine.ingest({ timestampMs: i * 1000, pulseBpm: 68, pulseConfidence: 90, breathingBpm: 13, breathingConfidence: 88 });
+  }
+  const withoutHrv = engine.ingest({
+    timestampMs: 5000,
+    pulseBpm: 84,
+    pulseConfidence: 90,
+    breathingBpm: 18,
+    breathingConfidence: 88,
+  });
+
+  const engine2 = new AdaptiveEngine({ baselineWindowSize: 4, rollingWindowSize: 3 });
+  for (let i = 0; i < 4; i += 1) {
+    engine2.ingest({ timestampMs: i * 1000, pulseBpm: 68, pulseConfidence: 90, breathingBpm: 13, breathingConfidence: 88 });
+  }
+  const withUnreliableHrv = engine2.ingest({
+    timestampMs: 5000,
+    pulseBpm: 84,
+    pulseConfidence: 90,
+    breathingBpm: 18,
+    breathingConfidence: 88,
+    hrvBaevsky: 340,
+    hrvConfidence: 1,
+    hrvStable: false,
+  });
+
+  assert.equal(withUnreliableHrv.metrics.hrvReliable, false);
+  assert.equal(withUnreliableHrv.strainScore, withoutHrv.strainScore);
+  assert.equal(withUnreliableHrv.state, withoutHrv.state);
+});
+
+test('Hardening 18: kMultipleFacesFound pauses adaptation and unreliable intervals reset overload duration', async () => {
+  const ledger = new ConsentLedger();
+  ledger.grant({ acceptAll: true });
+  const engine = new AdaptiveEngine({ baselineWindowSize: 2, rollingWindowSize: 2, breakThresholdMs: 30_000 });
+  const { fakeSdk } = createFakeSdkHarness();
+  const bridge = new SmartSpectraBridge({
+    consentLedger: ledger,
+    adaptiveEngine: engine,
+    apiKey: 'test-key-only',
+    sdkFactory: () => fakeSdk,
+  });
+
+  await bridge.start({ mode: 'live' });
+  fakeSdk.emitFake('validationStatus', ValidationCode.kMultipleFacesFound, 1_000_000, 'multiple faces');
+  assert.equal(bridge.getStatus().validationPaused, true);
+
+  const highBuf = encodeSyntheticMetricsPacket({
+    timestampUs: 2_000_000,
+    pulseBpm: 112,
+    pulseConfidence: 95,
+    breathingBpm: 25,
+    breathingConfidence: 95,
+    hrvBaevsky: 300,
+  });
+  fakeSdk.emitFake('metrics', highBuf, 2_000_000);
+  assert.equal(engine.getSnapshot().state, ADAPTIVE_STATES.CALM_FLOW);
+  assert.equal(ledger.getBufferSize(), 0);
+
+  // Unreliable frames between two high readings cannot accumulate sustained break duration
+  const engineGap = new AdaptiveEngine({ baselineWindowSize: 2, rollingWindowSize: 2, breakThresholdMs: 30_000 });
+  engineGap.ingest({ timestampMs: 0, pulseBpm: 68, pulseConfidence: 90, breathingBpm: 13, breathingConfidence: 88 });
+  engineGap.ingest({ timestampMs: 1000, pulseBpm: 68, pulseConfidence: 90, breathingBpm: 13, breathingConfidence: 88 });
+  engineGap.ingest({ timestampMs: 2000, pulseBpm: 104, pulseConfidence: 90, breathingBpm: 24, breathingConfidence: 88 });
+  engineGap.ingest({ timestampMs: 3000, pulseBpm: 104, pulseConfidence: 90, breathingBpm: 24, breathingConfidence: 88 });
+  assert.equal(engineGap.getSnapshot().state, ADAPTIVE_STATES.SENSORY_OVERLOAD_GUARD);
+  // 5 minutes of unreliable input resets sustained overload timer
+  engineGap.ingest({ timestampMs: 60_000, pulseBpm: 104, pulseConfidence: 10, breathingBpm: 24, breathingConfidence: 10 });
+  const resumed = engineGap.ingest({ timestampMs: 400_000, pulseBpm: 104, pulseConfidence: 90, breathingBpm: 24, breathingConfidence: 88 });
+  assert.equal(resumed.state, ADAPTIVE_STATES.SENSORY_OVERLOAD_GUARD);
+  assert.equal(resumed.sustainedOverloadSeconds, 0);
+  await bridge.stop();
+});
+
+test('Hardening 19: computeGuidedPacer produces genuinely distinct adaptive targets across breathing rates for 4-7-8', () => {
+  const slow = computeGuidedPacer(9, 'RELAX_4_7_8');
+  const mid = computeGuidedPacer(14, 'RELAX_4_7_8');
+  const fast = computeGuidedPacer(22.2, 'RELAX_4_7_8');
+
+  assert.ok(slow.targetBreathingBpm < mid.targetBreathingBpm, `Expected slow (${slow.targetBreathingBpm}) < mid (${mid.targetBreathingBpm})`);
+  assert.ok(mid.targetBreathingBpm < fast.targetBreathingBpm, `Expected mid (${mid.targetBreathingBpm}) < fast (${fast.targetBreathingBpm})`);
+  assert.ok(fast.targetBreathingBpm >= 11.0 && fast.targetBreathingBpm <= 12.5);
+  assert.ok(fast.phasesSec.exhale > fast.phasesSec.inhale);
+});
+
+test('Hardening 20: relative microsecond SDK timestamps normalize explicitly to milliseconds', () => {
+  const buf = encodeSyntheticMetricsPacket({ timestampUs: 1_000_000, pulseBpm: 72, breathingBpm: 14 });
+  const sample = extractSampleFromMetricsBuffer(buf, 1_000_000, 'relative-ts');
+  assert.equal(sample.timestampMs, 1000);
+});
+
+test('Hardening 21: revokeConsentAndWipe closes ingestion gate synchronously even during slow native stopAsync', async () => {
+  const ledger = new ConsentLedger();
+  ledger.grant({ acceptAll: true });
+  let resolveStop;
+  const slowSdk = {
+    on() { return this; },
+    useCamera() { return this; },
+    start() {},
+    stopAsync() {
+      return new Promise((resolve) => { resolveStop = resolve; });
+    },
+    async destroy() {},
+  };
+  const bridge = new SmartSpectraBridge({
+    consentLedger: ledger,
+    adaptiveEngine: new AdaptiveEngine(),
+    apiKey: 'test-key-only',
+    sdkFactory: () => slowSdk,
+  });
+
+  await bridge.start({ mode: 'live' });
+  const revokePromise = bridge.revokeConsentAndWipe('slow_stop_test');
+  // Consent MUST already be revoked before slow native stopAsync finishes
+  assert.equal(ledger.isGranted(), false);
+  const buf = encodeSyntheticMetricsPacket({ timestampUs: 2_000_000, pulseBpm: 99, breathingBpm: 22 });
+  assert.equal(bridge.handleMetricsBuffer(buf, 2_000_000), null);
+  resolveStop();
+  const receipt = await revokePromise;
+  assert.equal(receipt.remainingSamplesInRam, 0);
+});
+
+test('Hardening 22: 180-second wall-clock retention expiry clears lastPacketPreview, waveforms & engine snapshot', () => {
+  let clockMs = 1_765_900_000_000;
+  const ledger = new ConsentLedger({ retentionSeconds: 180, nowFn: () => clockMs });
+  ledger.grant({ acceptAll: true });
+  const engine = new AdaptiveEngine();
+  const bridge = new SmartSpectraBridge({ consentLedger: ledger, adaptiveEngine: engine, apiKey: '' });
+
+  const buf = encodeSyntheticMetricsPacket({ timestampUs: clockMs * 1000, pulseBpm: 105, breathingBpm: 23, pulseTraceValue: 0.7 });
+  bridge.handleMetricsBuffer(buf, clockMs * 1000, 'expiry-test');
+  assert.equal(bridge.getStatus().lastPacketPreview.cardio.pulseRate.value, 105);
+
+  clockMs += 181_000;
+  const expiredStatus = bridge.getStatus();
+  assert.equal(ledger.getBufferSize(), 0);
+  assert.equal(expiredStatus.lastPacketPreview, null);
+  assert.equal(expiredStatus.waveforms.pulse.length, 0);
+  assert.equal(engine.getSnapshot().metrics.pulseBpm, null);
+});
+
+test('Hardening 23: optional enableExtendedMetrics requests TALKING/BLINKING/EDA_TRACE and tracks frameSentThrough', async () => {
+  const ledger = new ConsentLedger();
+  ledger.grant({ acceptAll: true });
+  const { fakeSdk } = createFakeSdkHarness();
+  let capturedOpts = null;
+  const bridge = new SmartSpectraBridge({
+    consentLedger: ledger,
+    adaptiveEngine: new AdaptiveEngine(),
+    apiKey: 'test-key-only',
+    sdkFactory: (opts) => {
+      capturedOpts = opts;
+      return fakeSdk;
+    },
+  });
+
+  await bridge.start({ mode: 'live', enableExtendedMetrics: true });
+  for (const m of CALMPULSE_EXTENDED_METRICS) {
+    assert.ok(capturedOpts.requestedMetrics.includes(m), `Missing extended metric ${m}`);
+  }
+  fakeSdk.emitFake('frameSentThrough');
+  fakeSdk.emitFake('frameSentThrough');
+  assert.equal(bridge.getStatus().framesSentThrough, 2);
+
+  fakeSdk.emitFake('error', SmartSpectraErrorCode.kMetricNotAuthorized, 'EDA not authorized', false);
+  assert.equal(bridge.getStatus().lastError.metricNotAuthorized, true);
+  await bridge.stop();
+});
+
+test('Hardening 24: HostedSandboxClient Break Sanctuary enters BREAK_INTERVENTION immediately and Elevated Load stays stable', async () => {
+  const { HostedSandboxClient } = await import('../public/sandbox-client.mjs');
+  const bundlePath = path.resolve(process.cwd(), 'docs', 'data', 'smartspectra-sessions.json');
+  const bundleData = JSON.parse(fs.readFileSync(bundlePath, 'utf8'));
+
+  const originalFetch = globalThis.fetch;
+  globalThis.fetch = async () => ({ ok: true, json: async () => bundleData });
+  const sandbox = new HostedSandboxClient(() => {});
+  try {
+    await sandbox.init();
+    sandbox.grantConsent({ acceptAll: true });
+
+    // Break Sanctuary MUST reach BREAK_INTERVENTION immediately on selection (zero 6-second wait)
+    const breakRes = sandbox.startSession({ scenario: 'break_intervention', intervalMs: 60_000 });
+    assert.equal(breakRes.snapshot.evaluation.state, ADAPTIVE_STATES.BREAK_INTERVENTION);
+    assert.equal(breakRes.snapshot.evaluation.theme.typography.fontScale, 1.18);
+    assert.equal(breakRes.snapshot.evaluation.theme.typography.lineHeight, 1.8);
+
+    // Elevated Load MUST remain steadily in ELEVATED_LOAD across all 16 frames without oscillating into Guard
+    sandbox.startSession({ scenario: 'elevated_load', intervalMs: 60_000 });
+    for (let i = 0; i < 16; i += 1) {
+      assert.equal(
+        sandbox.getSnapshot().evaluation.state,
+        ADAPTIVE_STATES.ELEVATED_LOAD,
+        `Elevated Load drifted out of ELEVATED_LOAD at frame ${i}`,
+      );
+      sandbox._stepFrame({ emit: false });
+    }
+  } finally {
+    sandbox.stopSession(false);
+    globalThis.fetch = originalFetch;
+  }
 });

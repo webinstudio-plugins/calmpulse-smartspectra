@@ -51,10 +51,10 @@ function buildScenarioFrames(scenarioId, totalTicks, baseMs) {
       hrvBaevsky = 72;
       stageNote = 'Baseline calm reading flow';
     } else if (scenarioId === 'elevated_load') {
-      pulseBpm = 85 + Math.sin(phase) * 2.5;
-      breathingBpm = 18.4 + Math.cos(phase * 0.7) * 0.9;
-      hrvRmssdMs = 34 + Math.sin(phase * 0.4) * 3;
-      hrvBaevsky = 148;
+      pulseBpm = 81.5 + Math.sin(phase) * 1.6;
+      breathingBpm = 17.5 + Math.cos(phase * 0.7) * 0.5;
+      hrvRmssdMs = 36 + Math.sin(phase * 0.4) * 2;
+      hrvBaevsky = 138;
       stageNote = 'Rising deadline & notification load';
     } else if (scenarioId === 'sensory_overload') {
       pulseBpm = 101 + Math.sin(phase) * 3.0;
@@ -67,10 +67,12 @@ function buildScenarioFrames(scenarioId, totalTicks, baseMs) {
       breathingBpm = 24.0 + Math.cos(phase * 0.8) * 1.0;
       hrvRmssdMs = 18;
       hrvBaevsky = 285;
-      stageNote = 'Sustained overload > 5 min — Break Sanctuary';
       if (t >= 5) {
         simulatedMs = baseMs + 5000 + (t - 4) * 75_000;
       }
+      stageNote = t >= 6
+        ? 'Sustained overload threshold met — Break Sanctuary active'
+        : 'Sustained high strain building toward Break Sanctuary';
     } else {
       // full_journey: Calm -> Meeting Speech Guard -> Elevated Load -> Sensory Guard -> Break Sanctuary -> Paced Recovery
       const step = t % 36;
@@ -175,6 +177,8 @@ function buildScenarioFrames(scenarioId, totalTicks, baseMs) {
             rmssd: sample.hrvRmssdMs,
             sdnn: sample.hrvSdnnMs,
             baevsky: sample.hrvBaevsky,
+            confidence: sample.hrvConfidence,
+            stable: sample.hrvStable,
           },
         },
         breathing: {
@@ -190,6 +194,7 @@ function buildScenarioFrames(scenarioId, totalTicks, baseMs) {
           talking: { detected: sample.talkingDetected },
         },
         eda: {
+          proxyTrace: { value: sample.edaPhasic },
           phasicTrace: { value: sample.edaPhasic },
         },
         protobufFieldGroups: Object.keys(decodedObj),

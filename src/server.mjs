@@ -199,6 +199,8 @@ export function createCalmPulseServer(options = {}) {
           cameraId: body.cameraId,
           allowDemoFallback: Boolean(body.allowDemoFallback),
           intervalMs: body.intervalMs,
+          extraMetrics: Array.isArray(body.extraMetrics) ? body.extraMetrics : undefined,
+          enableExtendedMetrics: Boolean(body.enableExtendedMetrics),
         });
         broadcast('state', buildFullSnapshot());
         return sendJson(res, 200, {
@@ -337,7 +339,11 @@ export function createCalmPulseServer(options = {}) {
       }
     }
     sseClients.clear();
-    await bridge.stop();
+    if (consentLedger.isGranted()) {
+      await bridge.revokeConsentAndWipe('server_closed');
+    } else {
+      await bridge.stop();
+    }
     await new Promise((resolve) => server.close(() => resolve()));
   }
 

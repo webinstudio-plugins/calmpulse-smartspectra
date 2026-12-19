@@ -57,6 +57,7 @@ export class ConsentLedger {
     /** @type {Array<Record<string, unknown>>} */
     this._ringBuffer = [];
     this._latestTimelineMs = null;
+    this._lastRecordedWallMs = null;
 
     /** Session-only transparency log (lives only in RAM; never written to disk). */
     this._receipts = [];
@@ -183,8 +184,32 @@ export class ConsentLedger {
         : Math.max(this._latestTimelineMs, timelineMs);
     }
     this._ringBuffer.push(sanitized);
+    this._lastRecordedWallMs = wallNowMs;
     this.pruneExpired(wallNowMs);
     return sanitized;
+  }
+
+  /**
+   * Clears all buffered physiological samples (e.g., when switching sensing source
+   * from demo replay to live camera) while preserving active consent & receipts.
+   */
+  clearSamples() {
+    for (let i = 0; i < this._ringBuffer.length; i += 1) {
+      this._ringBuffer[i] = null;
+    }
+    this._ringBuffer.length = 0;
+    this._latestTimelineMs = null;
+    this._lastRecordedWallMs = null;
+  }
+
+  /**
+   * Returns true if samples were previously recorded and have now all aged out
+   * past the retention window.
+   */
+  isRetentionExpired(referenceWallMs = this.nowFn()) {
+    this.pruneExpired(referenceWallMs);
+    if (this._lastRecordedWallMs === null) return false;
+    return (referenceWallMs - this._lastRecordedWallMs) > (this.retentionSeconds * 1000) && this._ringBuffer.length === 0;
   }
 
   /**
@@ -237,6 +262,7 @@ export class ConsentLedger {
     }
     this._ringBuffer.length = 0;
     this._latestTimelineMs = null;
+    this._lastRecordedWallMs = null;
 
     const nowIso = new Date(this.nowFn()).toISOString();
     const priorConsentId = this._consent.consentId;
@@ -307,7 +333,7 @@ export class ConsentLedger {
         apiKeyUsedForAuthAndInference: true,
         sdkTelemetryConfigured: this._consent.sdkTelemetryOptIn,
         sdkTelemetryNote: this._consent.sdkTelemetryOptIn
-          ? 'Optional Presage session/readiness telemetry enabled by user (no raw frames or vitals).'
+          ? 'Optional Presage SDK telemetry enabled by user (session summaries, readiness reports, and technical diagnostics per Presage policy; no raw video frames or vitals).'
           : 'Presage SDK telemetry disabled via enableTelemetry: false (CalmPulse privacy default).',
       },
       receipts: this._receipts.map((r) => ({ ...r })),

@@ -26,6 +26,7 @@ class BrowserConsentLedger {
     this._ringBuffer = [];
     this._receipts = [];
     this._latestTimelineMs = null;
+    this._lastRecordedWallMs = null;
     this._consent = {
       granted: false,
       grantedAt: null,
@@ -120,7 +121,14 @@ class BrowserConsentLedger {
         : Math.max(this._latestTimelineMs, timelineMs);
     }
     this._ringBuffer.push(sanitized);
+    this._lastRecordedWallMs = wallNowMs;
     this.pruneExpired(wallNowMs);
+  }
+
+  isRetentionExpired(referenceWallMs = Date.now()) {
+    this.pruneExpired(referenceWallMs);
+    if (this._lastRecordedWallMs === null) return false;
+    return (referenceWallMs - this._lastRecordedWallMs) > (this.retentionSeconds * 1000) && this._ringBuffer.length === 0;
   }
 
   pruneExpired(referenceWallMs = Date.now()) {
@@ -141,6 +149,7 @@ class BrowserConsentLedger {
     this._ringBuffer.fill(null);
     this._ringBuffer.length = 0;
     this._latestTimelineMs = null;
+    this._lastRecordedWallMs = null;
     const nowIso = new Date().toISOString();
     const priorConsentId = this._consent.consentId;
 
@@ -248,6 +257,12 @@ export class HostedSandboxClient {
   }
 
   getSnapshot() {
+    if (this.ledger.isRetentionExpired()) {
+      this.pulseWave.length = 0;
+      this.breathingWave.length = 0;
+      this.lastPacketPreview = null;
+      this.engine.reset();
+    }
     const sdkMeta = this.bundle?.sdk || {
       packageName: '@smartspectra/node-sdk',
       version: '3.5.0',
@@ -349,13 +364,21 @@ export class HostedSandboxClient {
         calmFrames.map((cf) => cf.sample?.breathingBpm),
       );
     }
-    this._stepFrame();
+    if (this.scenario === 'break_intervention') {
+      for (let i = 0; i < 12; i += 1) {
+        this._stepFrame({ emit: false });
+        if (this.engine.getSnapshot().state === 'BREAK_INTERVENTION') break;
+      }
+      this._emit();
+    } else {
+      this._stepFrame({ emit: true });
+    }
     this.timer = setInterval(() => {
       if (!this.ledger.isGranted()) {
         this.stopSession();
         return;
       }
-      this._stepFrame();
+      this._stepFrame({ emit: true });
     }, Math.max(250, intervalMs));
     return { ok: true, snapshot: this.getSnapshot() };
   }
@@ -364,7 +387,7 @@ export class HostedSandboxClient {
     return this.startSession({ scenario, intervalMs: 1000 });
   }
 
-  _stepFrame() {
+  _stepFrame({ emit = true } = {}) {
     const frames = this.bundle?.scenarios?.[this.scenario]?.frames;
     if (!Array.isArray(frames) || frames.length === 0) return;
     const loopIndex = Math.floor(this.tick / frames.length);
@@ -372,13 +395,13 @@ export class HostedSandboxClient {
     const frame = frames[frameIndex];
     this.tick += 1;
 
-    const spanMs = Math.max(
+    const maxOffset = Math.max(
       1000,
-      (frames.at(-1)?.sample?.timestampMs ?? 0) - (frames[0]?.sample?.timestampMs ?? 0) + 1000,
-    );
+      ...frames.map((f) => (f.sample?.timestampMs ?? 0) - (frames[0]?.sample?.timestampMs ?? 0)),
+    ) + 1000;
     const sample = {
       ...frame.sample,
-      timestampMs: (frame.sample?.timestampMs ?? Date.now()) + loopIndex * spanMs,
+      timestampMs: (frame.sample?.timestampMs ?? Date.now()) + loopIndex * maxOffset,
     };
     this.ledger.recordSample(sample);
     this.engine.ingest(sample);
@@ -398,7 +421,7 @@ export class HostedSandboxClient {
       this.breathingWave.push(sample.breathingTrace);
       if (this.breathingWave.length > 48) this.breathingWave = this.breathingWave.slice(-48);
     }
-    this._emit();
+    if (emit) this._emit();
   }
 
   stopSession(emitUpdate = true) {

@@ -10,9 +10,9 @@
 > **Watch 1080p Full HD Walkthrough (`67.9s`, `1920×1080`, `30fps` H.264 MP4):** [**Watch / Download `calmpulse-smartspectra-demo.mp4` (`v1.1.0` Release)**](https://github.com/webinstudio-plugins/calmpulse-smartspectra/releases/download/v1.1.0/calmpulse-smartspectra-demo.mp4)
 > Complete the real 4-item **Informed Consent Gate**, click **Experience live sensory-overload recovery**, watch the WCAG 2.1 AAA adaptive workspace & notification parking unfold in real time, inspect live decoded **`@smartspectra/node-sdk@3.5.0`** protobuf packets (`presage.smartspectra.Metrics`), audit all 5 AAA palettes, and verify 1-click **Revoke & Wipe Memory** (`0 / 360` samples). *(Replays verified `@smartspectra/node-sdk@3.5.0` protobuf sessions in-browser; run locally via `npm start` for live webcam or video-file capture.)*
 
-**CalmPulse** is a contactless biometric accessibility and sensory-overload guard built on the **Presage SmartSpectra Node.js SDK (`@smartspectra/node-sdk@3.5.0`)** for neurodivergent (ADHD, autistic), migraine-prone, photophobic, and screen-fatigued developers and knowledge workers.
+**CalmPulse** is a contactless biometric accessibility and sensory-overload guard built solo on the **Presage SmartSpectra Node.js SDK (`@smartspectra/node-sdk@3.5.0`)**.
 
-Using a standard webcam (`sdk.useCamera()`) or pre-recorded video (`sdk.useFile()`), CalmPulse monitors real-time **Pulse Rate**, **Arterial Pressure Trace (PPG)**, **Heart Rate Variability (HRV / RMSSD / Baevsky Stress Index)**, and **Breathing Rate & Chest Trace**—alongside extended protobuf decoding for **Phasic Stress (EDA)**, **Blinking**, and **Meeting-Aware Speech Guard (`face.talking`)**—and quietly de-escalates sensory harshness before burnout or overload spirals.
+Using a standard webcam (`sdk.useCamera()`) or pre-recorded video (`sdk.useFile()`), CalmPulse requests **Pulse Rate**, **Arterial Pressure Trace (PPG)**, **Heart Rate Variability (HRV / RMSSD / Baevsky Stress Index)**, and **Breathing Rate & Chest/Abdomen Trace** by default, with optional opt-in extended metrics (`enableExtendedMetrics`) for **EDA Proxy (`eda.trace`)**, **Blinking (`face.blinking`)**, and **Meeting-Aware Speech Guard (`face.talking`)**. When sustained physiological drift rises against your initial resting baseline, it steps screen glare, typography scale, motion, and notification clutter down instead of adding another popup.
 
 > **Non-Medical Ergonomics Notice:** CalmPulse is designed exclusively for everyday display ergonomics, sensory comfort, and voluntary breathing pacing. It is **not** a medical device and makes **no** diagnosis, treatment, or clinical decision-making claims.
 
@@ -24,10 +24,10 @@ When sensory overload or prolonged deadline stress sets in, bright blue-shifted 
 
 | State | Trigger Signal | Real-Time Accessibility Adaptation |
 | :--- | :--- | :--- |
-| **`CALM_FLOW`** | Steady resting baseline (calibrated pulse & breathing) | Clean daylight biophilic workspace (**WCAG AAA `16.48:1`**), `1.0x` scale, `1.55` line height |
-| **`ELEVATED_LOAD`** | Rising personal Z-score drift / moderate strain *(held steady while `face.talking` detects active meeting speech)* | Warm dusk surface softens screen glare, softens peripheral notification alerts, gentle `+5%` spacing |
-| **`SENSORY_OVERLOAD_GUARD`** | High autonomic strain (`>= 64/100`) or surge in pulse + rapid shallow breathing | **WCAG AAA Warm Sepia (`16.06:1`)** or **Low-Glare Dark Photophobia**, **`+15%` font scale**, **`1.75` line-height**, optional **High-Legibility / Dyslexia-Safe Typography**, **notification storm collapsed into a quiet digest**, **vestibular-safe reduced motion**, and an auto-tuned **Synchronized Breathing Pacer** |
-| **`BREAK_INTERVENTION`** | Sustained overload (`>= 5 min` default) | Moonlit twilight sanctuary (**WCAG AAA `13.37:1`**) with a voluntary, guilt-free 2-minute micro-break timer and zero dark patterns |
+| **`CALM_FLOW`** | Steady resting baseline (calibrated pulse & breathing) | Daylight workspace (**`16.48:1`** text/surface contrast), `100%` reading scale, `1.55` line height |
+| **`ELEVATED_LOAD`** | Rising personal Z-score drift / moderate strain *(held steady when optional `face.talking` reports active speech)* | Warm dusk surface (`15.52:1`), softened alert styling, `+6%` reading scale (`1.65` line height) |
+| **`SENSORY_OVERLOAD_GUARD`** | High autonomic strain (`>= 64/100`) or surge in pulse + rapid shallow breathing | **Warm Sepia (`16.06:1`)** or optional **Low-Glare Dark (`13.63:1`)**, **`+15%` reading scale**, **`1.75` line-height**, optional **High-Legibility Typography**, **notification storm collapsed into a single summary**, **reduced motion**, and an adaptive **Guided Breathing Pacer** |
+| **`BREAK_INTERVENTION`** | Sustained overload (`>= 5 min` default) | Moonlit twilight sanctuary (**`13.37:1`**), **`+18%` reading scale**, **`1.8` line-height**, and a voluntary 2-minute rest timer that persists until you stop or reset it |
 
 ---
 
@@ -36,8 +36,8 @@ When sensory overload or prolonged deadline stress sets in, bright blue-shifted 
 > **Verified Live & Automated Quality:**
 > - **Hosted Interactive Demo:** [https://webinstudio-plugins.github.io/calmpulse-smartspectra/](https://webinstudio-plugins.github.io/calmpulse-smartspectra/)
 > - **1080p Full HD Walkthrough Video (`67.9s`, H.264 MP4):** [Watch / Download `calmpulse-smartspectra-demo.mp4` (`v1.1.0`)](https://github.com/webinstudio-plugins/calmpulse-smartspectra/releases/download/v1.1.0/calmpulse-smartspectra-demo.mp4)
-> - **Presage Runtime:** `@smartspectra/node-sdk@3.5.0` verified with **`6/6`** metrics authorized by Presage's `MetricGatingCalculator` + real `presage.smartspectra.Metrics` protobuf encode/decode round-trips + `sdk.useFile()` & `sdk.useCamera()` paths.
-> - **Automated CI & Visual QA:** **`57/57`** unit, security, and integration tests passing on Node 22 & 24 (**GitHub Actions CI GREEN**), plus headless Playwright verification at `1440×900` desktop and `390×844` mobile (**`0px` overflow**, **`0` console errors**, **`0` failed requests**, minimum measured contrast **`>= 7.12:1` WCAG AAA**).
+> - **Presage Runtime:** `@smartspectra/node-sdk@3.5.0` verified with 6 core requested metrics (`breathingMetrics` + `cardioMetrics`), optional opt-in extended metrics (`TALKING`, `BLINKING`, `EDA_TRACE`), `frameSentThrough` diagnostics, real `presage.smartspectra.Metrics` protobuf encode/decode round-trips across all 98 sandbox frames, and injected-SDK lifecycle tests for `useCamera()` and `useFile()`.
+> - **Automated CI & Visual QA:** **`67/67`** automated unit, security, signal-quality, and integration tests passing on Node 22 & 24 (**GitHub Actions CI GREEN** with `git diff --exit-code -- public docs` sync enforcement), plus headless Playwright verification at `1440×900` desktop and `390×844` mobile (**`0px` overflow**, **`0` console errors**, **`0` failed requests**, **`>= 7.84:1`** engine-audited palette contrast / **`>= 7.12:1`** full-page measured browser contrast).
 
 ### 1. Biophilic Daylight Workspace, 1-Click Recovery CTA & Hard Informed Consent Gate
 ![CalmPulse Daylight Biophilic Hero and Hard Informed Consent Gate Dialog](https://raw.githubusercontent.com/webinstudio-plugins/calmpulse-smartspectra/main/docs/screenshots/01_calmpulse_consent_gate_hero.png)
@@ -83,11 +83,11 @@ Standard Webcam (sdk.useCamera) / Video File (sdk.useFile) / Verified Protobuf R
                                         ▼
          ┌────────────────────────────────────────────────────────┐
          │  Adaptive Accessibility Engine (src/adaptive-engine.mjs)│
-         │  • Personal rolling baseline & Z-score drift + PRQ/HRV │
+         │  • Initial resting baseline & Z-score + qualified HRV  │
          │  • Meeting-Aware Talking Guard (holds shifts on speech)│
-         │  • Verified WCAG 2.1 AAA tokens (>= 7.0:1 all 5 modes) │
-         │  • High-Legibility / Dyslexia-Safe calm typography     │
-         │  • Auto-tuned breathing pacer (4-7-8 / Box / 5.5s)     │
+         │  • AAA-level contrast tokens (>= 7.84:1 audited pairs) │
+         │  • High-Legibility calm typography (spacing, no ligs)  │
+         │  • Adaptive guided breathing pacer (4-7-8 / Box / 5.5) │
          └──────────────────────────────┬─────────────────────────┘
                                         │
                  ┌──────────────────────┴──────────────────────┐
@@ -152,15 +152,15 @@ Uses Presage's official `@smartspectra/node-sdk/main` (`bindSmartSpectraIpc`) an
 
 ```bash
 npm run build:pages   # Encodes & decodes 98 real protobuf frames -> exports docs/
-npm test              # Runs 57 automated unit, security & integration tests (node:test)
+npm test              # Runs 67 automated unit, security, signal-quality & integration tests (node:test)
 ```
 
 Verifies:
-- Real `@smartspectra/node-sdk@3.5.0` native runtime import, version, metric bundles, all 16 `ValidationCode` mappings, and `Metrics` protobuf encode/decode round-trips across all 98 hosted frames (including `cardio`, `breathing`, `face.blinking`, `face.talking`, and `eda.trace`)
-- Engine-level Hard Consent Gate (`ConsentRequiredError` & HTTP `403` across all session/scenario endpoints), raw-frame stripping, 180-second volatile ring-buffer eviction + backward replay timeline handling, and 1-click memory wipe receipts
-- Mathematical WCAG 2.1 AAA contrast verification (`>= 7.0:1`, spec `0.04045` sRGB threshold) across all 5 palettes (`getAllWcagContrastAudits()`)
-- Physiological bounds sanitization (`0`/negative/`NaN` rejection), Meeting-Aware Talking Guard, High-Legibility / Dyslexia-Safe typography preference, autonomic state transitions (`CALM_FLOW -> ELEVATED_LOAD -> SENSORY_OVERLOAD_GUARD -> BREAK_INTERVENTION -> recovery`), and synchronized breathing pacer math
-- Live `useCamera`, headless `useFile`, native SDK cleanup on start failure, malformed protobuf resilience, `enableTelemetry: false` privacy default, HTTP path-traversal & payload validation, CSP headers, SSE streaming, and byte-identical `public/` -> `docs/` GitHub Pages bundle integrity
+- Real `@smartspectra/node-sdk@3.5.0` native runtime import, version, metric bundles, all 16 `ValidationCode` mappings, relative/epoch microsecond timestamp normalization, and `Metrics` protobuf encode/decode round-trips across all 98 hosted frames (including `cardio`, `breathing`, `face.blinking`, `face.talking`, and `eda.trace`)
+- Engine-level Hard Consent Gate (`ConsentRequiredError` & HTTP `403`), synchronous revocation before native teardown, 180-second expiry across ledger + cached previews/waveforms/engine, session isolation when switching from demo replay to live capture, and 1-click memory wipe receipts
+- Mathematical WCAG 2.1 AAA-level contrast verification (`>= 7.84:1` across all 5 palettes' audited pairs using spec `0.04045` sRGB threshold)
+- Physiological bounds sanitization, HRV stability/confidence gating (`>= 50%` & `stable: true`), `kMultipleFacesFound` adaptation pause, Meeting-Aware Talking Guard, High-Legibility typography tokens (`118% / 1.8` in Break Sanctuary), adaptive breathing pacer scaling across rates, and immediate Break Sanctuary + steady Elevated Load presets
+- Injected-SDK lifecycle tests for `useCamera`, `useFile`, `kError` & file-EOF `kIdle` status handling, `kMetricNotAuthorized` & `frameSentThrough`, native SDK cleanup on start failure, malformed protobuf resilience, `enableTelemetry: false` default, HTTP path-traversal & payload validation, CSP headers, SSE streaming, and byte-identical `public/` -> `docs/` GitHub Pages bundle integrity
 
 ---
 
@@ -169,7 +169,7 @@ Verifies:
 - **Hard Consent Gate:** Camera, video-file, and replay pipelines are blocked in code (`ConsentRequiredError`) until the user completes all four informed-consent checks (none pre-checked).
 - **RAM-Only Volatile Storage:** At most **180 seconds** (max 360 numeric samples) of vitals are held in volatile memory. **Zero** video frames or biometrics are written to disk or sent to any CalmPulse cloud database.
 - **1-Click Revoke & Wipe:** Clicking **Revoke & wipe memory** (or closing the app) immediately stops sensing, destroys the native SDK session, zeroes buffered samples & packet previews, and logs an auditable session-only receipt.
-- **Presage SmartSpectra Disclosure:** Live camera and video-file modes authenticate via `SMARTSPECTRA_API_KEY` over TLS-pinned requests to `physiology.presagetech.com`. CalmPulse explicitly sets **`enableTelemetry: false`** by default; users can optionally opt in during consent per [Presage SDK Telemetry & Privacy](https://smartspectra.presagetech.com/docs/telemetry-and-privacy).
+- **Presage SmartSpectra Disclosure:** Live camera and video-file modes authenticate via `SMARTSPECTRA_API_KEY` over TLS-pinned requests to `physiology.presagetech.com`. CalmPulse explicitly sets **`enableTelemetry: false`** by default; users can optionally opt in during consent (sharing session summaries, device readiness reports, and technical diagnostic/error context per [Presage SDK Telemetry & Privacy](https://presagetech.com/docs/smartspectra-sdk/telemetry-and-privacy); never raw video frames or vitals).
 - **Zero Third-Party AI:** CalmPulse sends **zero** biometric signals or user data to any external LLM or analytics service.
 
 ---

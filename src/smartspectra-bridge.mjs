@@ -73,6 +73,17 @@ export const CALMPULSE_REQUESTED_METRICS = Object.freeze([
   ...cardioMetrics,
 ]);
 
+export const CALMPULSE_EXTENDED_METRICS = Object.freeze([
+  MetricType.TALKING,
+  MetricType.BLINKING,
+  MetricType.EDA_TRACE,
+]);
+
+export const VALIDATION_PAUSE_CODES = new Set([
+  ValidationCode.kMultipleFacesFound,
+  ValidationCode.kExcessiveMotion,
+]);
+
 export const PROCESSING_STATUS_NAMES = Object.freeze(
   Object.fromEntries(Object.entries(ProcessingStatus).map(([k, v]) => [v, k])),
 );
@@ -235,7 +246,8 @@ export function extractSampleFromMetricsBuffer(buf, timestampUs = null, source =
     toFiniteNumber(latestBreathing?.timestamp) ??
     Date.now() * 1000;
 
-  const timestampMs = rawTsUs > 1e14 ? Math.round(rawTsUs / 1000) : Math.round(rawTsUs);
+  // SmartSpectra SDK timestamps are always in microseconds (epoch or relative).
+  const timestampMs = Math.round(rawTsUs / 1000);
 
   const pulseTraceSeries = Array.isArray(cardio?.arterialPressureTrace)
     ? cardio.arterialPressureTrace.slice(-12).map((p) => toFiniteNumber(p.value)).filter((v) => v !== null)
@@ -257,7 +269,8 @@ export function extractSampleFromMetricsBuffer(buf, timestampUs = null, source =
     hrvRmssdMs: toFiniteNumber(latestHrv?.rmssd),
     hrvSdnnMs: toFiniteNumber(latestHrv?.sdnn),
     hrvBaevsky: toFiniteNumber(latestHrv?.baevsky),
-    hrvConfidence: toFiniteNumber(latestHrv?.confidence),
+    hrvConfidence: toFiniteNumber(latestHrv?.confidence) ?? 0,
+    hrvStable: Boolean(latestHrv?.stable),
     pulseTrace: toFiniteNumber(latestPulseTrace?.value),
     breathingTrace: toFiniteNumber(latestUpperBreath?.value) ?? toFiniteNumber(latestLowerBreath?.value),
     pulseTraceSeries,
@@ -414,10 +427,10 @@ function computeDemoPoint(scenario, tickIndex, baseTimestampMs) {
     hrvRmssdMs = 58 + Math.sin(phase * 0.4) * 4;
     hrvBaevsky = 72;
   } else if (scenario === 'elevated_load') {
-    pulseBpm = 85 + Math.sin(phase) * 2.5;
-    breathingBpm = 18.4 + Math.cos(phase * 0.7) * 0.9;
-    hrvRmssdMs = 34 + Math.sin(phase * 0.4) * 3;
-    hrvBaevsky = 148;
+    pulseBpm = 81.5 + Math.sin(phase) * 1.6;
+    breathingBpm = 17.5 + Math.cos(phase * 0.7) * 0.5;
+    hrvRmssdMs = 36 + Math.sin(phase * 0.4) * 2;
+    hrvBaevsky = 138;
   } else if (scenario === 'sensory_overload') {
     pulseBpm = 101 + Math.sin(phase) * 3.0;
     breathingBpm = 22.8 + Math.cos(phase * 0.8) * 1.1;
@@ -527,6 +540,48 @@ export class SmartSpectraBridge extends EventEmitter {
     this._demoTick = 0;
     this._demoBaseMs = Date.now();
     this._lifecycleEpoch = 0;
+    this._framesSentThrough = 0;
+    this._validationPaused = false;
+    this._activeRequestedMetrics = [...CALMPULSE_REQUESTED_METRICS];
+    this._activeTelemetryEnabled = null;
+  }
+
+  _resetSignalState({ clearLedger = true } = {}) {
+    this.adaptiveEngine.reset();
+    if (clearLedger && typeof this.consentLedger.clearSamples === 'function') {
+      this.consentLedger.clearSamples();
+    }
+    this._pulseWave.length = 0;
+    this._breathingWave.length = 0;
+    this._packetsDecoded = 0;
+    this._lastPacketPreview = null;
+    this._lastError = null;
+    this._videoPath = null;
+    this._framesSentThrough = 0;
+    this._validationPaused = false;
+    this._lastValidation = VALIDATION_GUIDANCE[ValidationCode.kOk];
+  }
+
+  _purgeExpiredSignalState() {
+    this._pulseWave.length = 0;
+    this._breathingWave.length = 0;
+    this._lastPacketPreview = null;
+    this.adaptiveEngine.reset();
+  }
+
+  _resolveExtraMetrics(options = {}) {
+    const requested = [];
+    if (options.enableExtendedMetrics) {
+      requested.push(...CALMPULSE_EXTENDED_METRICS);
+    }
+    if (Array.isArray(options.extraMetrics)) {
+      for (const code of options.extraMetrics) {
+        if (typeof code === 'number' && Number.isInteger(code)) {
+          requested.push(code);
+        }
+      }
+    }
+    return requested;
   }
 
   /**
@@ -543,6 +598,7 @@ export class SmartSpectraBridge extends EventEmitter {
       return this.getStatus();
     }
     this.consentLedger.assertGranted(`start SmartSpectra session (${options.mode || 'auto'})`);
+    this._resetSignalState({ clearLedger: true });
 
     const apiKey = options.apiKey ? String(options.apiKey).trim() : this.apiKey;
     const requestedMode = options.mode || (apiKey ? 'live' : 'demo');
@@ -576,17 +632,27 @@ export class SmartSpectraBridge extends EventEmitter {
 
   _createAndBindRealSdk(apiKey, extraMetrics = []) {
     const requestedMetrics = Array.from(new Set([...CALMPULSE_REQUESTED_METRICS, ...extraMetrics]));
+    const enableTelemetry = this.consentLedger.isSdkTelemetryEnabled();
+    const instanceEpoch = this._lifecycleEpoch;
     const sdk = this.sdkFactory({
       apiKey,
       requestedMetrics,
       enableAccumulatedOutput: false,
       logLevel: SmartSpectraLogLevel.kWarning,
       // Privacy-by-default: only enable Presage SDK telemetry when explicitly opted in!
-      enableTelemetry: this.consentLedger.isSdkTelemetryEnabled(),
+      enableTelemetry,
     });
+    this._activeRequestedMetrics = requestedMetrics;
+    this._activeTelemetryEnabled = enableTelemetry;
+
+    const isCurrentInstance = () => instanceEpoch === this._lifecycleEpoch && this._sdk === sdk;
 
     sdk.on('processingStatus', (status) => {
+      if (!isCurrentInstance()) return;
       this._processingStatus = status;
+      if (status === ProcessingStatus.kError || status === ProcessingStatus.kIdle) {
+        this._mode = 'idle';
+      }
       this.emit('status', {
         status,
         statusName: PROCESSING_STATUS_NAMES[status] || String(status),
@@ -594,12 +660,19 @@ export class SmartSpectraBridge extends EventEmitter {
       });
     });
 
+    sdk.on('frameSentThrough', () => {
+      if (!isCurrentInstance()) return;
+      this._framesSentThrough += 1;
+    });
+
     sdk.on('validationStatus', (code, timestampUs, hint) => {
+      if (!isCurrentInstance()) return;
       const mapped = VALIDATION_GUIDANCE[code] || {
         codeName: `code_${code}`,
         severity: 'info',
         message: hint || 'Adjust camera framing or lighting for optimal measurement.',
       };
+      this._validationPaused = VALIDATION_PAUSE_CODES.has(code);
       this._lastValidation = {
         ...mapped,
         code,
@@ -610,6 +683,7 @@ export class SmartSpectraBridge extends EventEmitter {
     });
 
     sdk.on('metrics', (buf, timestampUs) => {
+      if (!isCurrentInstance()) return;
       try {
         this.handleMetricsBuffer(buf, timestampUs, this._mode === 'file' ? 'smartspectra-file' : 'smartspectra-live');
       } catch (err) {
@@ -624,7 +698,17 @@ export class SmartSpectraBridge extends EventEmitter {
     });
 
     sdk.on('error', (code, message, retryable) => {
-      this._lastError = { code, message, retryable, timestampMs: Date.now() };
+      if (!isCurrentInstance()) return;
+      const metricNotAuthorized = code === SmartSpectraErrorCode.kMetricNotAuthorized;
+      this._lastError = {
+        code,
+        message: metricNotAuthorized
+          ? `${message || 'Requested extended metric is not authorized for this API key.'} Core metrics remain available in default mode.`
+          : message,
+        retryable,
+        metricNotAuthorized,
+        timestampMs: Date.now(),
+      };
       this.emit('sdkError', this._lastError);
     });
 
@@ -633,7 +717,7 @@ export class SmartSpectraBridge extends EventEmitter {
   }
 
   async _startRealSdkCamera(options, apiKey) {
-    const sdk = this._createAndBindRealSdk(apiKey, options.extraMetrics || []);
+    const sdk = this._createAndBindRealSdk(apiKey, this._resolveExtraMetrics(options));
     const selection = options.cameraId
       ? CameraSelection.byId(String(options.cameraId))
       : CameraSelection.default;
@@ -685,7 +769,7 @@ export class SmartSpectraBridge extends EventEmitter {
       throw err;
     }
 
-    const sdk = this._createAndBindRealSdk(apiKey, options.extraMetrics || []);
+    const sdk = this._createAndBindRealSdk(apiKey, this._resolveExtraMetrics(options));
     try {
       sdk.useFile(resolvedPath, {
         interframeDelayMs: options.interframeDelayMs ?? 33,
@@ -733,6 +817,8 @@ export class SmartSpectraBridge extends EventEmitter {
     this._demoTick = 0;
     this._demoBaseMs = Date.now();
     this._lastValidation = VALIDATION_GUIDANCE[ValidationCode.kOk];
+    this._activeRequestedMetrics = [...CALMPULSE_REQUESTED_METRICS];
+    this._activeTelemetryEnabled = false;
     this.adaptiveEngine.reset();
     this._seedCalmBaselineForPreset(scenario);
 
@@ -740,8 +826,9 @@ export class SmartSpectraBridge extends EventEmitter {
       ? options.intervalMs
       : 1000;
 
-    // Emit the first protobuf-encoded packet synchronously so UI & tests get immediate state.
-    this.emitNextDemoTick();
+    // Emit the initial protobuf-encoded packet(s) synchronously so direct presets
+    // (including Break Sanctuary) reach their advertised state immediately.
+    this._primeDemoScenario(scenario);
 
     if (options.autoTick !== false) {
       this._demoTimer = setInterval(() => {
@@ -763,6 +850,19 @@ export class SmartSpectraBridge extends EventEmitter {
     return this.getStatus();
   }
 
+  _primeDemoScenario(scenario) {
+    if (scenario !== 'break_intervention') {
+      this.emitNextDemoTick();
+      return;
+    }
+    for (let i = 0; i < 14; i += 1) {
+      const res = this.emitNextDemoTick();
+      if (res?.evaluation?.state === 'BREAK_INTERVENTION') {
+        break;
+      }
+    }
+  }
+
   setDemoScenario(scenarioId) {
     this.consentLedger.assertGranted('change demo scenario');
     if (!DEMO_SCENARIOS[scenarioId]) {
@@ -774,7 +874,7 @@ export class SmartSpectraBridge extends EventEmitter {
     this.adaptiveEngine.reset();
     this._seedCalmBaselineForPreset(scenarioId);
     if (this._mode === 'demo' && this.consentLedger.isGranted()) {
-      this.emitNextDemoTick();
+      this._primeDemoScenario(scenarioId);
     }
     return this.getStatus();
   }
@@ -802,6 +902,26 @@ export class SmartSpectraBridge extends EventEmitter {
     }
 
     const sample = extractSampleFromMetricsBuffer(buf, timestampUs, source);
+    if (this._validationPaused) {
+      const evaluation = this.adaptiveEngine.ingest({
+        ...sample,
+        validationPaused: true,
+        validationPauseReason: this._lastValidation?.message,
+      });
+      const payload = {
+        sample,
+        evaluation,
+        validationPaused: true,
+        waveforms: {
+          pulse: [...this._pulseWave],
+          breathing: [...this._breathingWave],
+        },
+        packetsDecoded: this._packetsDecoded,
+      };
+      this.emit('sample', payload);
+      return payload;
+    }
+
     this._packetsDecoded += 1;
     this._lastPacketPreview = {
       schema: 'presage.smartspectra.Metrics',
@@ -812,7 +932,13 @@ export class SmartSpectraBridge extends EventEmitter {
       cardio: {
         pulseRate: { value: sample.pulseBpm, confidence: sample.pulseConfidence, stable: sample.pulseStable },
         arterialPressureTrace: { value: sample.pulseTrace },
-        hrv: { rmssd: sample.hrvRmssdMs, sdnn: sample.hrvSdnnMs, baevsky: sample.hrvBaevsky },
+        hrv: {
+          rmssd: sample.hrvRmssdMs,
+          sdnn: sample.hrvSdnnMs,
+          baevsky: sample.hrvBaevsky,
+          confidence: sample.hrvConfidence,
+          stable: sample.hrvStable,
+        },
       },
       breathing: {
         rate: { value: sample.breathingBpm, confidence: sample.breathingConfidence, stable: sample.breathingStable },
@@ -823,6 +949,7 @@ export class SmartSpectraBridge extends EventEmitter {
         talking: { detected: sample.talkingDetected },
       },
       eda: {
+        proxyTrace: { value: sample.edaPhasic },
         phasicTrace: { value: sample.edaPhasic },
       },
     };
@@ -867,11 +994,11 @@ export class SmartSpectraBridge extends EventEmitter {
       };
     }
 
-    if (this._mode === 'live' && this._sdk) {
+    if (this._mode === 'live' && this._sdk && this._processingStatus === ProcessingStatus.kRunning) {
       return {
-        verdict: 'ready',
-        reason: 'Live webcam session is already active and streaming via @smartspectra/node-sdk.',
-        liveChecked: true,
+        verdict: 'active_session',
+        reason: 'Live webcam session is currently streaming via @smartspectra/node-sdk. Stop sensing to run an isolated device readiness check.',
+        liveChecked: false,
         activeSession: true,
       };
     }
@@ -923,26 +1050,36 @@ export class SmartSpectraBridge extends EventEmitter {
    */
   async revokeConsentAndWipe(reason = 'user_clicked_wipe') {
     this._lifecycleEpoch += 1;
-    await this.stop();
-    this._pulseWave.length = 0;
-    this._breathingWave.length = 0;
-    this._packetsDecoded = 0;
-    this._lastPacketPreview = null;
-    this.adaptiveEngine.reset();
+    // Withdraw consent & purge application-level measurements synchronously BEFORE awaiting native teardown.
     const receipt = this.consentLedger.revokeAndWipe(reason);
+    if (this._demoTimer) {
+      clearInterval(this._demoTimer);
+      this._demoTimer = null;
+    }
+    this._resetSignalState({ clearLedger: false });
+    this._activeTelemetryEnabled = null;
+    await this.stop();
     this.emit('consentWiped', receipt);
     return receipt;
   }
 
   getStatus() {
+    if (typeof this.consentLedger.isRetentionExpired === 'function' && this.consentLedger.isRetentionExpired()) {
+      this._purgeExpiredSignalState();
+    }
+    const running = this._mode !== 'idle' && this._processingStatus === ProcessingStatus.kRunning;
     return {
       mode: this._mode,
-      running: this._mode !== 'idle',
+      running,
       scenario: this._scenario,
       videoPath: this._videoPath,
       processingStatus: this._processingStatus,
       processingStatusName: PROCESSING_STATUS_NAMES[this._processingStatus] || 'kUninitialized',
       packetsDecoded: this._packetsDecoded,
+      framesSentThrough: this._framesSentThrough,
+      validationPaused: this._validationPaused,
+      activeRequestedMetrics: [...this._activeRequestedMetrics],
+      activeTelemetryEnabled: this._activeTelemetryEnabled,
       lastPacketPreview: this._lastPacketPreview,
       lastValidation: this._lastValidation,
       lastError: this._lastError,
