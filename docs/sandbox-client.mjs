@@ -47,7 +47,8 @@ class BrowserConsentLedger {
   }
 
   grant(options = {}) {
-    const scope = options.acceptAll === true
+    const opts = options && typeof options === 'object' ? options : {};
+    const scope = opts.acceptAll === true
       ? {
           cameraAccess: true,
           presageCloudInference: true,
@@ -55,10 +56,10 @@ class BrowserConsentLedger {
           nonMedicalAcknowledged: true,
         }
       : {
-          cameraAccess: Boolean(options.cameraAccess),
-          presageCloudInference: Boolean(options.presageCloudInference),
-          adaptiveUiChanges: Boolean(options.adaptiveUiChanges),
-          nonMedicalAcknowledged: Boolean(options.nonMedicalAcknowledged),
+          cameraAccess: Boolean(opts.cameraAccess),
+          presageCloudInference: Boolean(opts.presageCloudInference),
+          adaptiveUiChanges: Boolean(opts.adaptiveUiChanges),
+          nonMedicalAcknowledged: Boolean(opts.nonMedicalAcknowledged),
         };
 
     const missing = Object.entries(scope).filter(([, ok]) => !ok).map(([k]) => k);
@@ -76,7 +77,7 @@ class BrowserConsentLedger {
       revokedAt: null,
       consentId,
       scope,
-      sdkTelemetryOptIn: options.sdkTelemetryOptIn === true,
+      sdkTelemetryOptIn: opts.sdkTelemetryOptIn === true,
       sourceMode: 'hosted-protobuf-replay',
     };
     this._receipts.push({
@@ -99,19 +100,25 @@ class BrowserConsentLedger {
       err.code = 'CONSENT_REQUIRED';
       throw err;
     }
+    const s = sample && typeof sample === 'object' ? sample : {};
     const wallNowMs = Date.now();
-    const timelineMs = Number.isFinite(sample?.timestampMs) ? sample.timestampMs : wallNowMs;
+    const timelineMs = Number.isFinite(s.timestampMs) ? s.timestampMs : wallNowMs;
     const sanitized = {
       timestampMs: timelineMs,
       recordedAtMs: wallNowMs,
-      pulseBpm: Number.isFinite(sample.pulseBpm) ? sample.pulseBpm : null,
-      breathingBpm: Number.isFinite(sample.breathingBpm) ? sample.breathingBpm : null,
-      hrvRmssdMs: Number.isFinite(sample.hrvRmssdMs) ? sample.hrvRmssdMs : null,
-      edaPhasic: Number.isFinite(sample.edaPhasic) ? sample.edaPhasic : null,
+      pulseBpm: Number.isFinite(s.pulseBpm) ? s.pulseBpm : null,
+      breathingBpm: Number.isFinite(s.breathingBpm) ? s.breathingBpm : null,
+      hrvRmssdMs: Number.isFinite(s.hrvRmssdMs) ? s.hrvRmssdMs : null,
+      edaPhasic: Number.isFinite(s.edaPhasic) ? s.edaPhasic : null,
     };
-    this._latestTimelineMs = this._latestTimelineMs === null
-      ? timelineMs
-      : Math.max(this._latestTimelineMs, timelineMs);
+    if (this._latestTimelineMs !== null && timelineMs < this._latestTimelineMs - 5_000) {
+      this._latestTimelineMs = timelineMs;
+      this._ringBuffer = this._ringBuffer.filter((item) => item.timestampMs <= timelineMs);
+    } else {
+      this._latestTimelineMs = this._latestTimelineMs === null
+        ? timelineMs
+        : Math.max(this._latestTimelineMs, timelineMs);
+    }
     this._ringBuffer.push(sanitized);
     this.pruneExpired(wallNowMs);
   }
@@ -330,16 +337,17 @@ export class HostedSandboxClient {
     this.tick = 0;
     this.engine.reset();
     // When jumping directly to a strained state preset, seed the resting baseline
-    // from verified calm_flow frames so Z-score drift & Autonomic Load read accurately.
+    // from verified calm_flow frames so Z-score drift & Autonomic Load read accurately immediately.
     if (
       this.scenario !== 'full_journey' &&
       this.scenario !== 'calm_flow' &&
       Array.isArray(this.bundle?.scenarios?.calm_flow?.frames)
     ) {
       const calmFrames = this.bundle.scenarios.calm_flow.frames.slice(0, 4);
-      for (const cf of calmFrames) {
-        this.engine.ingest(cf.sample);
-      }
+      this.engine.seedBaseline(
+        calmFrames.map((cf) => cf.sample?.pulseBpm),
+        calmFrames.map((cf) => cf.sample?.breathingBpm),
+      );
     }
     this._stepFrame();
     this.timer = setInterval(() => {

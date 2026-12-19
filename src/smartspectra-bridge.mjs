@@ -98,6 +98,11 @@ export const VALIDATION_GUIDANCE = Object.freeze({
     severity: 'info',
     message: 'Try centering your head softly in the camera frame.',
   },
+  [ValidationCode.kFaceSizeOutOfRange]: {
+    codeName: 'kFaceSizeOutOfRange',
+    severity: 'info',
+    message: 'Adjust your distance slightly so your face sits comfortably within the frame.',
+  },
   [ValidationCode.kTooDark]: {
     codeName: 'kTooDark',
     severity: 'warn',
@@ -203,6 +208,11 @@ function toFiniteNumber(value) {
  * traces for CalmPulse's ConsentLedger and AdaptiveEngine.
  */
 export function extractSampleFromMetricsBuffer(buf, timestampUs = null, source = 'smartspectra-sdk') {
+  if (!(buf instanceof Uint8Array || Buffer.isBuffer(buf)) || buf.byteLength === 0) {
+    const err = new TypeError('Expected non-empty protobuf Metrics buffer.');
+    err.code = 'INVALID_METRICS_BUFFER';
+    throw err;
+  }
   const decoded = decodeMetrics(buf);
   const cardio = decoded?.cardio || null;
   const breathing = decoded?.breathing || null;
@@ -266,9 +276,9 @@ export function extractSampleFromMetricsBuffer(buf, timestampUs = null, source =
  */
 export function encodeSyntheticMetricsPacket({
   timestampUs,
-  pulseBpm,
+  pulseBpm = 70,
   pulseConfidence = 88,
-  breathingBpm,
+  breathingBpm = 13.5,
   breathingConfidence = 84,
   hrvRmssdMs = 46,
   hrvBaevsky = 92,
@@ -277,13 +287,17 @@ export function encodeSyntheticMetricsPacket({
   blinkingDetected,
   talkingDetected,
   edaPhasic,
-}) {
-  const ts = Math.round(timestampUs ?? Date.now() * 1000);
+} = {}) {
+  const safePulse = Number.isFinite(pulseBpm) ? pulseBpm : 70;
+  const safeBreathing = Number.isFinite(breathingBpm) ? breathingBpm : 13.5;
+  const safeHrvRmssd = Number.isFinite(hrvRmssdMs) ? hrvRmssdMs : 46;
+  const safeHrvBaevsky = Number.isFinite(hrvBaevsky) ? hrvBaevsky : 92;
+  const ts = Math.round(Number.isFinite(timestampUs) ? timestampUs : Date.now() * 1000);
   const payload = {
     cardio: {
       pulseRate: [
         {
-          value: pulseBpm,
+          value: safePulse,
           confidence: pulseConfidence,
           stable: pulseConfidence >= 40,
           timestamp: ts,
@@ -299,10 +313,10 @@ export function encodeSyntheticMetricsPacket({
       ],
       hrv: [
         {
-          rmssd: hrvRmssdMs,
-          meanNn: Math.round(60000 / Math.max(40, pulseBpm)),
-          sdnn: Number((hrvRmssdMs * 1.15).toFixed(1)),
-          baevsky: hrvBaevsky,
+          rmssd: safeHrvRmssd,
+          meanNn: Math.round(60000 / Math.max(40, safePulse)),
+          sdnn: Number((safeHrvRmssd * 1.15).toFixed(1)),
+          baevsky: safeHrvBaevsky,
           confidence: 78,
           stable: true,
           timestamp: ts,
@@ -312,7 +326,7 @@ export function encodeSyntheticMetricsPacket({
     breathing: {
       rate: [
         {
-          value: breathingBpm,
+          value: safeBreathing,
           confidence: breathingConfidence,
           stable: breathingConfidence >= 45,
           timestamp: ts,
@@ -512,6 +526,7 @@ export class SmartSpectraBridge extends EventEmitter {
     this._lastPacketPreview = null;
     this._demoTick = 0;
     this._demoBaseMs = Date.now();
+    this._lifecycleEpoch = 0;
   }
 
   /**
@@ -522,7 +537,12 @@ export class SmartSpectraBridge extends EventEmitter {
     // HARD CONSENT GATE: Cannot initialize camera, file playback, or demo stream without consent!
     this.consentLedger.assertGranted(`start SmartSpectra session (${options.mode || 'auto'})`);
 
+    const epoch = ++this._lifecycleEpoch;
     await this.stop();
+    if (epoch !== this._lifecycleEpoch) {
+      return this.getStatus();
+    }
+    this.consentLedger.assertGranted(`start SmartSpectra session (${options.mode || 'auto'})`);
 
     const apiKey = options.apiKey ? String(options.apiKey).trim() : this.apiKey;
     const requestedMode = options.mode || (apiKey ? 'live' : 'demo');
@@ -534,7 +554,7 @@ export class SmartSpectraBridge extends EventEmitter {
     }
 
     if (requestedMode === 'file') {
-      return this._startRealSdkFile(options, apiKey);
+      return await this._startRealSdkFile(options, apiKey);
     }
 
     if (requestedMode === 'live') {
@@ -548,7 +568,7 @@ export class SmartSpectraBridge extends EventEmitter {
         err.code = 'MISSING_API_KEY';
         throw err;
       }
-      return this._startRealSdkCamera(options, apiKey);
+      return await this._startRealSdkCamera(options, apiKey);
     }
 
     throw new RangeError(`Unsupported session mode: ${requestedMode}`);
@@ -590,7 +610,17 @@ export class SmartSpectraBridge extends EventEmitter {
     });
 
     sdk.on('metrics', (buf, timestampUs) => {
-      this.handleMetricsBuffer(buf, timestampUs, this._mode === 'file' ? 'smartspectra-file' : 'smartspectra-live');
+      try {
+        this.handleMetricsBuffer(buf, timestampUs, this._mode === 'file' ? 'smartspectra-file' : 'smartspectra-live');
+      } catch (err) {
+        this._lastError = {
+          code: err?.code || 'METRICS_DECODE_ERROR',
+          message: err instanceof Error ? err.message : String(err),
+          retryable: true,
+          timestampMs: Date.now(),
+        };
+        this.emit('sdkError', this._lastError);
+      }
     });
 
     sdk.on('error', (code, message, retryable) => {
@@ -602,18 +632,30 @@ export class SmartSpectraBridge extends EventEmitter {
     return sdk;
   }
 
-  _startRealSdkCamera(options, apiKey) {
+  async _startRealSdkCamera(options, apiKey) {
     const sdk = this._createAndBindRealSdk(apiKey, options.extraMetrics || []);
     const selection = options.cameraId
       ? CameraSelection.byId(String(options.cameraId))
       : CameraSelection.default;
 
-    sdk.useCamera(selection, {
-      width: options.width || 1280,
-      height: options.height || 720,
-      fps: options.fps || 30,
-    });
-    sdk.start();
+    try {
+      sdk.useCamera(selection, {
+        width: options.width || 1280,
+        height: options.height || 720,
+        fps: options.fps || 30,
+      });
+      sdk.start();
+    } catch (err) {
+      this._sdk = null;
+      this._mode = 'idle';
+      this._processingStatus = ProcessingStatus.kError;
+      try {
+        await sdk.destroy();
+      } catch {
+        // Best-effort cleanup of native handle on failed start
+      }
+      throw err;
+    }
 
     this._mode = 'live';
     this._videoPath = null;
@@ -622,7 +664,7 @@ export class SmartSpectraBridge extends EventEmitter {
     return this.getStatus();
   }
 
-  _startRealSdkFile(options, apiKey) {
+  async _startRealSdkFile(options, apiKey) {
     const videoPath = typeof options.videoPath === 'string' ? options.videoPath.trim() : '';
     if (!videoPath) {
       const err = new TypeError('useFile requires a non-empty videoPath.');
@@ -644,18 +686,42 @@ export class SmartSpectraBridge extends EventEmitter {
     }
 
     const sdk = this._createAndBindRealSdk(apiKey, options.extraMetrics || []);
-    sdk.useFile(resolvedPath, {
-      interframeDelayMs: options.interframeDelayMs ?? 33,
-      startOffsetMs: options.startOffsetMs ?? 0,
-      maxDurationMs: options.maxDurationMs ?? 0,
-    });
-    sdk.start();
+    try {
+      sdk.useFile(resolvedPath, {
+        interframeDelayMs: options.interframeDelayMs ?? 33,
+        startOffsetMs: options.startOffsetMs ?? 0,
+        maxDurationMs: options.maxDurationMs ?? 0,
+      });
+      sdk.start();
+    } catch (err) {
+      this._sdk = null;
+      this._mode = 'idle';
+      this._processingStatus = ProcessingStatus.kError;
+      try {
+        await sdk.destroy();
+      } catch {
+        // Best-effort cleanup of native handle on failed file start
+      }
+      throw err;
+    }
 
     this._mode = 'file';
     this._videoPath = resolvedPath;
     this._processingStatus = ProcessingStatus.kRunning;
     this.emit('status', { status: this._processingStatus, statusName: 'kRunning', mode: this._mode });
     return this.getStatus();
+  }
+
+  _seedCalmBaselineForPreset(scenario) {
+    if (scenario === 'full_journey' || scenario === 'calm_flow') return;
+    const pulses = [];
+    const breathings = [];
+    for (let i = 0; i < 6; i += 1) {
+      const calmPoint = computeDemoPoint('calm_flow', i, this._demoBaseMs - 6000);
+      pulses.push(calmPoint.pulseBpm);
+      breathings.push(calmPoint.breathingBpm);
+    }
+    this.adaptiveEngine.seedBaseline(pulses, breathings);
   }
 
   _startDemo(options = {}) {
@@ -667,6 +733,8 @@ export class SmartSpectraBridge extends EventEmitter {
     this._demoTick = 0;
     this._demoBaseMs = Date.now();
     this._lastValidation = VALIDATION_GUIDANCE[ValidationCode.kOk];
+    this.adaptiveEngine.reset();
+    this._seedCalmBaselineForPreset(scenario);
 
     const intervalMs = Number.isFinite(options.intervalMs) && options.intervalMs >= 50
       ? options.intervalMs
@@ -696,6 +764,7 @@ export class SmartSpectraBridge extends EventEmitter {
   }
 
   setDemoScenario(scenarioId) {
+    this.consentLedger.assertGranted('change demo scenario');
     if (!DEMO_SCENARIOS[scenarioId]) {
       throw new RangeError(`Unknown demo scenario: ${scenarioId}`);
     }
@@ -703,8 +772,8 @@ export class SmartSpectraBridge extends EventEmitter {
     this._demoTick = 0;
     this._demoBaseMs = Date.now();
     this.adaptiveEngine.reset();
+    this._seedCalmBaselineForPreset(scenarioId);
     if (this._mode === 'demo' && this.consentLedger.isGranted()) {
-      // Seed 4 baseline samples in calm_flow or immediately evaluate selected scenario
       this.emitNextDemoTick();
     }
     return this.getStatus();
@@ -798,6 +867,15 @@ export class SmartSpectraBridge extends EventEmitter {
       };
     }
 
+    if (this._mode === 'live' && this._sdk) {
+      return {
+        verdict: 'ready',
+        reason: 'Live webcam session is already active and streaming via @smartspectra/node-sdk.',
+        liveChecked: true,
+        activeSession: true,
+      };
+    }
+
     const tempSdk = this.sdkFactory({
       apiKey,
       requestedMetrics: [...CALMPULSE_REQUESTED_METRICS],
@@ -844,6 +922,7 @@ export class SmartSpectraBridge extends EventEmitter {
    * instance, wipes RAM ring buffer and waveform arrays, and resets engine.
    */
   async revokeConsentAndWipe(reason = 'user_clicked_wipe') {
+    this._lifecycleEpoch += 1;
     await this.stop();
     this._pulseWave.length = 0;
     this._breathingWave.length = 0;

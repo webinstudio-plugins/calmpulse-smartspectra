@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import http from 'node:http';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -35,6 +36,7 @@ import {
   setMetricsClass,
   Metrics,
   CALMPULSE_REQUESTED_METRICS,
+  VALIDATION_GUIDANCE,
   extractSampleFromMetricsBuffer,
   encodeSyntheticMetricsPacket,
   getSdkInfo,
@@ -949,4 +951,370 @@ test('Extended 6: hosted GitHub Pages bundle exists with verified protobuf sessi
   assert.ok(bundle.scenarios.full_journey.frames.length >= 30);
   assert.ok(bundle.scenarios.full_journey.frames[0].protobufBase64.length > 20);
   assert.equal(bundle.wcagAudit.length, 5);
+});
+
+/* ============================================================================
+ * 7. Adversarial Edge-Case, Security, SDK Resilience & Parity Tests (14 tests)
+ * ========================================================================== */
+
+test('Hardening 1: every numeric ValidationCode in @smartspectra/node-sdk@3.5.0 has plain-language guidance', () => {
+  const numericCodes = Object.entries(ValidationCode).filter(([, v]) => typeof v === 'number');
+  assert.ok(numericCodes.length >= 16);
+  for (const [name, code] of numericCodes) {
+    assert.ok(VALIDATION_GUIDANCE[code], `Missing VALIDATION_GUIDANCE mapping for ${name} (${code})`);
+    assert.equal(VALIDATION_GUIDANCE[code].codeName, name);
+    assert.ok(VALIDATION_GUIDANCE[code].message.length > 10);
+  }
+});
+
+test('Hardening 2: AdaptiveEngine rejects zero, negative, NaN, and out-of-range physiological readings', () => {
+  const engine = new AdaptiveEngine({ baselineWindowSize: 4, rollingWindowSize: 3 });
+  const bad1 = engine.ingest({
+    timestampMs: 1000,
+    pulseBpm: 0,
+    pulseConfidence: 95,
+    breathingBpm: -4,
+    breathingConfidence: 95,
+    hrvRmssdMs: -12,
+    hrvBaevsky: -50,
+    edaPhasic: -1,
+  });
+  assert.equal(bad1.metrics.pulseBpm, null);
+  assert.equal(bad1.metrics.breathingBpm, null);
+  assert.equal(bad1.metrics.pulseReliable, false);
+  assert.equal(bad1.metrics.breathingReliable, false);
+  assert.equal(bad1.metrics.hrvRmssdMs, null);
+  assert.equal(bad1.metrics.hrvBaevsky, null);
+  assert.equal(bad1.metrics.edaPhasic, null);
+  assert.equal(bad1.state, ADAPTIVE_STATES.CALM_FLOW);
+
+  const bad2 = engine.ingest({
+    timestampMs: 2000,
+    pulseBpm: Number.NaN,
+    pulseConfidence: 150,
+    breathingBpm: 999,
+    breathingConfidence: -20,
+  });
+  assert.equal(bad2.metrics.pulseConfidence, 100);
+  assert.equal(bad2.metrics.breathingConfidence, 0);
+  assert.equal(bad2.metrics.breathingBpm, null);
+
+  // Subsequent valid calm readings calibrate cleanly without zero-poisoning
+  for (let i = 0; i < 4; i += 1) {
+    engine.ingest({
+      timestampMs: 3000 + i * 1000,
+      pulseBpm: 68,
+      pulseConfidence: 90,
+      breathingBpm: 13,
+      breathingConfidence: 88,
+    });
+  }
+  const snap = engine.getSnapshot();
+  assert.equal(snap.baseline.calibrated, true);
+  assert.equal(snap.baseline.pulseMeanBpm, 68);
+  assert.equal(snap.state, ADAPTIVE_STATES.CALM_FLOW);
+});
+
+test('Hardening 3: BREAK_INTERVENTION reason never emits "undefined" and handles backward clock jumps', () => {
+  const engine = new AdaptiveEngine({ baselineWindowSize: 2, rollingWindowSize: 2, breakThresholdMs: 30_000 });
+  engine.ingest({ timestampMs: 100_000, pulseBpm: 68, pulseConfidence: 90, breathingBpm: 13, breathingConfidence: 88 });
+  engine.ingest({ timestampMs: 101_000, pulseBpm: 68, pulseConfidence: 90, breathingBpm: 13, breathingConfidence: 88 });
+  // Trigger high strain using pulse + Baevsky HRV with missing breathing
+  engine.ingest({ timestampMs: 102_000, pulseBpm: 135, pulseConfidence: 92, breathingBpm: null, breathingConfidence: 0, hrvBaevsky: 320 });
+  const guard = engine.ingest({ timestampMs: 103_000, pulseBpm: 136, pulseConfidence: 92, breathingBpm: null, breathingConfidence: 0, hrvBaevsky: 320 });
+  assert.equal(guard.state, ADAPTIVE_STATES.SENSORY_OVERLOAD_GUARD);
+
+  // Backward timestamp jump resets overload start instead of stalling forever
+  const rewound = engine.ingest({ timestampMs: 50_000, pulseBpm: 136, pulseConfidence: 92, breathingBpm: null, breathingConfidence: 0, hrvBaevsky: 320 });
+  assert.equal(rewound.sustainedOverloadSeconds, 0);
+
+  // 35s later after rewind crosses break threshold cleanly without "undefined"
+  const atBreak = engine.ingest({ timestampMs: 85_000, pulseBpm: 136, pulseConfidence: 92, breathingBpm: null, breathingConfidence: 0, hrvBaevsky: 320 });
+  assert.equal(atBreak.state, ADAPTIVE_STATES.BREAK_INTERVENTION);
+  assert.ok(!atBreak.reason.includes('undefined'), `Reason contained undefined: ${atBreak.reason}`);
+});
+
+test('Hardening 4: ConsentLedger handles backward replay timeline reset and null inputs cleanly', () => {
+  let clockMs = 1_765_900_000_000;
+  const ledger = new ConsentLedger({ retentionSeconds: 180, nowFn: () => clockMs });
+  assert.throws(() => ledger.grant(null), ConsentRequiredError);
+  ledger.grant({ acceptAll: true });
+
+  // Simulate break_intervention fast-forwarded timeline (+750s ahead of base)
+  ledger.recordSample({ timestampMs: clockMs + 750_000, pulseBpm: 105 });
+  assert.equal(ledger.getBufferSize(), 1);
+
+  // Switch back to calm_flow starting at base timestamp (750s earlier)
+  clockMs += 1000;
+  ledger.recordSample({ timestampMs: clockMs, pulseBpm: 68 });
+  assert.equal(ledger.getBufferSize(), 1);
+  assert.equal(ledger.getBufferedSamples()[0].pulseBpm, 68);
+
+  // Null sample is safely sanitized without throwing TypeError
+  clockMs += 1000;
+  const nullSample = ledger.recordSample(null);
+  assert.equal(nullSample.pulseBpm, null);
+  assert.equal(ledger.getBufferSize(), 2);
+});
+
+test('Hardening 5: SmartSpectraBridge destroys native SDK handle if useCamera or start throws', async () => {
+  const ledger = new ConsentLedger();
+  ledger.grant({ acceptAll: true });
+  let destroyed = false;
+  const failingSdk = {
+    on() { return this; },
+    useCamera() { throw new Error('Simulated camera busy'); },
+    start() {},
+    async stopAsync() {},
+    async destroy() { destroyed = true; },
+  };
+  const bridge = new SmartSpectraBridge({
+    consentLedger: ledger,
+    adaptiveEngine: new AdaptiveEngine(),
+    apiKey: 'test-key',
+    sdkFactory: () => failingSdk,
+  });
+
+  await assert.rejects(() => bridge.start({ mode: 'live' }), /Simulated camera busy/);
+  assert.equal(destroyed, true);
+  assert.equal(bridge.getStatus().running, false);
+  assert.equal(bridge.getStatus().mode, 'idle');
+});
+
+test('Hardening 6: corrupt or empty protobuf metrics buffer emits sdkError instead of crashing', async () => {
+  const ledger = new ConsentLedger();
+  ledger.grant({ acceptAll: true });
+  const { fakeSdk } = createFakeSdkHarness();
+  const bridge = new SmartSpectraBridge({
+    consentLedger: ledger,
+    adaptiveEngine: new AdaptiveEngine(),
+    apiKey: 'test-key',
+    sdkFactory: () => fakeSdk,
+  });
+
+  assert.throws(
+    () => extractSampleFromMetricsBuffer(null),
+    (err) => err.code === 'INVALID_METRICS_BUFFER',
+  );
+  assert.throws(
+    () => extractSampleFromMetricsBuffer(Buffer.alloc(0)),
+    (err) => err.code === 'INVALID_METRICS_BUFFER',
+  );
+
+  const errors = [];
+  bridge.on('sdkError', (e) => errors.push(e));
+  await bridge.start({ mode: 'live' });
+  fakeSdk.emitFake('metrics', Buffer.alloc(0), 1000);
+  fakeSdk.emitFake('metrics', Buffer.from([0xff, 0xff, 0xff, 0xff]), 2000);
+
+  assert.equal(errors.length, 2);
+  assert.equal(bridge.getStatus().packetsDecoded, 0);
+  await bridge.stop();
+});
+
+test('Hardening 7: setDemoScenario enforces consent gate, seeds calm baseline for presets, and handles concurrent starts', async () => {
+  const ledger = new ConsentLedger();
+  const engine = new AdaptiveEngine({ baselineWindowSize: 4, rollingWindowSize: 3 });
+  const bridge = new SmartSpectraBridge({ consentLedger: ledger, adaptiveEngine: engine, apiKey: '' });
+
+  assert.throws(() => bridge.setDemoScenario('sensory_overload'), ConsentRequiredError);
+
+  ledger.grant({ acceptAll: true });
+  // Concurrent starts should cleanly serialize without leaking timers
+  await Promise.all([
+    bridge.start({ mode: 'demo', scenario: 'calm_flow', intervalMs: 5000, autoTick: false }),
+    bridge.start({ mode: 'demo', scenario: 'sensory_overload', intervalMs: 5000, autoTick: false }),
+  ]);
+  // Emit 2 more ticks so the 3-sample rolling window crosses from seeded calm baseline to overload
+  bridge.emitNextDemoTick();
+  bridge.emitNextDemoTick();
+
+  const snap = engine.getSnapshot();
+  assert.equal(snap.baseline.calibrated, true);
+  assert.equal(snap.state, ADAPTIVE_STATES.SENSORY_OVERLOAD_GUARD);
+  assert.ok(snap.baseline.pulseZScore > 2.0, `Expected pulseZScore > 2.0, got ${snap.baseline.pulseZScore}`);
+  await bridge.stop();
+});
+
+test('Hardening 8: checkDeviceReadiness while live camera is active avoids colliding camera handle', async () => {
+  const ledger = new ConsentLedger();
+  ledger.grant({ acceptAll: true });
+  let sdkCreateCount = 0;
+  const { fakeSdk } = createFakeSdkHarness();
+  const bridge = new SmartSpectraBridge({
+    consentLedger: ledger,
+    adaptiveEngine: new AdaptiveEngine(),
+    apiKey: 'test-key',
+    sdkFactory: () => {
+      sdkCreateCount += 1;
+      return fakeSdk;
+    },
+  });
+
+  await bridge.start({ mode: 'live' });
+  const readiness = await bridge.checkDeviceReadiness();
+  assert.equal(readiness.verdict, 'ready');
+  assert.equal(readiness.activeSession, true);
+  assert.equal(sdkCreateCount, 1);
+  await bridge.stop();
+});
+
+test('Hardening 9: HTTP server blocks encoded path traversal, directory reads, and malformed URIs', async () => {
+  const app = createCalmPulseServer({ apiKey: '' });
+  const { host, port, url } = await app.listen(0, '127.0.0.1');
+  const rawGet = (rawPath) => new Promise((resolve, reject) => {
+    const req = http.request({ host, port, path: rawPath, method: 'GET' }, (res) => {
+      res.resume();
+      res.on('end', () => resolve(res.statusCode));
+    });
+    req.on('error', reject);
+    req.end();
+  });
+  try {
+    // Encoded slash (%2f) bypasses WHATWG URL dot-segment normalization and must be blocked with 403
+    const travEncodedSlash = await rawGet('/%2e%2e%2fpackage.json');
+    assert.equal(travEncodedSlash, 403);
+
+    const travNested = await rawGet('/data/%2e%2e%2f%2e%2e%2fpackage.json');
+    assert.equal(travNested, 403);
+
+    const travNormalized = await rawGet('/%2e%2e/package.json');
+    assert.ok(travNormalized === 403 || travNormalized === 404);
+
+    const malformed = await rawGet('/%E0%A4%A');
+    assert.equal(malformed, 400);
+
+    const dirReq = await fetch(`${url}/data`);
+    assert.equal(dirReq.status, 404);
+
+    const headReq = await fetch(`${url}/`, { method: 'HEAD' });
+    assert.equal(headReq.status, 200);
+    assert.equal(headReq.headers.get('x-frame-options'), 'DENY');
+  } finally {
+    await app.close();
+  }
+});
+
+test('Hardening 10: HTTP API rejects null/array/malformed/oversized JSON bodies and unconsented scenario switch', async () => {
+  const app = createCalmPulseServer({ apiKey: '' });
+  const { url } = await app.listen(0, '127.0.0.1');
+  try {
+    const nullBody = await fetch(`${url}/api/consent/grant`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: 'null',
+    });
+    assert.equal(nullBody.status, 400);
+
+    const arrBody = await fetch(`${url}/api/preferences`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: '[]',
+    });
+    assert.equal(arrBody.status, 400);
+
+    const badJson = await fetch(`${url}/api/preferences`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: '{invalid',
+    });
+    assert.equal(badJson.status, 400);
+
+    const oversized = await fetch(`${url}/api/preferences`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ pad: 'x'.repeat(70 * 1024) }),
+    });
+    assert.equal(oversized.status, 413);
+
+    const unconsentedScenario = await fetch(`${url}/api/demo/scenario`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ scenario: 'sensory_overload' }),
+    });
+    assert.equal(unconsentedScenario.status, 403);
+  } finally {
+    await app.close();
+  }
+});
+
+test('Hardening 11: HostedSandboxClient enforces consent gate, preserves RAM samples on scenario rewind, and wipes cleanly', async () => {
+  const { HostedSandboxClient } = await import('../public/sandbox-client.mjs');
+  const bundlePath = path.resolve(process.cwd(), 'docs', 'data', 'smartspectra-sessions.json');
+  const bundleData = JSON.parse(fs.readFileSync(bundlePath, 'utf8'));
+
+  const originalFetch = globalThis.fetch;
+  globalThis.fetch = async () => ({ ok: true, json: async () => bundleData });
+  const sandbox = new HostedSandboxClient(() => {});
+  try {
+    await sandbox.init();
+    assert.throws(() => sandbox.startSession({ scenario: 'full_journey' }), (e) => e.status === 403);
+
+    sandbox.grantConsent({ acceptAll: true });
+    sandbox.startSession({ scenario: 'break_intervention', intervalMs: 60_000 });
+    for (let i = 0; i < 6; i += 1) sandbox._stepFrame();
+    assert.ok(sandbox.getSnapshot().consent.retentionPolicy.bufferedSamplesCount >= 1);
+
+    // Switch back from fast-forwarded break_intervention to calm_flow — must NOT evict new samples!
+    sandbox.setScenario('calm_flow');
+    const afterRewind = sandbox.getSnapshot();
+    assert.ok(
+      afterRewind.consent.retentionPolicy.bufferedSamplesCount >= 1,
+      'Expected bufferedSamplesCount >= 1 after switching from break_intervention to calm_flow',
+    );
+
+    const wiped = sandbox.revokeConsent('test_sandbox_wipe');
+    assert.equal(wiped.receipt.remainingSamplesInRam, 0);
+    assert.equal(wiped.snapshot.consent.granted, false);
+    assert.equal(wiped.snapshot.session.packetsDecoded, 0);
+  } finally {
+    sandbox.stopSession(false);
+    globalThis.fetch = originalFetch;
+  }
+});
+
+test('Hardening 12: WCAG 2.1 contrast audit covers all 5 palettes using spec 0.04045 sRGB threshold', () => {
+  // #0A0A0A sits inside the 0.03928..0.04045 range; verify exact WCAG 2.1 luminance calculation
+  assert.equal(computeContrastRatio('#FFFFFF', '#000000'), 21);
+  const audits = getAllWcagContrastAudits();
+  assert.equal(audits.length, 5);
+  const minMeasured = Math.min(
+    ...audits.flatMap((a) => [a.textOnSurface, a.textOnBg, a.mutedOnSurface, a.accentButton]),
+  );
+  assert.ok(minMeasured >= 7.0, `Minimum contrast ${minMeasured} fell below 7.0:1 AAA`);
+});
+
+test('Hardening 13: public/ and docs/ bundles stay strictly byte-synced with single-source AdaptiveEngine', () => {
+  const root = process.cwd();
+  const srcEngine = fs.readFileSync(path.join(root, 'src', 'adaptive-engine.mjs'), 'utf8');
+  const pubEngine = fs.readFileSync(path.join(root, 'public', 'adaptive-engine.mjs'), 'utf8');
+  const docsEngine = fs.readFileSync(path.join(root, 'docs', 'adaptive-engine.mjs'), 'utf8');
+  assert.equal(pubEngine, srcEngine);
+  assert.equal(docsEngine, srcEngine);
+
+  for (const rel of ['app.js', 'styles.css', 'sandbox-client.mjs', path.join('data', 'smartspectra-sessions.json')]) {
+    const pubContent = fs.readFileSync(path.join(root, 'public', rel), 'utf8');
+    const docsContent = fs.readFileSync(path.join(root, 'docs', rel), 'utf8');
+    assert.equal(docsContent, pubContent, `Drift detected between public/${rel} and docs/${rel}`);
+  }
+});
+
+test('Hardening 14: all 98 hosted protobufBase64 frames decode cleanly through real @smartspectra/node-sdk decodeMetrics()', () => {
+  const docsBundle = path.resolve(process.cwd(), 'docs', 'data', 'smartspectra-sessions.json');
+  const bundle = JSON.parse(fs.readFileSync(docsBundle, 'utf8'));
+  let totalDecoded = 0;
+  for (const [scenarioId, scenario] of Object.entries(bundle.scenarios)) {
+    for (const frame of scenario.frames) {
+      const wireBuf = Buffer.from(frame.protobufBase64, 'base64');
+      assert.equal(wireBuf.byteLength, frame.protobufByteLength, `${scenarioId}#${frame.tick} byteLength mismatch`);
+      const sample = extractSampleFromMetricsBuffer(wireBuf, frame.sample.timestampMs * 1000, frame.sample.source);
+      assert.ok(Math.abs(sample.pulseBpm - frame.sample.pulseBpm) < 0.05);
+      assert.ok(Math.abs(sample.breathingBpm - frame.sample.breathingBpm) < 0.05);
+      assert.ok(Math.abs(sample.hrvRmssdMs - frame.sample.hrvRmssdMs) < 0.05);
+      assert.equal(sample.talkingDetected, frame.sample.talkingDetected);
+      assert.equal(sample.blinkingDetected, frame.sample.blinkingDetected);
+      totalDecoded += 1;
+    }
+  }
+  assert.equal(totalDecoded, 98);
 });

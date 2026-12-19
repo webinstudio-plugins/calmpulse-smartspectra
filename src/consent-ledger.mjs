@@ -68,7 +68,8 @@ export class ConsentLedger {
    * where the user checked every required consent checkbox).
    */
   grant(options = {}) {
-    const scope = options.acceptAll === true
+    const opts = options && typeof options === 'object' ? options : {};
+    const scope = opts.acceptAll === true
       ? {
           cameraAccess: true,
           presageCloudInference: true,
@@ -76,10 +77,10 @@ export class ConsentLedger {
           nonMedicalAcknowledged: true,
         }
       : {
-          cameraAccess: Boolean(options.cameraAccess),
-          presageCloudInference: Boolean(options.presageCloudInference),
-          adaptiveUiChanges: Boolean(options.adaptiveUiChanges),
-          nonMedicalAcknowledged: Boolean(options.nonMedicalAcknowledged),
+          cameraAccess: Boolean(opts.cameraAccess),
+          presageCloudInference: Boolean(opts.presageCloudInference),
+          adaptiveUiChanges: Boolean(opts.adaptiveUiChanges),
+          nonMedicalAcknowledged: Boolean(opts.nonMedicalAcknowledged),
         };
 
     const missing = Object.entries(scope)
@@ -102,8 +103,8 @@ export class ConsentLedger {
       consentId,
       scope,
       // Privacy-by-default: Presage SDK telemetry stays OFF unless user explicitly opts in.
-      sdkTelemetryOptIn: options.sdkTelemetryOptIn === true,
-      sourceMode: options.sourceMode || 'unspecified',
+      sdkTelemetryOptIn: opts.sdkTelemetryOptIn === true,
+      sourceMode: typeof opts.sourceMode === 'string' && opts.sourceMode.trim() ? opts.sourceMode.trim() : 'unspecified',
     };
 
     const receipt = {
@@ -147,32 +148,40 @@ export class ConsentLedger {
    */
   recordSample(sample) {
     this.assertGranted('record physiological sample');
+    const s = sample && typeof sample === 'object' ? sample : {};
     const wallNowMs = this.nowFn();
-    const timelineMs = Number.isFinite(sample?.timestampMs) ? sample.timestampMs : wallNowMs;
+    const timelineMs = Number.isFinite(s.timestampMs) ? s.timestampMs : wallNowMs;
 
     // Explicitly whitelist numeric/status fields only (never video/image bytes).
     const sanitized = {
       timestampMs: timelineMs,
       recordedAtMs: wallNowMs,
-      pulseBpm: Number.isFinite(sample.pulseBpm) ? sample.pulseBpm : null,
-      pulseConfidence: Number.isFinite(sample.pulseConfidence) ? sample.pulseConfidence : null,
-      pulseStable: Boolean(sample.pulseStable),
-      breathingBpm: Number.isFinite(sample.breathingBpm) ? sample.breathingBpm : null,
-      breathingConfidence: Number.isFinite(sample.breathingConfidence) ? sample.breathingConfidence : null,
-      breathingStable: Boolean(sample.breathingStable),
-      hrvRmssdMs: Number.isFinite(sample.hrvRmssdMs) ? sample.hrvRmssdMs : null,
-      hrvBaevsky: Number.isFinite(sample.hrvBaevsky) ? sample.hrvBaevsky : null,
-      pulseTrace: Number.isFinite(sample.pulseTrace) ? sample.pulseTrace : null,
-      breathingTrace: Number.isFinite(sample.breathingTrace) ? sample.breathingTrace : null,
-      edaPhasic: Number.isFinite(sample.edaPhasic) ? sample.edaPhasic : null,
-      blinkingDetected: typeof sample.blinkingDetected === 'boolean' ? sample.blinkingDetected : null,
-      talkingDetected: typeof sample.talkingDetected === 'boolean' ? sample.talkingDetected : null,
-      source: typeof sample.source === 'string' ? sample.source : 'unknown',
+      pulseBpm: Number.isFinite(s.pulseBpm) ? s.pulseBpm : null,
+      pulseConfidence: Number.isFinite(s.pulseConfidence) ? s.pulseConfidence : null,
+      pulseStable: Boolean(s.pulseStable),
+      breathingBpm: Number.isFinite(s.breathingBpm) ? s.breathingBpm : null,
+      breathingConfidence: Number.isFinite(s.breathingConfidence) ? s.breathingConfidence : null,
+      breathingStable: Boolean(s.breathingStable),
+      hrvRmssdMs: Number.isFinite(s.hrvRmssdMs) ? s.hrvRmssdMs : null,
+      hrvBaevsky: Number.isFinite(s.hrvBaevsky) ? s.hrvBaevsky : null,
+      pulseTrace: Number.isFinite(s.pulseTrace) ? s.pulseTrace : null,
+      breathingTrace: Number.isFinite(s.breathingTrace) ? s.breathingTrace : null,
+      edaPhasic: Number.isFinite(s.edaPhasic) ? s.edaPhasic : null,
+      blinkingDetected: typeof s.blinkingDetected === 'boolean' ? s.blinkingDetected : null,
+      talkingDetected: typeof s.talkingDetected === 'boolean' ? s.talkingDetected : null,
+      source: typeof s.source === 'string' ? s.source : 'unknown',
     };
 
-    this._latestTimelineMs = this._latestTimelineMs === null
-      ? timelineMs
-      : Math.max(this._latestTimelineMs, timelineMs);
+    // If a new replay scenario or a second pre-recorded video restarts with earlier
+    // timestamps, reset the timeline epoch so new samples are not falsely pruned.
+    if (this._latestTimelineMs !== null && timelineMs < this._latestTimelineMs - 5_000) {
+      this._latestTimelineMs = timelineMs;
+      this._ringBuffer = this._ringBuffer.filter((item) => item.timestampMs <= timelineMs);
+    } else {
+      this._latestTimelineMs = this._latestTimelineMs === null
+        ? timelineMs
+        : Math.max(this._latestTimelineMs, timelineMs);
+    }
     this._ringBuffer.push(sanitized);
     this.pruneExpired(wallNowMs);
     return sanitized;

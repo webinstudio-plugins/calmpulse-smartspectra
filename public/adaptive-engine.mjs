@@ -55,7 +55,7 @@ export function parseHexColor(hex) {
 
 export function relativeLuminance(hex) {
   const { r, g, b } = parseHexColor(hex);
-  const linearize = (c) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
+  const linearize = (c) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
   return 0.2126 * linearize(r) + 0.7152 * linearize(g) + 0.0722 * linearize(b);
 }
 
@@ -340,6 +340,19 @@ export class AdaptiveEngine {
     this._stateHistory = [];
   }
 
+  /**
+   * Calibrates the personal resting baseline (for direct demo preset jumps)
+   * without filling the live rolling window with stale calm samples.
+   */
+  seedBaseline(pulseValues = [], breathingValues = []) {
+    this._baselinePulse = pulseValues
+      .filter((v) => Number.isFinite(v) && v > 20 && v <= 250)
+      .slice(0, this.baselineWindowSize);
+    this._baselineBreathing = breathingValues
+      .filter((v) => Number.isFinite(v) && v > 2 && v <= 80)
+      .slice(0, this.baselineWindowSize);
+  }
+
   setPreferences(prefs = {}) {
     if (typeof prefs.darkSensoryGuard === 'boolean') {
       this.darkSensoryGuard = prefs.darkSensoryGuard;
@@ -361,15 +374,25 @@ export class AdaptiveEngine {
    */
   ingest(sample) {
     const timestampMs = Number.isFinite(sample?.timestampMs) ? sample.timestampMs : Date.now();
-    const pulseBpm = Number.isFinite(sample?.pulseBpm) ? sample.pulseBpm : null;
-    const pulseConfidence = Number.isFinite(sample?.pulseConfidence) ? sample.pulseConfidence : 0;
-    const breathingBpm = Number.isFinite(sample?.breathingBpm) ? sample.breathingBpm : null;
-    const breathingConfidence = Number.isFinite(sample?.breathingConfidence)
-      ? sample.breathingConfidence
+    const rawPulse = Number.isFinite(sample?.pulseBpm) ? sample.pulseBpm : null;
+    const pulseBpm = rawPulse !== null && rawPulse > 20 && rawPulse <= 250 ? rawPulse : null;
+    const pulseConfidence = Number.isFinite(sample?.pulseConfidence)
+      ? Math.max(0, Math.min(100, sample.pulseConfidence))
       : 0;
-    const hrvRmssdMs = Number.isFinite(sample?.hrvRmssdMs) ? sample.hrvRmssdMs : null;
-    const hrvBaevsky = Number.isFinite(sample?.hrvBaevsky) ? sample.hrvBaevsky : null;
-    const edaPhasic = Number.isFinite(sample?.edaPhasic) ? sample.edaPhasic : null;
+    const rawBreathing = Number.isFinite(sample?.breathingBpm) ? sample.breathingBpm : null;
+    const breathingBpm = rawBreathing !== null && rawBreathing > 2 && rawBreathing <= 80 ? rawBreathing : null;
+    const breathingConfidence = Number.isFinite(sample?.breathingConfidence)
+      ? Math.max(0, Math.min(100, sample.breathingConfidence))
+      : 0;
+    const hrvRmssdMs = Number.isFinite(sample?.hrvRmssdMs) && sample.hrvRmssdMs >= 0
+      ? sample.hrvRmssdMs
+      : null;
+    const hrvBaevsky = Number.isFinite(sample?.hrvBaevsky) && sample.hrvBaevsky >= 0
+      ? sample.hrvBaevsky
+      : null;
+    const edaPhasic = Number.isFinite(sample?.edaPhasic) && sample.edaPhasic >= 0
+      ? sample.edaPhasic
+      : null;
     const blinkingDetected = typeof sample?.blinkingDetected === 'boolean' ? sample.blinkingDetected : null;
     const talkingDetected = typeof sample?.talkingDetected === 'boolean' ? sample.talkingDetected : null;
 
@@ -479,14 +502,14 @@ export class AdaptiveEngine {
       nextState = this._state;
       reason = 'Active speech detected (face.talking) — holding abrupt UI transitions until you pause speaking.';
     } else if (isHighAutonomicLoad) {
-      if (this._overloadStartedAtMs === null) {
+      if (this._overloadStartedAtMs === null || timestampMs < this._overloadStartedAtMs) {
         this._overloadStartedAtMs = timestampMs;
       }
       sustainedOverloadMs = Math.max(0, timestampMs - this._overloadStartedAtMs);
 
       if (sustainedOverloadMs >= this.breakThresholdMs) {
         nextState = ADAPTIVE_STATES.BREAK_INTERVENTION;
-        reason = `Sustained elevated pulse (${rollingPulse?.toFixed(0)} BPM) & rapid breathing (${rollingBreathing?.toFixed(1)} br/min) for ${Math.round(sustainedOverloadMs / 1000)}s — offering a gentle guilt-free micro-break.`;
+        reason = `Sustained elevated pulse (${rollingPulse?.toFixed(0) ?? '--'} BPM) & rapid breathing (${rollingBreathing?.toFixed(1) ?? '--'} br/min) for ${Math.round(sustainedOverloadMs / 1000)}s — offering a gentle guilt-free micro-break.`;
       } else {
         nextState = ADAPTIVE_STATES.SENSORY_OVERLOAD_GUARD;
         reason = `Autonomic strain score ${strainScore}/100 (pulse drift +${pulseZ.toFixed(1)}σ, breathing ${rollingBreathing?.toFixed(1) ?? '--'} br/min) — activating WCAG AAA Sensory Overload Guard & breathing pacer.`;

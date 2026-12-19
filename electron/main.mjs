@@ -57,10 +57,26 @@ async function bootElectron() {
   bindSmartSpectraIpc(win);
   await win.loadURL(url);
 
-  app.on('window-all-closed', async () => {
-    await calmPulseServer.bridge.revokeConsentAndWipe('electron_window_closed');
-    await calmPulseServer.close();
-    if (process.platform !== 'darwin') app.quit();
+  let cleanedUp = false;
+  const cleanup = async (reason) => {
+    if (cleanedUp) return;
+    cleanedUp = true;
+    try {
+      await calmPulseServer.bridge.revokeConsentAndWipe(reason);
+      await calmPulseServer.close();
+    } catch (err) {
+      console.error('[CalmPulse Electron] Cleanup error:', err);
+    }
+  };
+
+  app.on('before-quit', () => {
+    void cleanup('electron_before_quit');
+  });
+
+  app.on('window-all-closed', () => {
+    cleanup('electron_window_closed').finally(() => {
+      app.quit();
+    });
   });
 }
 

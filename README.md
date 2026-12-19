@@ -37,7 +37,7 @@ When sensory overload or prolonged deadline stress sets in, bright blue-shifted 
 > - **Hosted Interactive Demo:** [https://webinstudio-plugins.github.io/calmpulse-smartspectra/](https://webinstudio-plugins.github.io/calmpulse-smartspectra/)
 > - **1080p Full HD Walkthrough Video (`67.9s`, H.264 MP4):** [Watch / Download `calmpulse-smartspectra-demo.mp4` (`v1.1.0`)](https://github.com/webinstudio-plugins/calmpulse-smartspectra/releases/download/v1.1.0/calmpulse-smartspectra-demo.mp4)
 > - **Presage Runtime:** `@smartspectra/node-sdk@3.5.0` verified with **`6/6`** metrics authorized by Presage's `MetricGatingCalculator` + real `presage.smartspectra.Metrics` protobuf encode/decode round-trips + `sdk.useFile()` & `sdk.useCamera()` paths.
-> - **Automated CI & Visual QA:** **`43/43`** unit & integration tests passing on Node 22 & 24 (**GitHub Actions CI GREEN**), plus headless Playwright verification at `1440×900` desktop and `390×844` mobile (**`0px` overflow**, **`0` console errors**, **`0` failed requests**, minimum measured contrast **`>= 7.12:1` WCAG AAA**).
+> - **Automated CI & Visual QA:** **`57/57`** unit, security, and integration tests passing on Node 22 & 24 (**GitHub Actions CI GREEN**), plus headless Playwright verification at `1440×900` desktop and `390×844` mobile (**`0px` overflow**, **`0` console errors**, **`0` failed requests**, minimum measured contrast **`>= 7.12:1` WCAG AAA**).
 
 ### 1. Biophilic Daylight Workspace, 1-Click Recovery CTA & Hard Informed Consent Gate
 ![CalmPulse Daylight Biophilic Hero and Hard Informed Consent Gate Dialog](https://raw.githubusercontent.com/webinstudio-plugins/calmpulse-smartspectra/main/docs/screenshots/01_calmpulse_consent_gate_hero.png)
@@ -152,15 +152,15 @@ Uses Presage's official `@smartspectra/node-sdk/main` (`bindSmartSpectraIpc`) an
 
 ```bash
 npm run build:pages   # Encodes & decodes 98 real protobuf frames -> exports docs/
-npm test              # Runs 43 automated unit & integration tests (node:test)
+npm test              # Runs 57 automated unit, security & integration tests (node:test)
 ```
 
 Verifies:
-- Real `@smartspectra/node-sdk@3.5.0` native runtime import, version, metric bundles, and `Metrics` protobuf encode/decode round-trips (including `cardio`, `breathing`, `face.blinking`, `face.talking`, and `eda.trace`)
-- Engine-level Hard Consent Gate (`ConsentRequiredError` & HTTP `403`), raw-frame stripping, 180-second volatile ring-buffer eviction, and 1-click memory wipe receipts
-- Mathematical WCAG 2.1 AAA contrast verification (`>= 7.0:1`) across all 5 palettes (`getAllWcagContrastAudits()`)
-- Meeting-Aware Talking Guard, High-Legibility / Dyslexia-Safe typography preference, autonomic state transitions (`CALM_FLOW -> ELEVATED_LOAD -> SENSORY_OVERLOAD_GUARD -> BREAK_INTERVENTION -> recovery`), and synchronized breathing pacer math
-- Live `useCamera`, headless `useFile`, `enableTelemetry: false` privacy default, HTTP REST API, CSP headers, SSE streaming, and hosted GitHub Pages bundle integrity
+- Real `@smartspectra/node-sdk@3.5.0` native runtime import, version, metric bundles, all 16 `ValidationCode` mappings, and `Metrics` protobuf encode/decode round-trips across all 98 hosted frames (including `cardio`, `breathing`, `face.blinking`, `face.talking`, and `eda.trace`)
+- Engine-level Hard Consent Gate (`ConsentRequiredError` & HTTP `403` across all session/scenario endpoints), raw-frame stripping, 180-second volatile ring-buffer eviction + backward replay timeline handling, and 1-click memory wipe receipts
+- Mathematical WCAG 2.1 AAA contrast verification (`>= 7.0:1`, spec `0.04045` sRGB threshold) across all 5 palettes (`getAllWcagContrastAudits()`)
+- Physiological bounds sanitization (`0`/negative/`NaN` rejection), Meeting-Aware Talking Guard, High-Legibility / Dyslexia-Safe typography preference, autonomic state transitions (`CALM_FLOW -> ELEVATED_LOAD -> SENSORY_OVERLOAD_GUARD -> BREAK_INTERVENTION -> recovery`), and synchronized breathing pacer math
+- Live `useCamera`, headless `useFile`, native SDK cleanup on start failure, malformed protobuf resilience, `enableTelemetry: false` privacy default, HTTP path-traversal & payload validation, CSP headers, SSE streaming, and byte-identical `public/` -> `docs/` GitHub Pages bundle integrity
 
 ---
 

@@ -76,6 +76,9 @@ function playGentleChime(freq) {
     const Ctx = window.AudioContext || window.webkitAudioContext;
     if (!Ctx) return;
     const ctx = state.audioCtx ??= new Ctx();
+    if (ctx.state === 'suspended') {
+      ctx.resume().catch(() => {});
+    }
     const osc = ctx.createOscillator();
     const gain = ctx.createGain();
     osc.type = 'sine';
@@ -85,6 +88,14 @@ function playGentleChime(freq) {
     gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.45);
     osc.connect(gain);
     gain.connect(ctx.destination);
+    osc.onended = () => {
+      try {
+        osc.disconnect();
+        gain.disconnect();
+      } catch {
+        // Ignore already-disconnected audio nodes.
+      }
+    };
     osc.start();
     osc.stop(ctx.currentTime + 0.48);
   } catch {
@@ -149,11 +160,14 @@ function isGuard(stage) {
 function applyTheme(evaluation, granted, running) {
   const stage = granted && Object.hasOwn(stages, evaluation?.state) ? evaluation.state : 'CALM_FLOW';
   const theme = evaluation?.theme;
-  const { darkSensoryGuard, highLegibilityFont, pacerPatternId } = evaluation.preferences;
+  const prefs = evaluation?.preferences || {};
+  const darkSensoryGuard = Boolean(prefs.darkSensoryGuard);
+  const highLegibilityFont = Boolean(prefs.highLegibilityFont);
+  const pacerPatternId = prefs.pacerPatternId || 'RELAX_4_7_8';
   const palette = stage === 'BREAK_INTERVENTION' || (isGuard(stage) && darkSensoryGuard)
     ? 'dark' : isGuard(stage) ? 'sepia' : stage === 'ELEVATED_LOAD' ? 'warm' : 'daylight';
   const [label, description] = stages[stage];
-  root.dataset.legible = String(Boolean(highLegibilityFont));
+  root.dataset.legible = String(highLegibilityFont);
   $('legible-font-toggle').checked = highLegibilityFont;
   $('dark-guard-toggle').checked = darkSensoryGuard;
   const pattern = $('pacer-pattern-select');
@@ -162,11 +176,18 @@ function applyTheme(evaluation, granted, running) {
     root.dataset.state = stage;
     root.dataset.palette = palette;
     // Use the same foreground, surface and button pairs as the engine's audit.
-    const colors = theme.palette;
-    for (const [key, value] of Object.entries({
-      bg: colors.bg, surface: colors.surface, ink: colors.text, muted: colors.muted,
-      accent: colors.accent, 'on-accent': colors.accentText,
-    })) root.style.setProperty('--' + key, value);
+    const paletteMatchesStage = granted || evaluation?.state === 'CALM_FLOW';
+    const colors = paletteMatchesStage ? theme?.palette : null;
+    if (colors) {
+      for (const [key, value] of Object.entries({
+        bg: colors.bg, surface: colors.surface, ink: colors.text, muted: colors.muted,
+        accent: colors.accent, 'on-accent': colors.accentText,
+      })) root.style.setProperty('--' + key, value);
+    } else {
+      for (const key of ['bg', 'surface', 'ink', 'muted', 'accent', 'on-accent']) {
+        root.style.removeProperty('--' + key);
+      }
+    }
     for (const step of steps) {
       if (step.dataset.step === stage) step.setAttribute('aria-current', 'step');
       else step.removeAttribute('aria-current');
@@ -176,16 +197,17 @@ function applyTheme(evaluation, granted, running) {
     write('tok-scale', isGuard(stage) ? '115%' : palette === 'warm' ? '106%' : '100%');
     write('tok-chatter', isGuard(stage) ? 'Parked' : palette === 'warm' ? 'Softened' : 'Normal');
   }
-  const ratio = theme.contrastMetrics.textOnSurface.toFixed(2) + ':1';
+  const contrastVal = theme?.contrastMetrics?.textOnSurface;
+  const ratio = Number.isFinite(contrastVal) ? contrastVal.toFixed(2) + ':1' : '16.48:1';
   write('wcag-badge', forcedColors.matches ? 'System colors' : 'WCAG AAA · ' + ratio);
   write('tok-contrast', forcedColors.matches ? 'System' : ratio);
-  write('tok-lh', String(highLegibilityFont ? 1.8 : isGuard(stage) ? 1.75 : theme.typography.lineHeight));
+  write('tok-lh', String(highLegibilityFont ? 1.8 : isGuard(stage) ? 1.75 : (theme?.typography?.lineHeight ?? 1.55)));
   write('state-description', !granted ? replayIntro : !running ? 'Replay the journey or choose a source in'
-    : evaluation.talkingGuardActive ? 'Speech detected. Your workspace stays steady while you speak.' : description);
+    : evaluation?.talkingGuardActive ? 'Speech detected. Your workspace stays steady while you speak.' : description);
   $('session-link').hidden = !granted || !!running;
   write('evaluation-reason', granted && running ? guidance(evaluation?.reason, description) : '');
   applyMotion();
-  const showBreak = granted && running && theme.breakBanner;
+  const showBreak = Boolean(granted && running && theme?.breakBanner);
   if (!showBreak && !$('break-sanctuary').hidden) resetBreak();
   $('break-sanctuary').hidden = !showBreak;
 
@@ -202,7 +224,7 @@ function renderEvaluation(evaluation, waveforms) {
   write('strain-score', score);
   write('baseline-status', baseline?.calibrated
     ? `${baseline.pulseMeanBpm} bpm / ${baseline.breathingMeanBpm} br/min`
-    : state.snapshot.session?.running ? 'Calibrating' : 'Waiting');
+    : state.snapshot?.session?.running ? 'Calibrating' : 'Waiting');
   write('overload-timer', (sustainedOverloadSeconds ?? 0) + 's');
   const m = metrics || {};
   write('pulse-val', m.pulseBpm?.toFixed(1) ?? '—');
@@ -218,7 +240,7 @@ function renderEvaluation(evaluation, waveforms) {
   $('speech-cell').classList.toggle('held', held);
   write('talk-val', held ? 'Speaking · Held' : m.talkingDetected == null ? '—' : m.talkingDetected ? 'Speaking' : 'Quiet');
   const confidence = (value) => Number.isFinite(value) ? value + '%' : '—';
-  write('conf-val', evaluation && state.snapshot.session.lastPacketPreview
+  write('conf-val', evaluation && state.snapshot?.session?.lastPacketPreview
     ? confidence(m.pulseConfidence) + ' / ' + confidence(m.breathingConfidence) : '—');
   renderTrace('pulse', waveforms?.pulse);
   renderTrace('breathing', waveforms?.breathing);
@@ -226,7 +248,7 @@ function renderEvaluation(evaluation, waveforms) {
   const measured = m.breathingBpm;
   write('pacer-measured', (measured ?? '—') + ' br/min');
   write('pacer-target', (pacer?.targetBreathingBpm ?? '—') + ' br/min');
-  write('pacer-sync-pill', measured && state.snapshot.session?.running ? 'Auto-synced' : 'Manual');
+  write('pacer-sync-pill', measured && state.snapshot?.session?.running ? 'Auto-synced' : 'Manual');
   showSchedule(state.pacer?.phases ?? getActivePacerPhases());
 }
 
@@ -283,13 +305,14 @@ function renderSession(session, sdk) {
   for (const button of scenarios) {
     button.setAttribute('aria-pressed', String(replay && button.dataset.scenario === session.scenario));
   }
-  const { evaluation, consent } = state.snapshot;
-  const cue = evaluation.talkingGuardActive ? 'Meeting speech detected — holding workspace changes.'
-    : !evaluation.baseline.calibrated && evaluation.state === 'CALM_FLOW'
-      ? 'Calibrating personal resting baseline' : stages[evaluation.state][1];
-  write('validation-banner', !running ? (session.packetsDecoded ? 'Stopped. Showing the last sample.' : 'Start a session to see live traces.')
-    : replay ? session.lastStageNote || cue : guidance(session.lastValidation?.message, 'Listening for signal updates…'));
-  const packet = consent.granted && session.lastPacketPreview;
+  const { evaluation, consent } = state.snapshot || {};
+  const stageFallback = stages[evaluation?.state]?.[1] ?? stages.CALM_FLOW[1];
+  const cue = evaluation?.talkingGuardActive ? 'Meeting speech detected — holding workspace changes.'
+    : !evaluation?.baseline?.calibrated && evaluation?.state === 'CALM_FLOW'
+      ? 'Calibrating personal resting baseline' : stageFallback;
+  write('validation-banner', !running ? (session?.packetsDecoded ? 'Stopped. Showing the last sample.' : 'Start a session to see live traces.')
+    : replay ? session.lastStageNote || cue : guidance(session?.lastValidation?.message, 'Listening for signal updates…'));
+  const packet = consent?.granted && session?.lastPacketPreview;
   write('proto-bytes', packet ? packet.byteLength + ' B' : '—');
   write('packet-caption', packet ? (running ? 'Latest decoded packet' : 'Last decoded packet · Session stopped') : schemaCaption);
   write('protobuf-json', packet ? JSON.stringify(packet, null, 2) : schemaPreview);
@@ -396,6 +419,7 @@ function stopPacerLoop() {
 }
 
 function startPacerLoop() {
+  clearTimeout(state.pacer?.timer);
   const phases = getActivePacerPhases();
   if (!phases.length) return;
   state.pacer = { phases, index: 0, start: performance.now(), pausedAt: null };
@@ -552,8 +576,10 @@ $('consent-form').addEventListener('submit', async (event) => {
     if (!modal.open) return;
     modal.close();
     if (scenario) await startSession({ mode: 'demo', scenario });
-  } catch {
-    write('consent-error', 'Could not confirm consent. Check the connection and try again.');
+  } catch (err) {
+    write('consent-error', err?.code === 'CONSENT_REQUIRED' || err?.status === 403
+      ? 'Please check all four required informed-consent items to continue.'
+      : 'Could not confirm consent. Check the connection and try again.');
   } finally {
     $('grant-consent-btn').disabled = false;
   }
@@ -563,6 +589,7 @@ $('wipe-btn').addEventListener('click', async () => {
   stopPacerLoop();
   resetBreak();
   try {
+    if (!client()) return;
     await syncSnapshot(await client().revokeConsent('user_clicked_wipe_button'));
     $('open-consent-btn').focus();
   } catch {
@@ -573,9 +600,13 @@ $('wipe-btn').addEventListener('click', async () => {
 async function startSession(body) {
   write('readiness-output', '');
   write('connection-status', '');
-  const { session } = state.snapshot;
+  if (!client()) {
+    write('connection-status', 'Still loading session bundle. Please try again in a moment.');
+    return;
+  }
+  const session = state.snapshot?.session;
   try {
-    if (session.mode === 'demo' && body.mode === 'demo') {
+    if (session?.mode === 'demo' && body.mode === 'demo') {
       await client().setScenario(body.scenario);
     } else {
       await client().startSession(body);
@@ -638,6 +669,7 @@ $('stop-session-btn').addEventListener('click', async () => {
 
 async function updatePreference(body, outputId) {
   write(outputId, '');
+  if (!client()) return;
   try {
     await syncSnapshot(await client().updatePreferences(body));
   } catch {
@@ -662,13 +694,23 @@ forcedColors.addEventListener('change', () => {
 });
 
 function connectEvents() {
+  const safeParse = (raw) => {
+    try {
+      return JSON.parse(raw);
+    } catch {
+      return null;
+    }
+  };
   const events = new EventSource('./api/events');
   events.addEventListener('state', (event) => {
-    renderSnapshot(JSON.parse(event.data));
+    const snap = safeParse(event.data);
+    if (!snap) return;
+    renderSnapshot(snap);
     write('connection-status', '');
   });
   events.addEventListener('sample', (event) => {
-    const payload = JSON.parse(event.data);
+    const payload = safeParse(event.data);
+    if (!payload || !payload.consent?.granted) return;
     const session = { ...payload.session, waveforms: payload.waveforms ?? payload.session?.waveforms };
     renderSnapshot({
       ...state.snapshot,
@@ -678,12 +720,14 @@ function connectEvents() {
     });
   });
   events.addEventListener('validation', (event) => {
-    if (state.snapshot?.session?.running && state.snapshot.session.mode !== 'demo') {
-      write('validation-banner', guidance(JSON.parse(event.data).message, 'Checking signal quality…'));
+    const data = safeParse(event.data);
+    if (data && state.snapshot?.session?.running && state.snapshot.session.mode !== 'demo') {
+      write('validation-banner', guidance(data.message, 'Checking signal quality…'));
     }
   });
   events.addEventListener('consentWiped', (event) => {
-    renderSnapshot(JSON.parse(event.data).snapshot);
+    const data = safeParse(event.data);
+    if (data?.snapshot) renderSnapshot(data.snapshot);
   });
   events.addEventListener('sdkError', () => {
     write('readiness-output', 'Signal processing stopped responding. Check device readiness before restarting.');

@@ -21,6 +21,9 @@ function parseArgs(argv) {
     else if (token === '--file' && argv[i + 1]) args.file = argv[++i];
     else if (token === '--scenario' && argv[i + 1]) args.scenario = argv[++i];
   }
+  if (!Number.isInteger(args.port) || args.port < 0 || args.port > 65535) {
+    throw new RangeError(`Invalid --port value: ${args.port}. Expected integer 0-65535.`);
+  }
   return args;
 }
 
@@ -47,16 +50,22 @@ async function main() {
   console.log('');
 
   if (args.demo) {
-    console.log('  Tip: Open the dashboard, grant explicit consent in the modal, and click "Start Demo Replay".');
+    console.log('  Tip: Open the dashboard, grant explicit consent in the modal, and click "Experience live sensory-overload recovery".');
   } else if (args.file) {
     console.log(`  Tip: Open the dashboard, grant explicit consent, and analyze video file: ${args.file}`);
   }
 
+  let shuttingDown = false;
   const shutdown = async () => {
+    if (shuttingDown) return;
+    shuttingDown = true;
     console.log('\n  Shutting down CalmPulse and wiping volatile memory...');
-    await app.bridge.revokeConsentAndWipe('process_shutdown');
-    await app.close();
-    process.exit(0);
+    try {
+      await app.bridge.revokeConsentAndWipe('process_shutdown');
+      await app.close();
+    } finally {
+      process.exit(0);
+    }
   };
 
   process.on('SIGINT', shutdown);

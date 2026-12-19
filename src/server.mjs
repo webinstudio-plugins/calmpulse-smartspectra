@@ -42,14 +42,22 @@ async function readJsonBody(req) {
   for await (const chunk of req) {
     total += chunk.length;
     if (total > 64 * 1024) {
-      throw new Error('Request payload too large.');
+      const err = new Error('Request payload too large.');
+      err.code = 'PAYLOAD_TOO_LARGE';
+      throw err;
     }
     chunks.push(chunk);
   }
   if (chunks.length === 0) return {};
   const raw = Buffer.concat(chunks).toString('utf8').trim();
   if (!raw) return {};
-  return JSON.parse(raw);
+  const parsed = JSON.parse(raw);
+  if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+    const err = new RangeError('Request body must be a JSON object.');
+    err.code = 'INVALID_JSON_BODY';
+    throw err;
+  }
+  return parsed;
 }
 
 /**
@@ -234,20 +242,36 @@ export function createCalmPulseServer(options = {}) {
       }
 
       // Static frontend assets
-      if (req.method === 'GET') {
-        const targetRel = pathname === '/' ? 'index.html' : pathname.replace(/^\/+/, '');
+      if (req.method === 'GET' || req.method === 'HEAD') {
+        let decodedPath;
+        try {
+          decodedPath = decodeURIComponent(pathname);
+        } catch {
+          return sendJson(res, 400, { ok: false, code: 'BAD_REQUEST', error: 'Malformed URI path.' });
+        }
+        const targetRel = decodedPath === '/' ? 'index.html' : decodedPath.replace(/^\/+/, '');
         const resolved = path.resolve(PUBLIC_DIR, targetRel);
-        if (!resolved.startsWith(PUBLIC_DIR)) {
+        const relToPublic = path.relative(PUBLIC_DIR, resolved);
+        if (relToPublic === '' || relToPublic.startsWith('..') || path.isAbsolute(relToPublic)) {
           return sendJson(res, 403, { ok: false, error: 'Forbidden' });
         }
         try {
-          const data = await fs.readFile(resolved);
+          const stat = await fs.stat(resolved);
+          if (!stat.isFile()) {
+            return sendJson(res, 404, { ok: false, error: 'Not Found' });
+          }
           const ext = path.extname(resolved).toLowerCase();
           applySecurityHeaders(res);
           res.writeHead(200, {
             'Content-Type': MIME_TYPES[ext] || 'application/octet-stream',
             'Cache-Control': 'no-cache',
+            'Content-Length': stat.size,
           });
+          if (req.method === 'HEAD') {
+            res.end();
+            return;
+          }
+          const data = await fs.readFile(resolved);
           res.end(data);
           return;
         } catch {
@@ -264,10 +288,18 @@ export function createCalmPulseServer(options = {}) {
           error: err.message,
         });
       }
+      if (err?.code === 'PAYLOAD_TOO_LARGE') {
+        return sendJson(res, 413, {
+          ok: false,
+          code: err.code,
+          error: err.message,
+        });
+      }
       const statusCode =
         err?.code === 'INVALID_VIDEO_PATH' ||
         err?.code === 'VIDEO_FILE_NOT_FOUND' ||
         err?.code === 'MISSING_API_KEY' ||
+        err?.code === 'INVALID_JSON_BODY' ||
         err instanceof RangeError ||
         err instanceof SyntaxError
           ? 400
